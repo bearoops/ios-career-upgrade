@@ -312,7 +312,7 @@
 ## 附录 A：仓库结构（v2.0）
 
 ```
-iOS-Reverse-Engineer/
+ios-career-upgrade/
 ├── README.md
 ├── plans/
 │   ├── 转岗计划-AI客户端主线与出海副线.md   # 当前执行计划（本文档）

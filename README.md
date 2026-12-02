@@ -1,4 +1,4 @@
-# iOS-Reverse-Engineer
+# ios-career-upgrade
 
 > 10+ 年 iOS 开发的**职业转型作战仓库**。
 > 主线：AI 客户端工程；副线：出海远程 / 双语；第三标签：iOS 安全防御。
