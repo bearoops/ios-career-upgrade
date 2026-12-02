@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>李招雄 · iOS 工程师简历</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --ink2:#4a4a4a; --line:#e3e3e3; --brand:#0d4a7a; --accent:#0f7a6f;
+    --bg:#ffffff; --chip:#f4f6f8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:#eef1f4; color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:13.5px; line-height:1.72; -webkit-font-smoothing:antialiased;
+  }
+  .page{
+    width:820px; margin:28px auto; background:var(--bg); padding:44px 52px 56px;
+    box-shadow:0 2px 18px rgba(0,0,0,.08); border-radius:6px;
+  }
+  /* header */
+  header{border-bottom:3px solid var(--brand); padding-bottom:16px; margin-bottom:22px;}
+  .name-row{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap;}
+  h1{margin:0; font-size:30px; letter-spacing:2px; font-weight:700;}
+  .title{color:var(--brand); font-weight:600; font-size:14.5px; letter-spacing:.5px;}
+  .contact{margin-top:8px; color:var(--ink2); font-size:12.5px; display:flex; flex-wrap:wrap; gap:6px 18px;}
+  .contact span::before{content:""; }
+  /* sections */
+  h2{
+    font-size:15px; margin:26px 0 12px; padding-left:10px; color:var(--brand);
+    border-left:4px solid var(--accent); letter-spacing:1px;
+  }
+  h3{font-size:14px; margin:18px 0 4px; display:flex; justify-content:space-between; align-items:baseline; gap:12px;}
+  h3 .meta{font-size:12px; font-weight:400; color:#6b7783; white-space:nowrap;}
+  .role{font-size:12.5px; color:var(--accent); font-weight:600; margin:0 0 6px;}
+  ul{margin:6px 0 0; padding-left:18px;}
+  li{margin:3px 0;}
+  li::marker{color:#9aa7b2;}
+  strong{color:#0d2f4a;}
+  blockquote{
+    margin:8px 0 10px; padding:9px 14px; background:#f7f9fb; border-left:3px solid #cfd8e0;
+    color:var(--ink2); font-size:12.5px; border-radius:0 4px 4px 0;
+  }
+  blockquote p{margin:0;}
+  /* lead */
+  .lead{
+    margin:0 0 18px; padding:14px 16px; background:linear-gradient(90deg,#f5faf9,#fbfcfd);
+    border:1px solid #e2ecea; border-radius:6px; font-size:13px; color:#243;
+  }
+  /* tables */
+  table{width:100%; border-collapse:collapse; margin:8px 0 4px; font-size:12.5px;}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top;}
+  th{background:var(--chip); font-weight:600; color:#334; }
+  td:first-child{white-space:nowrap; font-weight:600; color:#0d2f4a; background:#fafbfc;}
+  .kv td:first-child{width:96px;}
+  hr{border:none; border-top:1px solid var(--line); margin:22px 0;}
+  code{font-family:"SF Mono",Menlo,Consolas,monospace; font-size:11.5px; background:#f4f6f8; padding:1px 4px; border-radius:3px; color:#17435f;}
+  a{color:var(--brand); text-decoration:none; border-bottom:1px dotted #9db6c9;}
+  a:hover{color:var(--accent);}
+  .foot{font-size:11.5px; color:#8a97a3; margin-top:20px;}
+  .tag{
+    display:inline-block; padding:1px 8px; margin:2px 4px 2px 0; border-radius:10px;
+    background:#eef5f4; color:#0f6b62; font-size:11.5px; border:1px solid #dbece9;
+  }
+  @media print{
+    body{background:#fff; font-size:12px;}
+    .page{width:auto; margin:0; box-shadow:none; padding:0 24px; border-radius:0;}
+    h2,h3{break-after:avoid;}
+    li,tr{break-inside:avoid;}
+    @page{size:A4; margin:14mm 12mm;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <div class="name-row">
+    <h1>李招雄</h1>
+    <div class="title">iOS 工程师 / 移动端架构（金融综合）</div>
+  </div>
+  <div class="contact">
+    <span>📱 15014134223</span>
+    <span>✉️ 164508906@qq.com</span>
+    <span>📍 深圳</span>
+    <span>🎓 本科</span>
+    <span>💼 12 年经验</span>
+  </div>
+</header>
+
+<p class="lead">12 年移动端从业经历，<strong>近 3 年主导香港中银 Hybrid 前端架构与金融级 iOS SDK 组件库建设</strong>：从 0 到 1 交付 7 个可复用 SDK，覆盖全行系统 App；独立负责中银人寿 SwiftUI App 的登录认证、设计系统与网络层；熟悉金融合规（防截屏/录屏、全链路接口加解密、证书与密钥交换）。具备复杂技术攻坚、性能优化与团队技术管理经验。业余独立开发并开源 <a href="https://github.com/bearoops/BearHttpServer">BearHttpServer</a>——基于 Network.framework 的轻量 HTTP/1.1 服务器，已发布 v0.5.0。</p>
+
+<h2>求职意向</h2>
+<table class="kv">
+  <tr><td>目标岗位</td><td>iOS 开发工程师 / 移动端架构师（金融、互联网）</td></tr>
+  <tr><td>关键词</td><td>Swift / SwiftUI / Hybrid 容器 / SDK 组件化 / 金融安全合规 / 性能优化 / Swift Concurrency / 开源</td></tr>
+</table>
+
+<h2>核心能力概览</h2>
+<ul>
+  <li><strong>架构设计</strong>：原生 + Hybrid 混合架构、模块化与 SDK 组件化（Framework / XCFramework）、MVVM 分层、网络层抽象。</li>
+  <li><strong>金融安全</strong>：防截屏/录屏、AES/RSA 加解密、证书校验与密钥交换、请求全链路加密、生物识别与 SSO。</li>
+  <li><strong>性能治理</strong>：预加载/预渲染、首屏数据持久化。</li>
+  <li><strong>底层网络</strong>：基于 Network.framework（NWListener / NWConnection）手写 HTTP/1.1 服务端，覆盖 TLS、chunked、keep-alive、条件请求与流式背压；熟练使用 Swift Concurrency（actor / async-await）。</li>
+  <li><strong>工程化</strong>：Git Hooks 代码门禁、SDK 打包与发布流水线、SwiftLint 规范落地、Appium 自动化测试、SwiftPM / GitHub Actions CI。</li>
+  <li><strong>AI 应用能力</strong>：熟练运用 AI 辅助开发工作流（spec → plan → code）推进需求拆解、编码实现与代码审查；能借助 AI 做上线就绪审查、并发重构与测试有效性验证，并以测试与规范为关口把控 AI 产出质量。</li>
+  <li><strong>团队管理</strong>：3 人以上小组任务拆分与交付跟进、代码审核体系、技术评审与分享机制。</li>
+</ul>
+
+<h2>技术栈</h2>
+<table>
+  <tr><th style="width:100px">类别</th><th>具体技术</th></tr>
+  <tr><td>语言</td><td><strong>Swift</strong>（Swift Concurrency：actor / async-await）、<strong>Objective-C</strong>、JavaScript / TypeScript、Python（脚本）</td></tr>
+  <tr><td>UI 框架</td><td><strong>SwiftUI</strong>、UIKit、Core Animation、Auto Layout、自定义控件与 Modifier</td></tr>
+  <tr><td>架构模式</td><td>MVVM、分层架构（Repo / Request / Response）、协议化 TDD、组件化</td></tr>
+  <tr><td>网络与数据</td><td>URLSession、Socket 订阅、<strong>Network.framework / NWListener</strong>、HTTP/1.1 协议实现、SQLite / CoreData（多线程与迁移）、加解密链路</td></tr>
+  <tr><td>Hybrid / 跨端</td><td>Hybrid 容器、JSBridge（25+ 能力）、离线包多版本管理、Cordova、微信小程序</td></tr>
+  <tr><td>多媒体与 AI</td><td>PDFKit、AVFoundation、OpenCV、PaddleLite 离线 OCR、3D Touch</td></tr>
+  <tr><td>工程与质量</td><td>Git Hooks、CocoaPods / 私有 Pod、XCFramework 打包、SwiftPM、GitHub Actions CI、Swift Testing、SwiftLint、Appium、GrowingIO</td></tr>
+</table>
+
+<h2>工作经历</h2>
+
+<h3>港中银前端架构项目 · iOS / 前端架构师 <span class="meta">2023.09 – 至今 ｜ 深圳 · 驻场（研科数码 → 神州数码 → 软通动力）</span></h3>
+<blockquote><p>以外部顾问身份长期驻场同一项目，连续三轮续签，负责香港中银多条业务线 App 的 Hybrid 前端架构与安全能力建设。</p></blockquote>
+<ul>
+  <li><strong>架构与安全</strong>
+    <ul>
+      <li>主导 Hybrid 容器架构迭代，落地 <strong>防截屏 / 防录屏</strong> 能力，覆盖敏感行情、账户与协议页面，满足银行合规要求。</li>
+      <li>建设<strong>接口全链路安全</strong>：证书处理 → 密钥交换 → 请求 Body 加解密 → gz 解压 / tar 解包，实现 <strong>100% 接口加解密覆盖</strong>，无一处历史接口遗漏。</li>
+      <li>设计<strong>离线包多版本管理</strong>方案，支持灰度下发与秒级回滚，显著改善弱网 / 断网场景可用性。</li>
+      <li>收敛容器手势与自定义转场，统一返回手势、页面跳转与转场动画体验，修复跨业务线一致性缺陷。</li>
+    </ul>
+  </li>
+  <li><strong>业务交付</strong>
+    <ul>
+      <li><strong>行家 App 密码代填</strong>：基于 AI 辅助（spec-plan-code 工作流）在 WebView 注入 JS 模块，实现网页账密的安全采集、加密存储与自动填充登录，将多次输入压缩为 1 步操作。</li>
+      <li><strong>扫码体验补齐</strong>：实现弱光检测、自动缩放、二维码位置与大小识别，明显提升昏暗 / 远距离场景的扫码成功率。</li>
+      <li><strong>网页自动化测试</strong>：基于 Appium 搭建测试框架并维护脚本，覆盖核心业务流程，让回归测试从人工点击变为可重复执行。</li>
+    </ul>
+  </li>
+  <li><strong>团队协作</strong>
+    <ul>
+      <li>作为前端侧技术接口人，与银行科技部、产品、测试及多家外包供应商对接，承接需求评审、方案设计与上线保障。</li>
+      <li>制定 iOS 编码规范与 Code Review 清单，带 2–3 名初级工程师，通过结对评审提升交付质量。</li>
+    </ul>
+  </li>
+</ul>
+
+<h3>中银人寿 App · SwiftUI 核心开发者 <span class="meta">2023.09 – 至今 ｜ 港中银项目子团队</span></h3>
+<blockquote><p>面向保险业务的全新 SwiftUI 原生 App，需在严格合规前提下与大量 Hybrid 页面协同。</p></blockquote>
+<ul>
+  <li><strong>登录注册体系从左到右打通</strong>：登录、注册、忘记密码、<strong>SSO 单点登录</strong>、生物识别（Face ID / Touch ID）、MaskedID 输入框、图形 / 短信验证码（含语音播报）全链路实现。</li>
+  <li><strong>网络层架构</strong>：APIService 统一请求入口 + BaseAPIRepo / Request / Response 三层抽象，统一错误码与提示映射，覆盖登录、认证、生物识别、短信、公告等 <strong>20+ 业务接口</strong>。</li>
+  <li><strong>Hybrid JSBridge</strong>：实现 <strong>25+ 桥接能力</strong>，含 App 信息、登出、字体缩放、多语言切换、权限检查、通讯录、离线包信息、PDF 打开、原生跳转、分享、原生弹窗、MFA 流程、文件上传、日志写入等。</li>
+  <li><strong>安全加密</strong>：AES 加密封装 + JavaScriptCrypto 桥接加密算法，配合请求级安全加固，通过安全评审。</li>
+  <li>通用组件：动态高度 BottomSheet、统一弹窗、全局 Loading 管理，减少各业务页重复造轮子。</li>
+</ul>
+
+<h3>金融级 iOS SDK 组件库 · 架构负责人 <span class="meta">2023.09 – 至今 ｜ 港中银项目</span></h3>
+<blockquote><p>银行、人寿、行家等多条业务线存在加密、防截屏、扫码、协议、PDF 等共性需求，重复建设成本高、标准不统一。</p></blockquote>
+<ul>
+  <li><strong>从 0 到 1</strong> 设计并交付 <strong>7 个独立 Framework SDK</strong>，按需集成、按版本发布，支撑港中银全系 App 统一接入与并行迭代。
+    <ul>
+      <li><strong>Crypto</strong>：对称（AES-128）与非对称（RSA-OAEP 加解密、PKCS1v15 签名验签）能力封装，对外提供统一 NSData 分类接口，业务接入成本从按页复制降为一行调用。</li>
+      <li><strong>AntiCapture</strong>：敏感页面防截屏 / 录屏，金融场景信息安全基线能力。</li>
+      <li><strong>Card</strong>：基于 <strong>PaddleLite</strong> 轻量推理引擎的银行卡 OCR，集成图像预处理、轮廓检测与模型推理，支持<strong>离线识别</strong>，兼顾速度与隐私。</li>
+      <li><strong>Agreement</strong>：协议预览 + 底部确认栏，支持 PDF 渲染、滚动到底校验与 JS 桥接，满足合规签署场景。</li>
+      <li><strong>PDF</strong>：本地 / 远程 URL 加载、页码回调与翻页控制，适配多种文档浏览场景。</li>
+      <li><strong>Networking / Certificate</strong>：统一 HTTP 请求管理、错误处理与证书初始化管理，保障通信安全。</li>
+    </ul>
+  </li>
+  <li><strong>接口与交付标准</strong>：制定 SDK 命名、版本语义化（SemVer）与兼容性策略，业务侧升级不必改调用代码。</li>
+  <li><strong>工程化保障</strong>：配置 Git Hooks（pre-commit / commit-msg）做提交门禁，编写组件打包与发布脚本，把 SDK 发布从手工操作变为一条命令。</li>
+</ul>
+
+<h3>海南辣椒红 · iOS 工程师（主管） <span class="meta">2021.09 – 2023.09 ｜ 深圳</span></h3>
+<ul>
+  <li><strong>团队管理与技术交付</strong>
+    <ul>
+      <li>负责 4 人 iOS 小组的任务分配、进度跟进与上线把关，主导核心模块研发与交付。</li>
+      <li><strong>「天下有约」交友 App</strong>：负责首页、动态、消息、我的、任务中心等核心模块，承担信息流与即时通讯体验优化。
+        <ul>
+          <li><strong>首页与发现</strong>：推荐卡片流、附近的人与条件筛选，配合下拉刷新、分页加载与空态兜底，让弱网下的内容呈现可预期。</li>
+          <li><strong>动态与互动</strong>：图文动态发布、点赞 / 评论与图片预览；处理上传失败重试与本地草稿保留，降低发布链路的流失。</li>
+          <li><strong>消息与 IM</strong>：会话列表、单聊、未读计数与消息状态回执；配合心跳保活与断线重连，处理重复 / 乱序消息和离线期间的补偿拉取。</li>
+          <li><strong>我的与任务中心</strong>：资料编辑、认证状态展示、任务进度与积分入口，把个人主页和活跃运营链路串起来。</li>
+        </ul>
+      </li>
+      <li><strong>「赚优优」项目</strong>
+        <ul>
+          <li>落地<strong>实名验证</strong>：集成身份证 OCR 识别与活体检测，打通「拍摄 → 识别 → 校验」全流程；</li>
+          <li>实现请求加密、定位、即时通讯、图片加载与多级缓存。</li>
+        </ul>
+      </li>
+      <li><strong>工程规范</strong>：引入 SwiftLint 统一团队代码风格；封装定时器、观察者等易泄漏场景，系统性治理循环引用类内存泄漏。</li>
+    </ul>
+  </li>
+</ul>
+
+<h3>埃森哲 · iOS 工程师 <span class="meta">2020.03 – 2021.08 ｜ 深圳</span></h3>
+<ul>
+  <li><strong>华为运动健康</strong>
+    <ul>
+      <li>负责发现频道、轻断食、个人中心等模块开发，支撑原生与网页深度交互及运营活动快速上线。</li>
+      <li>独立完成画图（曲线 / 图表绘制）、动画、多语言适配与蓝牙硬件连接等功能。</li>
+    </ul>
+  </li>
+  <li><strong>WeLink（华为企业协同办公，类似钉钉）</strong>
+    <ul>
+      <li><strong>消息与会话</strong>：负责消息模块与新版视图改版，覆盖单聊 / 群聊会话、消息菜单（转发、收藏、撤回、删除）、引用回复与位置消息，统一消息操作入口与交互规范。</li>
+      <li><strong>消息统计与触达反馈</strong>：实现消息统计、已读 / 未读状态回执与未读角标，支撑群通知、审批 / 公告类业务消息的触达确认。</li>
+      <li><strong>稳定性与数据一致性</strong>：处理长连接重连、离线消息补偿与消息去重排序；负责数据库多线程访问与版本迁移，保障并发读写场景下的数据一致性。</li>
+      <li><strong>协同场景接入</strong>：对接工作台、审批、公告等业务消息卡片，将各业务线通知统一收敛到消息流，减少重复建设。</li>
+    </ul>
+  </li>
+</ul>
+
+<h3>融易科技 · iOS 工程师 <span class="meta">2017.09 – 2020.03 ｜ 深圳</span></h3>
+<ul>
+  <li><strong>港股交易类 App「捷利交易宝」</strong>
+    <ul>
+      <li>负责首页、新闻、新股通、个人中心等核心模块开发，服务港股行情与交易场景。
+        <ul>
+          <li><strong>首页与行情</strong>：指数概览、自选分组与行情列表；冷启动先读本地快照，再由增量推送刷新，避免首屏等待与频繁全量请求。</li>
+          <li><strong>新闻与新股通</strong>：资讯流分页加载，新股日历与申购状态跟踪，串联「资讯浏览 → 个股详情 → 申购 / 提醒」路径。</li>
+          <li><strong>交易场景支撑</strong>：围绕报价、盘口、分时等高频查看场景优化刷新与交互，配合推送完成订单状态与行情提醒触达。</li>
+        </ul>
+      </li>
+      <li><strong>基础能力建设</strong>：整合推送 / 分享 / 登录链路，实现应用内外分享与截长图，减少各业务页重复对接。</li>
+      <li><strong>技术实现</strong>
+        <ul>
+          <li>基于 <strong>Cordova</strong> 支撑 Hybrid 能力，设计原生–Web 桥接协议，统一 JS 调用入口与回调约定；</li>
+          <li>使用 <strong>Socket 订阅</strong>承接实时行情与增量数据，配合心跳、断线重连与增量合并，替代高频轮询；</li>
+          <li>首页数据本地持久化 + 3D Touch 快捷入口，降低重复请求并提升高频功能触达效率；</li>
+          <li>接入 <strong>GrowingIO</strong> 埋点，覆盖浏览、详情、申购等关键事件，支撑用户行为观测与迭代优先级判断。</li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<h3>金致远科技 · 前端 / 小程序 / iOS 工程师 <span class="meta">2014.09 – 2017.08 ｜ 深圳</span></h3>
+<ul>
+  <li><strong>iOS 客户端开发</strong>
+    <ul>
+      <li>负责 iOS 客户端架构设计与核心功能开发，主导架构优化与代码重构，推动技术规范落地。</li>
+      <li><strong>电子烟 × App 蓝牙通信</strong>：与电子部门协作，从零制定完整设备通信协议，攻克设备扫描过滤、特征 ID 确定、OTA 固件升级等难题，实现手机控制设备与参数实时展示。</li>
+      <li>按成员特点分配任务并定期 <strong>Code Review</strong>，提升团队整体代码质量；定期做新技术分享。</li>
+    </ul>
+  </li>
+  <li><strong>微信小程序与网页前端</strong>
+    <ul>
+      <li><strong>「阿米」（商家平台）</strong>：独立交付连接商家与厂家的售后平台，集成智能客服、扫码识别等能力。</li>
+      <li><strong>「烁烟」（工具）</strong>：负责蓝牙控制硬件、社区与个人中心，包含自定义蓝牙协议实现与邓白氏编码申请。</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>代表项目复盘</h2>
+
+<h3>中银人寿 App · SwiftUI 金融保险应用</h3>
+<ul>
+  <li><strong>背景</strong>：保险业务移动端入口，需在合规前提下构建高质量 SwiftUI 体验，并与大量 Hybrid 页面深度协同。</li>
+  <li><strong>方案</strong>：SwiftUI 声明式 UI + MVVM；Design System 抽象 UI 与视觉规范；网络层三层抽象统一错误处理；JSBridge 打通原生与 WebView 双向通信；AES + JSBridge 加密满足安全要求。</li>
+  <li><strong>成果</strong>：独立交付核心模块，设计系统与通用组件被后续业务页直接复用；JSBridge 成为原生–网页协作标准通道。</li>
+</ul>
+
+<h3>「天下有约」· 交友社区核心模块</h3>
+<ul>
+  <li><strong>背景</strong>：产品以推荐卡片与即时沟通为核心，首页、动态、消息、任务中心同时承载内容消费与关系转化，弱网和内容空态都会直接影响留存。</li>
+  <li><strong>方案</strong>：首页推荐流 + 附近的人与筛选；动态发布/点赞/评论与草稿保留；IM 会话配合心跳、重连、去重与离线补偿；任务中心承接积分与活跃运营。</li>
+  <li><strong>成果</strong>：完成五个核心模块交付；消息链路与发布链路从「能用」做到「弱网可用、失败可恢复」，个人主页与任务体系形成闭环。</li>
+</ul>
+
+<h3>WeLink · 企业协同消息模块</h3>
+<ul>
+  <li><strong>背景</strong>：企业 IM 承载即时沟通与审批、公告等业务通知，消息操作入口多、并发读写频繁，且必须保证通知触达与历史消息一致。</li>
+  <li><strong>方案</strong>：消息视图改版统一转发 / 收藏 / 撤回 / 删除与引用回复；已读回执 + 未读角标 + 消息统计形成触达闭环；长连接重连、离线补偿与去重排序保障消息可靠；数据库多线程访问与版本迁移兜住并发与升级场景。</li>
+  <li><strong>成果</strong>：完成消息主链路及新版视图交付；审批、公告等业务通知统一进入消息流，减少各业务线重复对接。</li>
+</ul>
+
+<h3>捷利交易宝 · 港股交易核心模块</h3>
+<ul>
+  <li><strong>背景</strong>：行情数据持续变动，用户同时关注自选、资讯与新股；冷启动不能出现空白首屏，登录、推送、分享等基础链路也需一次做稳。</li>
+  <li><strong>方案</strong>：首页本地快照 + Socket 增量订阅（心跳 / 重连 / 增量合并）；Cordova 桥接统一原生与 H5 调用；新股通串联资讯、详情与申购提醒；GrowingIO 覆盖浏览—详情—申购漏斗；3D Touch 直达自选。</li>
+  <li><strong>成果</strong>：完成首页、新闻、新股通、个人中心等模块交付；行情刷新从轮询改为推送，首屏先出缓存再增量更新；登录 / 分享 / 推送一次建设、多业务复用。</li>
+</ul>
+
+<h2>开源项目</h2>
+
+<h3><a href="https://github.com/bearoops/BearHttpServer">BearHttpServer</a> · 独立作者 <span class="meta">2026.11 – 至今 ｜ Swift 5.9 / Network.framework ｜ MIT ｜ 当前版本 v0.5.0</span></h3>
+<blockquote><p>面向 Apple 平台的零依赖轻量 HTTP/1.1 服务器，从协议解析到连接管理全部用 Swift 原生实现，可嵌入 iOS/macOS 应用内提供本地或局域网 HTTP 服务。</p></blockquote>
+<ul>
+  <li><strong>协议与连接层</strong>：基于 <code>NWListener</code> / <code>NWConnection</code> 管理 TCP 连接与资源上限（最大连接数、空闲超时、handler 超时 504）；完整支持 HTTP/1.0 / 1.1、keep-alive、<code>Content-Length</code> 与 chunked 编解码、<code>Expect: 100-continue</code>、<code>HEAD</code> 无 body 响应。</li>
+  <li><strong>安全与可靠性</strong>：支持 TLS/HTTPS（<code>SecIdentity</code> 与 PKCS#12 加载）、响应头 CR/LF 清洗防注入；优雅关闭先停止接入、释放空闲连接，再等待在途请求完成（可配超时）。</li>
+  <li><strong>缓存语义</strong>：自动生成 ETag（FNV-1a），支持 <code>If-None-Match</code>（含弱标签与列表）与 <code>If-Modified-Since</code>，命中返回 304。</li>
+  <li><strong>流式与并发</strong>：实现带背压的流式请求/响应（逐块读取、上一块发送后才拉取下一块）；服务端以 <code>actor</code> + <code>async/await</code> 组织并发，测试侧改用 Swift Testing 的 <code>@Test</code>，累计 <strong>92 个测试用例</strong>。</li>
+  <li><strong>模块化设计</strong>：核心库保持零依赖；可选 <code>BearHttpServerRouting</code> 独立提供路由与 Query/Cookie 解析（<code>:name</code> / <code>*</code> 模式、404 / 405 + <code>Allow</code>），不污染核心 <code>HTTPRequest</code> 类型。</li>
+  <li><strong>双语言可用</strong>：通过 <code>BearHttpServer-Swift.h</code> 暴露 <code>BR</code> 前缀 Objective-C 接口，兼容存量 OC 工程。</li>
+  <li><strong>工程闭环</strong>：SwiftPM 构建 + GitHub Actions CI + 语义化版本（SemVer）与 CHANGELOG；配套 chunked / routing / streaming 设计文档及服务/客户端 Demo 页面。</li>
+  <li><strong>AI 辅助开发实践</strong>：以 AI 为协作伙伴贯穿项目全周期——用 <code>spec → plan → code</code> 工作流把需求拆成可验证的分阶段任务；借助 AI 做上线就绪审查，按 P0/P1/P2 分级定位并修复 CRLF 注入、请求走私、并发安全等问题；用变异测试反向验证测试断言确实覆盖目标路径，避免“恒真断言”式假通过；并协同完成 NSLock → actor 的并发重构与技术文档撰写。实践出一套“人定标准、AI 执行、测试把关”的高效开发模式。</li>
+</ul>
+
+<h2>教育背景</h2>
+<p><strong>湖南科技大学</strong> ｜ 本科（统招）｜ 2010 年入学</p>
+
+<h2>个人特质</h2>
+<ul>
+  <li><strong>能扛架构也能落细节</strong>：既能定义 SDK 接口与分层，也能为一个手势冲突改到一致。</li>
+  <li><strong>合规意识强</strong>：长期在银行 / 保险场景工作，习惯先想安全边界再写实现。</li>
+  <li><strong>带人做事</strong>：有任务拆分、Code Review 与技术分享的完整实践，能把个人经验沉淀成团队规范。</li>
+  <li><strong>持续学习</strong>：主动把 AI 引入开发全流程，用 <code>spec → plan → code</code> 标准化需求到交付，并以测试与审查把关 AI 产出，做到提速不降质。</li>
+</ul>
+
+</div>
+</body>
+</html>
