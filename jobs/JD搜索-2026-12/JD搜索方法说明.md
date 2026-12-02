@@ -164,7 +164,7 @@ H - Harvest        提炼高频词反哺学习与简历
 2. LinkedIn 搜 `iOS engineer AI integration streaming` → 只看人/公司动态里的招聘
 3. RemoteHunt / RemoteITJobs 搜 `iOS AI native` → 记录地域门槛
 4. 对每条先确认「地域/签证/时区」三道门槛，再记职责
-5. 用 [英文 JD 分析](../英文JD分析-2026-12.md) 里的标准模板对照，判断是否值得投
+5. 用 [海外 JD 样本](海外JD样本.md) 开头的「标准模板」对照，判断是否值得投
 
 **频率**：每周 1 次，更新 `jobs/JD词频分析.md`。月 1 目标是累计 20 份（当前 18 份：6 中文截图 + 3 英文 + 9 本次搜索）。
 

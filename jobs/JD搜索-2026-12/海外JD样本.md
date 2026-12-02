@@ -99,6 +99,39 @@
 - **技能溢价**：Apple CoreML / Qualcomm AI Engine / MediaTek NeuroPilot 经验 +10–18%
 - **用途**：作为谈薪参考，不作为投递目标
 
+## 10. ElevenLabs — iOS Engineer (Creative App) ⭐ A 级（知名 AI 创业公司）
+
+- **薪资 / 地点**：未标注 · **英国全远程**
+- **来源**：https://jaabz.com/jobs/298847-ios-engineer-creative-app
+- **职责**：把 ElevenLabs 的音频 AI 带进 Creative App；与 AI 音频模型深度集成；主导架构与技术方向；设计运行 A/B 测试
+- **要求**：Swift/SwiftUI 扎实、A/B 测试经验、生产环境性能与质量把控
+- **加分项**：iOS 音频播放/流媒体、移动端 CI/CD 基建
+- **匹配度**：中高。公司知名（$22B 估值）、全远程；音频经验是缺口但其余匹配
+
+## 11. ActAI（Bjak） — iOS Software Engineer ⭐ S 级（标准模板岗）
+
+- **薪资 / 地点**：未标注 · **德国/瑞典远程**
+- **来源**：https://haystackapp.io/jobs/4582223c-477c-4577-b1b2-803c9ec08649 · https://remotehunt.app/job/bjakcareer-ios-software-engineer-8e5d53a1-b4f2-4891-ba0f-45398c4ae135
+- **职责**：与标准模板完全一致（streaming responses、loading states、retries、fallbacks、性能功耗）
+- **要求**：3+ 年 Swift、App Store 上线、async/await、CoreML 曝光、feature flags
+- **匹配度**：高。**欧洲远程 + 3+ 年门槛 + 标准模板岗**，与 #1/#3/#5/#6/#7 同类型
+
+## 12. The Headhunters（加拿大） — iOS Software Engineer
+
+- **薪资 / 地点**：**$110k–160k** · 加拿大全远程
+- **来源**：https://jobs.theheadhunters.ca/jb/IOS-Software-Engineer-Jobs-in-Toronto-ON/14279169
+- **职责**：AI-native assistant，标准模板岗
+- **门槛**：**需加拿大工作许可** → 对中国候选人排除
+- **匹配度**：低（地域门槛）
+
+## 13. AGI, Inc. — iOS Engineer ⭐ 冲刺岗（门槛极高）
+
+- **薪资 / 地点**：$125–180K/yr（市场估算）· **SF 现场**
+- **来源**：https://jobsremotelist.online/jobs/agi-inc-ios-engineer-remote
+- **职责**：端到端 iOS app + SDK；**on-device agent runtime（Core ML、MLX、App Intents、Live Activities）**；Apple 生态深度集成
+- **要求**：对 ProMotion/HIG 有强烈观点、能读 perf trace、深刻理解 Apple 平台
+- **匹配度**：低。技术深度是顶级（on-device runtime），但需 SF 现场 + 顶尖 iOS 背景，作为学习标杆而非投递目标
+
 ---
 
 ## 海外样本的四个关键结论
@@ -108,4 +141,4 @@
 3. **地点门槛是最大障碍**：高薪岗（$100–175K）多限美国居住或需 clearance；对中国候选人友好的是**欧洲远程**（#3/#4/#6）和部分全球远程（#1/#7）。
 4. **AI Coding 是日常要求**（#5 明确写 Claude/Codex/Cursor），再次验证月 1 D3。
 
-> 这些岗位正是你 [英文 JD 分析](../英文JD分析-2026-12.md) 里说的「藏在普通标题下」的类型——用 `iOS AI` 搜不到，用 `AI integration / streaming responses / on-device ML` 才能命中。
+> 这些岗位属于「藏在普通标题下」的类型——用 `iOS AI` 搜不到，用 `AI integration / streaming responses / on-device ML` 才能命中（搜索方法见 [JD 搜索方法说明](JD搜索方法说明.md)）。
