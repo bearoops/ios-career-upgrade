@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zhaoxiong Li - iOS Engineer Resume</title>
+<style>
+:root{--ink:#1a1a1a;--ink2:#4a4a4a;--line:#dedede;--brand:#0d4a7a;--accent:#0f7a6f;--bg:#fff;--chip:#f4f6f8;}
+*{box-sizing:border-box;}
+body{margin:0;background:#eef1f4;color:var(--ink);font-family:Arial,Helvetica,"PingFang SC",sans-serif;font-size:10.5pt;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.page{width:820px;margin:24px auto;background:var(--bg);padding:38px 48px 44px;box-shadow:0 2px 18px rgba(0,0,0,.08);border-radius:6px;}
+header{border-bottom:3px solid var(--brand);padding-bottom:12px;margin-bottom:14px;}
+h1{margin:0;font-size:25px;letter-spacing:1.2px;font-weight:700;}
+.subtitle{color:var(--brand);font-weight:600;font-size:12.5pt;margin:4px 0 0;letter-spacing:.3px;}
+.contact{margin-top:6px;color:var(--ink2);font-size:9.6pt;}
+h2{font-size:12.4pt;margin:17px 0 7px;padding-left:9px;color:var(--brand);border-left:4px solid var(--accent);letter-spacing:.5px;text-transform:uppercase;break-after:avoid;}
+h3{font-size:10.8pt;margin:11px 0 1px;color:#102f46;break-after:avoid;}
+p{margin:5px 0;}
+.dates{font-size:9.3pt;color:#66737f;margin:0 0 4px;font-style:italic;}
+ul{margin:4px 0 0;padding-left:17px;}
+li{margin:2px 0;break-inside:avoid;}
+li::marker{color:#9aa7b2;}
+strong{color:#0d2f4a;}
+.lead{margin:0 0 12px;padding:10px 13px;background:#f7faf9;border-left:3px solid #cfd8e0;color:#27343a;font-size:9.9pt;line-height:1.52;}
+table{width:100%;border-collapse:collapse;margin:6px 0 4px;font-size:9.4pt;}
+th,td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top;}
+th{background:var(--chip);font-weight:600;color:#334;}
+td:first-child{white-space:nowrap;font-weight:600;color:#0d2f4a;background:#fafbfc;width:118px;}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:9px;background:#f4f6f8;padding:1px 3px;border-radius:3px;color:#17435f;}
+a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
+@media print{body{background:#fff;font-size:10.1pt;}.page{width:auto;margin:0;box-shadow:none;padding:0;border-radius:0;}h2,h3{break-after:avoid;}li,tr,.lead{break-inside:avoid;}@page{size:A4;margin:12mm 11mm;}}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+<h1>Zhaoxiong Li</h1>
+<p class="subtitle">iOS Engineer / Mobile Architect — Fintech Systems &amp; AI Client Apps</p>
+<p class="contact">+86 150 1413 4223 ｜ 164508906@qq.com ｜ Shenzhen, China ｜ <a href="https://github.com/bearoops">GitHub</a></p>
+</header>
+<p class="lead">iOS engineer and mobile architect with 12 years building consumer and enterprise apps, the last three focused on financial-grade mobile architecture for Bank of China (Hong Kong). I own the Hybrid front-end architecture across multiple banking apps and designed seven reusable SDKs from scratch — crypto, anti-screenshot, card OCR, agreement signing, PDF, networking and certificate management — now shared across the bank's entire app portfolio. On the BOC Life SwiftUI app I delivered the full authentication stack (login, SSO, biometrics), the design system and the networking layer, with compliance work covering anti-screenshot, end-to-end request encryption and certificate/key exchange. I also build in the open: BearHttpServer, a zero-dependency HTTP/1.1 server on Network.framework, and a Flutter streaming AI client with SSE parsing, retry continuation and offline snapshots. I work spec-first with AI-assisted workflows, keeping tests and code review as the quality gate.</p>
+<h2>Target Roles</h2>
+<p>iOS Engineer · Mobile Architect · AI Client Engineer (fintech, internet, remote)</p>
+<h2>Core Competencies</h2>
+<ul>
+<li><strong>Architecture</strong>: Native + Hybrid container architecture, SDK modularization (Framework / XCFramework), MVVM layering, network-layer abstraction.</li>
+<li><strong>Financial security</strong>: Anti-screenshot / anti-recording, AES/RSA encryption, certificate validation and key exchange, end-to-end request encryption, biometrics and SSO.</li>
+<li><strong>AI client engineering</strong>: SSE framing, token-by-token rendering, error-aware retry and continuation, SQLite persistence, token usage tracking; 159 tests and a live Web demo.</li>
+<li><strong>Low-level networking</strong>: Hand-written HTTP/1.1 server on Network.framework (<code>NWListener</code> / <code>NWConnection</code>) with TLS, chunked encoding, keep-alive, conditional requests and streaming backpressure; Swift Concurrency (actors, async/await).</li>
+<li><strong>Engineering discipline</strong>: Git Hooks quality gates, SDK packaging and release pipelines, SwiftPM, GitHub Actions CI, SwiftLint, Appium, Swift Testing.</li>
+<li><strong>AI-assisted delivery</strong>: <code>spec → plan → code</code> workflow; release-readiness reviews, mutation testing and concurrency refactors, with tests and standards as the gate on AI output.</li>
+</ul>
+<h2>Technical Skills</h2>
+<table>
+<tr><th>Area</th><th>Technologies</th></tr>
+<tr><td>Languages</td><td><strong>Swift</strong> (actors, async/await), <strong>Objective-C</strong>, JavaScript / TypeScript, Python (scripting)</td></tr>
+<tr><td>UI</td><td><strong>SwiftUI</strong>, UIKit, Core Animation, Auto Layout, custom controls and modifiers</td></tr>
+<tr><td>Architecture</td><td>MVVM, layered Repo / Request / Response design, protocol-oriented TDD, modular SDKs</td></tr>
+<tr><td>Networking &amp; data</td><td>URLSession, socket subscriptions, <strong>Network.framework / NWListener</strong>, HTTP/1.1 implementation, SQLite / CoreData (threading and migration), encryption chains</td></tr>
+<tr><td>Hybrid / cross-platform</td><td>Hybrid containers, JSBridge (25+ capabilities), multi-version offline packages, Cordova, WeChat Mini Programs; Flutter 3.50 / Dart 3.14</td></tr>
+<tr><td>AI client</td><td>SSE (<code>dart:io HttpClient</code> / <code>package:http</code> conditional imports), <code>Stream</code> + <code>StringBuffer</code> rendering, <code>ListView.builder</code> lazy loading, <code>flutter_markdown</code>, <code>sqflite</code>, <code>stream_options.usage</code></td></tr>
+<tr><td>Media &amp; ML</td><td>PDFKit, AVFoundation, OpenCV, PaddleLite offline OCR, 3D Touch</td></tr>
+<tr><td>Quality &amp; tooling</td><td>Git Hooks, CocoaPods / private pods, XCFramework packaging, SwiftPM, GitHub Actions, Swift Testing, SwiftLint, Appium, GrowingIO</td></tr>
+</table>
+<h2>Professional Experience</h2>
+<h3>Bank of China (Hong Kong) — Hybrid Front-End Architecture / iOS Architect</h3>
+<p class="dates"><strong>Sep 2023 – Present ｜ Shenzhen, on-site external consultant (three contract renewals via Yanke Digital → Digital China → iSoftStone)</strong></p>
+<ul>
+<li>Led Hybrid container architecture iterations across multiple business-line apps; shipped anti-screenshot and anti-recording protection for sensitive market data, account and agreement screens to meet bank compliance requirements.</li>
+<li>Built end-to-end request security — certificate handling → key exchange → request-body encryption/decryption → gzip / tar decoding — reaching <strong>100% API encryption coverage</strong> with no legacy endpoint left out.</li>
+<li>Designed multi-version offline packages with canary rollout and near-instant rollback, improving availability on weak or lost connections.</li>
+<li>Unified back gestures, navigation and custom transitions across business lines, fixing cross-app consistency defects.</li>
+<li>Delivered password autofill in the advisory app by injecting a JS module into WebView using the <code>spec → plan → code</code> AI-assisted workflow, compressing repeated credential entry into one step.</li>
+<li>Added low-light detection, auto-zoom and QR position/size recognition to scanning; replaced manual regression clicks with an Appium-based automated test framework.</li>
+<li>Served as the front-end technical point of contact with bank technology, product, QA and multiple vendors; maintained iOS coding standards and a code-review checklist.</li>
+</ul>
+<h3>BOC Life — SwiftUI Core Developer</h3>
+<p class="dates"><strong>Sep 2023 – Present ｜ Bank of China (Hong Kong) project</strong></p>
+<ul>
+<li>Delivered the full authentication flow: login, registration, password reset, <strong>SSO</strong>, Face ID / Touch ID, masked ID fields, image and SMS CAPTCHA with voice readout.</li>
+<li>Architected the network layer around a single <code>APIService</code> entry with BaseAPIRepo / Request / Response tiers and unified error-code mapping across <strong>20+ business APIs</strong>.</li>
+<li>Implemented <strong>25+ JSBridge capabilities</strong>, covering app info, logout, font scaling, localization, permission checks, contacts, offline-package metadata, PDF opening, native navigation, sharing, dialogs, MFA, file upload and logging.</li>
+<li>Wrapped AES encryption and bridged crypto algorithms to JavaScript through <code>JavaScriptCrypto</code>; passed the security review.</li>
+<li>Built shared components — dynamic-height bottom sheet, unified dialogs and global loading — reused by subsequent business pages.</li>
+</ul>
+<h3>Financial-Grade iOS SDK Library — Architecture Owner</h3>
+<p class="dates"><strong>Sep 2023 – Present ｜ Bank of China (Hong Kong) project</strong></p>
+<ul>
+<li>Designed and shipped <strong>7 independent Framework SDKs from scratch</strong> — Crypto (AES-128, RSA-OAEP, PKCS1v15 sign/verify), AntiCapture, Card (PaddleLite offline bank-card OCR), Agreement (PDF preview, scroll-to-end confirmation and JS bridge), PDF, Networking and Certificate — integrated on demand across the bank's app portfolio.</li>
+<li>Standardized SDK naming, semantic versioning and compatibility policy so consuming teams could upgrade without changing call sites.</li>
+<li>Added Git Hooks (<code>pre-commit</code> / <code>commit-msg</code>) gates and packaging / release scripts, turning manual SDK publishing into a single command.</li>
+</ul>
+<h3>Hainan Lajiaohong — iOS Engineer</h3>
+<p class="dates"><strong>Sep 2021 – Sep 2023 ｜ Shenzhen</strong></p>
+<ul>
+<li>Delivered core modules of the "Tianxia Youyue" social app: recommendation feed, nearby people and filters, photo/text posts, likes and comments, image preview, IM conversations, unread counts and delivery receipts.</li>
+<li>Handled heartbeat keep-alive, reconnection, duplicate / out-of-order messages and offline catch-up; added draft retention and upload retry to reduce drop-off in the publishing flow.</li>
+<li>On "Zhuanyouyou", integrated real-name verification end to end (ID-card OCR plus liveness detection), together with request encryption, location, IM, image loading and multi-level caching.</li>
+<li>Introduced SwiftLint to unify code style and systematically fixed retain cycles around timers and observers.</li>
+</ul>
+<h3>Accenture — iOS Engineer</h3>
+<p class="dates"><strong>Mar 2020 – Aug 2021 ｜ Shenzhen</strong></p>
+<ul>
+<li><strong>Huawei Health</strong>: built Discover, fasting and profile modules with native/web interaction; implemented chart drawing, animations, localization and Bluetooth hardware connectivity.</li>
+<li><strong>WeLink (Huawei enterprise collaboration)</strong>: revamped messaging views — 1:1 / group chats, forward, favorite, recall, delete, quoted replies and location messages — and unified message actions.</li>
+<li>Delivered read receipts, unread badges and message statistics for notification reachability; handled long-connection reconnect, offline compensation and message deduplication / sorting.</li>
+<li>Managed multi-threaded database access and schema migration; unified workbench, approval and announcement cards into the message stream.</li>
+</ul>
+<h3>Rongyi Technology — iOS Engineer</h3>
+<p class="dates"><strong>Sep 2017 – Mar 2020 ｜ Shenzhen</strong></p>
+<ul>
+<li>Built home, news, IPO subscription and profile modules for "Jieli Trading", a Hong Kong stock trading and market-data app.</li>
+<li>Replaced polling with socket subscriptions for real-time quotes (heartbeat, reconnect, incremental merge); introduced a local first-screen snapshot to avoid empty cold starts and repeated full requests.</li>
+<li>Designed a Cordova-based native–web bridge with a unified JS call and callback contract; added 3D Touch shortcuts and GrowingIO event tracking across browse → detail → subscription.</li>
+<li>Integrated push, sharing and login as shared infrastructure reused by multiple business pages.</li>
+</ul>
+<h3>Jinyuanzhi Technology — Front-End / Mini Program / iOS Engineer</h3>
+<p class="dates"><strong>Sep 2014 – Aug 2017 ｜ Shenzhen</strong></p>
+<ul>
+<li>Designed iOS architecture and core features; defined a complete Bluetooth LE device communication protocol with the hardware team, solving scanning / filtering, characteristic-ID discovery and OTA firmware upgrades.</li>
+<li>Independently delivered the "Ami" merchant after-sales mini program (smart customer service, QR recognition) and the "Shuoyan" utility (custom BLE protocol, community and profile).</li>
+</ul>
+<h2>Open Source</h2>
+<h3><a href="https://github.com/bearoops/BearHttpServer">BearHttpServer</a> — Sole Author</h3>
+<p class="dates"><strong>Nov 2026 – Present ｜ Swift 5.9 / Network.framework ｜ MIT ｜ v0.5.0</strong></p>
+<ul>
+<li>Zero-dependency HTTP/1.1 server for Apple platforms: <code>NWListener</code> / <code>NWConnection</code> connection management with limits on connections, idle timeouts and handler timeouts (504); HTTP/1.0 / 1.1, keep-alive, <code>Content-Length</code>, chunked encoding, <code>Expect: 100-continue</code> and bodyless <code>HEAD</code> responses.</li>
+<li>TLS/HTTPS via <code>SecIdentity</code> and PKCS#12 loading, CR/LF sanitization against header injection, and graceful shutdown that drains in-flight requests.</li>
+<li>ETag generation (FNV-1a) with <code>If-None-Match</code> (weak tags and lists) and <code>If-Modified-Since</code>, returning 304 on a cache hit.</li>
+<li>Streaming requests and responses with backpressure; <code>actor</code> + <code>async/await</code> concurrency; <strong>92 Swift Testing cases</strong>.</li>
+<li>Optional <code>BearHttpServerRouting</code> module for <code>:name</code> / <code>*</code> routes, query and cookie parsing, 404 / 405 with <code>Allow</code>; <code>BR</code>-prefixed Objective-C interface for legacy projects; SwiftPM, GitHub Actions CI, SemVer and CHANGELOG.</li>
+<li>AI-assisted practice: <code>spec → plan → code</code>, P0 / P1 / P2 release-readiness fixes (CRLF injection, request smuggling, concurrency safety), mutation testing to validate assertions, and an NSLock → actor refactor.</li>
+</ul>
+<h3><a href="https://github.com/bearoops/demo-flutter">Streaming AI Chat Demo</a> — Sole Author</h3>
+<p class="dates"><strong>Dec 2026 – Present ｜ Flutter 3.50 / Dart 3.14 ｜ v1.0.0 ｜ <a href="https://bearoops.github.io/demo-flutter/">Live demo</a></strong></p>
+<ul>
+<li>Portfolio piece for AI client roles: one UI and parsing / retry stack across iOS, Android and Web; zero-config Mock mode by default, or any OpenAI-compatible streaming endpoint.</li>
+<li>Manual SSE framing (partial chunks, CRLF, heartbeats, multi-line data, <code>[DONE]</code>); <code>dart:io HttpClient</code> on IO and <code>package:http</code> on Web via conditional imports; token-by-token rendering with <code>Stream</code> subscription and <code>StringBuffer</code>.</li>
+<li>Error-aware retry with exponential backoff: 401 / 400 / moderation fail fast, while network / 429 / 5xx / timeout errors retry with partial assistant content carried forward; background snapshots resume on foreground and prompt for recovery after process kill.</li>
+<li><code>sqflite</code> persistence with schema migration and multi-session management; 6 error categories; multi-turn context trimmed by character budget; token usage stored per message (Mock values marked <code>≈</code>).</li>
+<li>Markdown rendering, copy / delete, bilingual UI and lazy loading of 500 messages (fewer than 60 widgets in viewport); <code>flutter analyze</code> clean, <strong>159 tests passing</strong>, Web build and GitHub Pages deployment.</li>
+</ul>
+<h2>Education</h2>
+<p><strong>Hunan University of Science and Technology</strong> — Bachelor's degree (full-time, national enrollment), 2010 cohort.</p>
+<h2>Working Style</h2>
+<ul>
+<li><strong>Architecture and details</strong>: define SDK interfaces and layering, but also chase a single gesture conflict until it is consistent.</li>
+<li><strong>Compliance first</strong>: years in banking and insurance; think about security boundaries before writing implementation.</li>
+<li><strong>Reusable standards</strong>: turn experience into conventions, checklists and documentation to prevent repeat issues.</li>
+<li><strong>AI-augmented, test-gated delivery</strong>: use <code>spec → plan → code</code> to move faster without lowering the quality bar.</li>
+</ul>
+</div>
+</body>
+</html>
