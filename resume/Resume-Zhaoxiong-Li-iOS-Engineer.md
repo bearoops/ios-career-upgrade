@@ -4,7 +4,7 @@
 
 +86 150 1413 4223 ｜ 164508906@qq.com ｜ Shenzhen, China ｜ [GitHub](https://github.com/bearoops)
 
-> iOS engineer and mobile architect with 12 years, the last three on financial-grade mobile architecture for Bank of China (Hong Kong). I own Hybrid front-end architecture across multiple banking apps and shipped seven reusable SDKs from scratch — crypto, anti-screenshot, card OCR, agreement signing, PDF, networking and certificate management. On the BOC Life SwiftUI app I delivered authentication, the design system and the networking layer, with compliance work covering anti-screenshot and end-to-end request encryption. I also built BearHttpServer, a zero-dependency HTTP/1.1 server on Network.framework, and a Flutter streaming AI client with SSE, retry continuation and offline snapshots. Spec-first with AI, tests as the quality gate. Open to iOS and mobile architect roles in fintech.
+> iOS engineer and mobile architect with 12 years, the last three on financial-grade mobile architecture for Bank of China (Hong Kong). I own Hybrid front-end architecture across multiple banking apps and shipped eight reusable SDKs from scratch — crypto, anti-screenshot, card OCR, agreement signing, PDF preview, handwriting signature, networking and certificate management. On the BOC Life SwiftUI app I delivered authentication, the design system and the networking layer, with compliance work covering anti-screenshot and end-to-end request encryption. I also built BearHttpServer, a zero-dependency HTTP/1.1 server on Network.framework, and a Flutter streaming AI client with SSE, retry continuation and offline snapshots. Spec-first with AI, tests as the quality gate. Open to iOS and mobile architect roles in fintech.
 
 ## Technical Skills
 
@@ -41,7 +41,7 @@
 
 **Sep 2023 – Present ｜ Bank of China (Hong Kong) project**
 
-- Designed and shipped **7 independent Framework SDKs from scratch** — Crypto (AES-128, RSA-OAEP, PKCS1v15 sign/verify), AntiCapture, Card (PaddleLite offline bank-card OCR), Agreement (PDF preview, scroll-to-end confirmation and JS bridge), PDF, Networking and Certificate — integrated on demand across the bank's app portfolio.
+- Designed and shipped **8 independent Framework SDKs from scratch** — Crypto (AES-128, RSA-OAEP, PKCS1v15 sign/verify), AntiCapture, Card (PaddleLite offline bank-card OCR), Agreement (PDF preview, scroll-to-end confirmation and JS bridge), PDF Preview, Handwriting Signature (stroke capture and signature image export), Networking and Certificate — integrated on demand across the bank's app portfolio.
 - Standardized SDK naming, semantic versioning and compatibility policy, and added Git Hooks (`pre-commit` / `commit-msg`) gates plus packaging / release scripts, turning manual SDK publishing into a single command without changing call sites.
 
 ## Earlier Experience

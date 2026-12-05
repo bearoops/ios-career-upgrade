@@ -6,7 +6,7 @@
 
 关键词：Flutter / Swift / SwiftUI / Hybrid 容器 / SDK 组件化 / 金融安全合规 / AI 客户端 / 开源
 
-> 12 年移动端从业经历，近 3 年主导香港中银 Hybrid 前端架构与金融级 iOS SDK 组件库建设：从 0 到 1 交付 7 个可复用 SDK，覆盖全行系统 App；独立负责中银人寿 SwiftUI App 的登录认证、设计系统与网络层；熟悉金融合规（防截屏/录屏、全链路接口加解密、证书与密钥交换）。业余独立开发并开源 BearHttpServer 与流式 AI 对话 Demo。
+> 12 年移动端从业经历，近 3 年主导香港中银 Hybrid 前端架构与金融级 iOS SDK 组件库建设：从 0 到 1 交付 8 个可复用 SDK，覆盖全行系统 App；独立负责中银人寿 SwiftUI App 的登录认证、设计系统与网络层；熟悉金融合规（防截屏/录屏、全链路接口加解密、证书与密钥交换）。业余独立开发并开源 BearHttpServer 与流式 AI 对话 Demo。
 
 ---
 
@@ -47,9 +47,9 @@
 ### 金融级 iOS SDK 组件库 · 架构负责人
 *2023.09 – 至今 ｜ 港中银项目*
 
-> 银行、人寿、行家等多条业务线存在加密、防截屏、扫码、协议、PDF 等共性需求，重复建设成本高、标准不统一。
+> 银行、人寿、行家等多条业务线存在加密、防截屏、扫码、协议、PDF 预览、手写签名等共性需求，重复建设成本高、标准不统一。
 
-- **从 0 到 1**：设计并交付 **7 个独立 Framework SDK** —— Crypto（AES-128、RSA-OAEP 加解密、PKCS1v15 签名验签）、AntiCapture（敏感页面防截屏/录屏）、Card（PaddleLite 离线银行卡 OCR）、Agreement（PDF 协议预览 + 滚动到底校验 + JS 桥接）、PDF、Networking / Certificate —— 按需集成、按版本发布，支撑港中银全系 App 统一接入与并行迭代。
+- **从 0 到 1**：设计并交付 **8 个独立 Framework SDK** —— Crypto（AES-128、RSA-OAEP 加解密、PKCS1v15 签名验签）、AntiCapture（敏感页面防截屏/录屏）、Card（PaddleLite 离线银行卡 OCR）、Agreement（PDF 协议预览 + 滚动到底校验 + JS 桥接）、PDF 预览、手写签名（手写笔迹采集 + 签名图片生成）、Networking / Certificate —— 按需集成、按版本发布，支撑港中银全系 App 统一接入与并行迭代。
 - **接口与工程化**：制定命名、SemVer 与兼容性策略，业务侧升级无需改调用代码；配置 Git Hooks（pre-commit / commit-msg）门禁与打包发布脚本，SDK 发布从手工操作变为一条命令。
 
 ### 海南辣椒红 · iOS 工程师
