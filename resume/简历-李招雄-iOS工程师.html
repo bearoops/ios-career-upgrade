@@ -93,7 +93,7 @@
 <h2>求职意向</h2>
 <table class="kv">
   <tr><td>目标岗位</td><td>iOS 开发工程师 / 移动端架构师（金融、互联网）</td></tr>
-  <tr><td>关键词</td><td>Swift / SwiftUI / Hybrid 容器 / SDK 组件化 / 金融安全合规 / 性能优化 / Swift Concurrency / 开源</td></tr>
+  <tr><td>关键词</td><td>Flutter / Swift / SwiftUI / Hybrid 容器 / SDK 组件化 / 金融安全合规 / 性能优化 / Swift Concurrency / 开源</td></tr>
 </table>
 
 <h2>核心能力概览</h2>
@@ -104,7 +104,7 @@
   <li><strong>底层网络</strong>：基于 Network.framework（NWListener / NWConnection）手写 HTTP/1.1 服务端，覆盖 TLS、chunked、keep-alive、条件请求与流式背压；熟练使用 Swift Concurrency（actor / async-await）。</li>
   <li><strong>工程化</strong>：Git Hooks 代码门禁、SDK 打包与发布流水线、SwiftLint 规范落地、Appium 自动化测试、SwiftPM / GitHub Actions CI。</li>
   <li><strong>AI 应用能力</strong>：熟练运用 AI 辅助开发工作流（spec → plan → code）推进需求拆解、编码实现与代码审查；能借助 AI 做上线就绪审查、并发重构与测试有效性验证，并以测试与规范为关口把控 AI 产出质量。</li>
-  <li><strong>AI 客户端工程</strong>：独立实现 Flutter 流式对话客户端，覆盖 SSE 分帧与逐字渲染、按错误类型分流的断流重试、后台快照续传、失效边界分级、SQLite 持久化、Token 用量与中英双语；105 个测试 + Web 在线演示。</li>
+  <li><strong>AI 客户端工程</strong>：独立实现 Flutter 流式对话客户端，覆盖 SSE 分帧与逐字渲染、按错误类型分流的断流重试、后台快照续传、失效边界分级、SQLite 持久化、Token 用量与中英双语；159 个测试 + Web 在线演示。</li>
   <li><strong>团队管理</strong>：3 人以上小组任务拆分与交付跟进、代码审核体系、技术评审与分享机制。</li>
 </ul>
 
@@ -116,7 +116,7 @@
   <tr><td>架构模式</td><td>MVVM、分层架构（Repo / Request / Response）、协议化 TDD、组件化</td></tr>
   <tr><td>网络与数据</td><td>URLSession、Socket 订阅、<strong>Network.framework / NWListener</strong>、HTTP/1.1 协议实现、SQLite / CoreData（多线程与迁移）、加解密链路</td></tr>
   <tr><td>Hybrid / 跨端</td><td>Hybrid 容器、JSBridge（25+ 能力）、离线包多版本管理、Cordova、微信小程序；Flutter 3.50 / Dart 3.14（SSE 客户端）</td></tr>
-  <tr><td>AI 客户端</td><td>SSE（<code>dart:io HttpClient</code> / <code>package:http</code> 条件导入）、<code>StreamBuilder</code> 逐字渲染、<code>flutter_markdown</code>、<code>sqflite</code>、<code>stream_options.usage</code></td></tr>
+  <tr><td>AI 客户端</td><td>SSE（<code>dart:io HttpClient</code> / <code>package:http</code> 条件导入）、<code>Stream</code> 订阅 + <code>StringBuffer</code> 逐字渲染、<code>ListView.builder</code> 懒加载、<code>flutter_markdown</code>、<code>sqflite</code>、<code>stream_options.usage</code></td></tr>
   <tr><td>多媒体与 AI</td><td>PDFKit、AVFoundation、OpenCV、PaddleLite 离线 OCR、3D Touch</td></tr>
   <tr><td>工程与质量</td><td>Git Hooks、CocoaPods / 私有 Pod、XCFramework 打包、SwiftPM、GitHub Actions CI、Swift Testing、SwiftLint、Appium、GrowingIO</td></tr>
 </table>
@@ -308,10 +308,10 @@
 <h3><a href="https://github.com/bearoops/demo-flutter">流式 AI 对话 Demo</a> · 独立作者 <span class="meta">2026.12 – 至今 ｜ Flutter 3.50 / Dart 3.14 ｜ v1.0.0 ｜ <a href="https://bearoops.github.io/demo-flutter/">在线演示</a></span></h3>
 <blockquote><p>AI 客户端岗位作品集：一套 UI、解析与重试逻辑覆盖 iOS / Android / Web，默认 Mock 零配置演示，也可接任意 OpenAI 兼容流式接口。</p></blockquote>
 <ul>
-  <li><strong>流式内核</strong>：手动 SSE 分帧（半行 chunk / CRLF / 心跳 / 多行 data / <code>[DONE]</code>），IO 用 <code>dart:io HttpClient</code>、Web 用 <code>package:http</code> 条件导入；<code>StreamBuilder</code> 逐字上屏；校验 <code>[DONE]</code> 结束帧 + 15s 空闲超时，静默断流也能被识别并重试。</li>
+  <li><strong>流式内核</strong>：手动 SSE 分帧（半行 chunk / CRLF / 心跳 / 多行 data / <code>[DONE]</code>），IO 用 <code>dart:io HttpClient</code>、Web 用 <code>package:http</code> 条件导入；<code>Stream</code> 订阅后 delta 直接追加 + <code>setState</code> 逐字上屏；校验 <code>[DONE]</code> 结束帧 + 15s 空闲超时，静默断流也能被识别并重试。</li>
   <li><strong>可靠性与续传</strong>：指数退避重试按错误类型分流——401 / 400 / 内容审核直接失败，网络 / 429 / 5xx / 超时才重试；重试把 partial 作为 assistant 历史续传，避免内容重复或丢失；切后台把流式快照落盘，回前台自动用 partial 重新发起请求，进程被杀后冷启动询问恢复。</li>
   <li><strong>数据与边界</strong>：<code>sqflite</code> SQLite 保存会话与草稿并迁移旧数据，多会话管理；6 类错误分类 + 重试 / Mock 降级 / 半截内容展开；多轮上下文按字符预算裁剪；Token 用量随消息落盘展示（Mock 用 <code>≈</code> 标注估算）。</li>
-  <li><strong>产品化细节</strong>：聊天式主界面 + 独立日志 / 设置 / 历史页；Markdown 渲染、长按消息复制 / 删除、中英双语切换、500 条消息懒加载（视口内 &lt; 60 个 widget）；<code>flutter analyze</code> 0 issue、<strong>105 个测试通过</strong>、Web 构建与 GitHub Pages 发布通过。</li>
+  <li><strong>产品化细节</strong>：聊天式主界面 + 独立日志 / 设置 / 历史页；Markdown 渲染、长按消息复制 / 删除、中英双语切换、500 条消息懒加载（视口内 &lt; 60 个 widget）；<code>flutter analyze</code> 0 issue、<strong>159 个测试通过</strong>、Web 构建与 GitHub Pages 发布通过。</li>
 </ul>
 
 <h2>教育背景</h2>

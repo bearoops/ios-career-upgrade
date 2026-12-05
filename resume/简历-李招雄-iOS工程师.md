@@ -13,7 +13,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 目标岗位 | iOS 开发工程师 / 移动端架构师（金融、互联网） |
-| 关键词 | Swift / SwiftUI / Hybrid 容器 / SDK 组件化 / 金融安全合规 / 性能优化 / Swift Concurrency / 开源 |
+| 关键词 | Flutter / Swift / SwiftUI / Hybrid 容器 / SDK 组件化 / 金融安全合规 / 性能优化 / Swift Concurrency / 开源 |
 
 ---
 
@@ -25,7 +25,7 @@
 - **底层网络**：基于 Network.framework（NWListener / NWConnection）手写 HTTP/1.1 服务端，覆盖 TLS、chunked、keep-alive、条件请求与流式背压；熟练使用 Swift Concurrency（actor / async-await）。
 - **工程化**：Git Hooks 代码门禁、SDK 打包与发布流水线、SwiftLint 规范落地、Appium 自动化测试、SwiftPM / GitHub Actions CI。
 - **AI 应用能力**：熟练运用 AI 辅助开发工作流（spec → plan → code）推进需求拆解、编码实现与代码审查；能借助 AI 做上线就绪审查、并发重构与测试有效性验证，并以测试与规范为关口把控 AI 产出质量。
-- **AI 客户端工程**：独立实现 Flutter 流式对话客户端，覆盖 SSE 分帧与逐字渲染、按错误类型分流的断流重试、后台快照续传、失效边界分级、SQLite 持久化、Token 用量与中英双语；105 个测试 + Web 在线演示。
+- **AI 客户端工程**：独立实现 Flutter 流式对话客户端，覆盖 SSE 分帧与逐字渲染、按错误类型分流的断流重试、后台快照续传、失效边界分级、SQLite 持久化、Token 用量与中英双语；159 个测试 + Web 在线演示。
 - **团队管理**：3 人以上小组任务拆分与交付跟进、代码审核体系、技术评审与分享机制。
 
 ---
@@ -39,7 +39,7 @@
 | 架构模式 | MVVM、分层架构（Repo / Request / Response）、协议化 TDD、组件化 |
 | 网络与数据 | URLSession、Socket 订阅、**Network.framework / NWListener**、HTTP/1.1 协议实现、SQLite / CoreData（多线程与迁移）、加解密链路 |
 | Hybrid / 跨端 | Hybrid 容器、JSBridge（25+ 能力）、离线包多版本管理、Cordova、微信小程序；Flutter 3.50 / Dart 3.14（SSE 客户端） |
-| AI 客户端 | SSE（`dart:io HttpClient` / `package:http` 条件导入）、`StreamBuilder` 逐字渲染、`flutter_markdown`、`sqflite`、`stream_options.usage` |
+| AI 客户端 | SSE（`dart:io HttpClient` / `package:http` 条件导入）、`Stream` 订阅 + `StringBuffer` 逐字渲染、`ListView.builder` 懒加载、`flutter_markdown`、`sqflite`、`stream_options.usage` |
 | 多媒体与 AI | PDFKit、AVFoundation、OpenCV、PaddleLite 离线 OCR、3D Touch |
 | 工程与质量 | Git Hooks、CocoaPods / 私有 Pod、XCFramework 打包、SwiftPM、GitHub Actions CI、Swift Testing、SwiftLint、Appium、GrowingIO |
 
@@ -227,10 +227,10 @@
 
 > AI 客户端岗位作品集：一套 UI、解析与重试逻辑覆盖 iOS / Android / Web，默认 Mock 零配置演示，也可接任意 OpenAI 兼容流式接口。
 
-- **流式内核**：手动 SSE 分帧（半行 chunk / CRLF / 心跳 / 多行 data / `[DONE]`），IO 用 `dart:io HttpClient`、Web 用 `package:http` 条件导入；`StreamBuilder` 逐字上屏；校验 `[DONE]` 结束帧 + 15s 空闲超时，静默断流也能被识别并重试。
+- **流式内核**：手动 SSE 分帧（半行 chunk / CRLF / 心跳 / 多行 data / `[DONE]`），IO 用 `dart:io HttpClient`、Web 用 `package:http` 条件导入；`Stream` 订阅后 delta 直接追加 + `setState` 逐字上屏；校验 `[DONE]` 结束帧 + 15s 空闲超时，静默断流也能被识别并重试。
 - **可靠性与续传**：指数退避重试按错误类型分流——401 / 400 / 内容审核直接失败，网络 / 429 / 5xx / 超时才重试；重试把 partial 作为 assistant 历史续传，避免内容重复或丢失；切后台把流式快照落盘，回前台自动用 partial 重新发起请求，进程被杀后冷启动询问恢复。
 - **数据与边界**：`sqflite` SQLite 保存会话与草稿并迁移旧数据，多会话管理；6 类错误分类 + 重试 / Mock 降级 / 半截内容展开；多轮上下文按字符预算裁剪；Token 用量随消息落盘展示（Mock 用 `≈` 标注估算）。
-- **产品化细节**：聊天式主界面 + 独立日志 / 设置 / 历史页；Markdown 渲染、长按消息复制 / 删除、中英双语切换、500 条消息懒加载（视口内 < 60 个 widget）；`flutter analyze` 0 issue、**105 个测试通过**、Web 构建与 GitHub Pages 发布通过。
+- **产品化细节**：聊天式主界面 + 独立日志 / 设置 / 历史页；Markdown 渲染、长按消息复制 / 删除、中英双语切换、500 条消息懒加载（视口内 < 60 个 widget）；`flutter analyze` 0 issue、**159 个测试通过**、Web 构建与 GitHub Pages 发布通过。
 
 ---
 
