@@ -44,7 +44,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <li><strong>Hybrid / 跨端</strong>：Hybrid 容器、JSBridge（25+ 能力）、离线包多版本管理、Cordova、微信小程序；Flutter 3.50 / Dart 3.14（SSE 客户端）。</li>
 <li><strong>AI 客户端</strong>：SSE（<code>dart:io HttpClient</code> / <code>package:http</code> 条件导入）、<code>Stream</code> 订阅 + <code>StringBuffer</code> 逐字渲染、<code>ListView.builder</code> 懒加载、<code>flutter_markdown</code>、<code>sqflite</code>、Token 用量。</li>
 <li><strong>AI 应用与工程化</strong>：<code>spec → plan → code</code> 工作流、AI 辅助上线审查与变异测试；Git Hooks、CocoaPods / 私有 Pod、XCFramework 打包、SwiftPM、GitHub Actions CI、Swift Testing、SwiftLint、Appium。</li>
-<li><strong>多媒体</strong>：PDFKit、AVFoundation、PaddleLite 离线 OCR。</li>
+<li><strong>多媒体</strong>：PDFKit、AVFoundation、二维码识别（多码 / GBK 解码）。</li>
 </ul>
 <h2>工作经历</h2>
 <h3>港中银前端架构项目 · iOS / 前端架构师</h3>
@@ -69,7 +69,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <p class="dates"><em>2023.09 – 至今 ｜ 港中银项目</em></p>
 <p class="lead">银行、人寿、行家等多条业务线存在加密、防截屏、扫码、协议、PDF 预览、手写签名等共性需求，重复建设成本高、标准不统一。</p>
 <ul>
-<li><strong>从 0 到 1</strong>：设计并交付 <strong>8 个独立 Framework SDK</strong> —— Crypto（AES-128、RSA-OAEP 加解密、PKCS1v15 签名验签）、AntiCapture（敏感页面防截屏/录屏）、Card（PaddleLite 离线银行卡 OCR）、Agreement（PDF 协议预览 + 滚动到底校验 + JS 桥接）、PDF 预览、手写签名（手写笔迹采集 + 签名图片生成）、Networking / Certificate —— 按需集成、按版本发布，支撑港中银全系 App 统一接入与并行迭代。</li>
+<li><strong>从 0 到 1</strong>：设计并交付 <strong>8 个独立 Framework SDK</strong> —— Crypto（AES-128、RSA-OAEP 加解密、PKCS1v15 签名验签）、AntiCapture（敏感页面防截屏/录屏）、QRCode（二维码识别，支持多码同时识别、二维码物件识别、GBK 内容解码）、Agreement（PDF 协议预览 + 滚动到底校验 + JS 桥接）、PDF 预览、手写签名（手写笔迹采集 + 签名图片生成）、Networking / Certificate —— 按需集成、按版本发布，支撑港中银全系 App 统一接入与并行迭代。</li>
 <li><strong>接口与工程化</strong>：制定命名、SemVer 与兼容性策略，业务侧升级无需改调用代码；配置 Git Hooks（pre-commit / commit-msg）门禁与打包发布脚本，SDK 发布从手工操作变为一条命令。</li>
 </ul>
 <h3>海南辣椒红 · iOS 工程师</h3>

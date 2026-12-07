@@ -4,7 +4,7 @@
 
 +86 150 1413 4223 ｜ 164508906@qq.com ｜ Shenzhen, China ｜ [GitHub](https://github.com/bearoops)
 
-> iOS engineer and mobile architect with 12 years, the last three on financial-grade mobile architecture for Bank of China (Hong Kong). I own Hybrid front-end architecture across multiple banking apps and shipped eight reusable SDKs from scratch — crypto, anti-screenshot, card OCR, agreement signing, PDF preview, handwriting signature, networking and certificate management. On the BOC Life SwiftUI app I delivered authentication, the design system and the networking layer, with compliance work covering anti-screenshot and end-to-end request encryption. I also built BearHttpServer, a zero-dependency HTTP/1.1 server on Network.framework, and a Flutter streaming AI client with SSE, retry continuation and offline snapshots. Spec-first with AI, tests as the quality gate. Open to iOS and mobile architect roles in fintech.
+> iOS engineer and mobile architect with 12 years, the last three on financial-grade mobile architecture for Bank of China (Hong Kong). I own Hybrid front-end architecture across multiple banking apps and shipped eight reusable SDKs from scratch — crypto, anti-screenshot, QR scanning, agreement signing, PDF preview, handwriting signature, networking and certificate management. On the BOC Life SwiftUI app I delivered authentication, the design system and the networking layer, with compliance work covering anti-screenshot and end-to-end request encryption. I also built BearHttpServer, a zero-dependency HTTP/1.1 server on Network.framework, and a Flutter streaming AI client with SSE, retry continuation and offline snapshots. Spec-first with AI, tests as the quality gate. Open to iOS and mobile architect roles in fintech.
 
 ## Technical Skills
 
@@ -13,7 +13,7 @@
 - **Networking & data**: URLSession, socket subscriptions, Network.framework / NWListener, HTTP/1.1 implementation, SQLite / CoreData (threading and migration), encryption chains.
 - **Hybrid & cross-platform**: Hybrid containers, JSBridge (25+ capabilities), multi-version offline packages, Cordova, WeChat Mini Programs, Flutter 3.50 / Dart 3.14.
 - **AI client**: SSE (`dart:io HttpClient` / `package:http` conditional imports), `Stream` + `StringBuffer` rendering, `ListView.builder`, `flutter_markdown`, `sqflite`, token usage tracking.
-- **Media & tooling**: PDFKit, AVFoundation, PaddleLite offline OCR, Git Hooks, SwiftPM, GitHub Actions CI, Swift Testing, SwiftLint, Appium.
+- **Media & tooling**: PDFKit, AVFoundation, QR recognition (multi-code, GBK decoding), Git Hooks, SwiftPM, GitHub Actions CI, Swift Testing, SwiftLint, Appium.
 - **Delivery workflow**: `spec → plan → code` AI-assisted workflow, release-readiness reviews, mutation testing, concurrency refactors; tests and code review as the quality gate.
 
 ## Professional Experience
@@ -41,7 +41,7 @@
 
 **Sep 2023 – Present ｜ Bank of China (Hong Kong) project**
 
-- Designed and shipped **8 independent Framework SDKs from scratch** — Crypto (AES-128, RSA-OAEP, PKCS1v15 sign/verify), AntiCapture, Card (PaddleLite offline bank-card OCR), Agreement (PDF preview, scroll-to-end confirmation and JS bridge), PDF Preview, Handwriting Signature (stroke capture and signature image export), Networking and Certificate — integrated on demand across the bank's app portfolio.
+- Designed and shipped **8 independent Framework SDKs from scratch** — Crypto (AES-128, RSA-OAEP, PKCS1v15 sign/verify), AntiCapture, QRCode (QR recognition with multi-code and QR-object detection, plus GBK content decoding), Agreement (PDF preview, scroll-to-end confirmation and JS bridge), PDF Preview, Handwriting Signature (stroke capture and signature image export), Networking and Certificate — integrated on demand across the bank's app portfolio.
 - Standardized SDK naming, semantic versioning and compatibility policy, and added Git Hooks (`pre-commit` / `commit-msg`) gates plus packaging / release scripts, turning manual SDK publishing into a single command without changing call sites.
 
 ## Earlier Experience

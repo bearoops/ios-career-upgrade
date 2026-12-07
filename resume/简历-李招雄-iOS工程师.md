@@ -18,7 +18,7 @@
 - **Hybrid / 跨端**：Hybrid 容器、JSBridge（25+ 能力）、离线包多版本管理、Cordova、微信小程序；Flutter 3.50 / Dart 3.14（SSE 客户端）。
 - **AI 客户端**：SSE（`dart:io HttpClient` / `package:http` 条件导入）、`Stream` 订阅 + `StringBuffer` 逐字渲染、`ListView.builder` 懒加载、`flutter_markdown`、`sqflite`、Token 用量。
 - **AI 应用与工程化**：`spec → plan → code` 工作流、AI 辅助上线审查与变异测试；Git Hooks、CocoaPods / 私有 Pod、XCFramework 打包、SwiftPM、GitHub Actions CI、Swift Testing、SwiftLint、Appium。
-- **多媒体**：PDFKit、AVFoundation、PaddleLite 离线 OCR。
+- **多媒体**：PDFKit、AVFoundation、二维码识别（多码 / GBK 解码）。
 
 ---
 
@@ -49,7 +49,7 @@
 
 > 银行、人寿、行家等多条业务线存在加密、防截屏、扫码、协议、PDF 预览、手写签名等共性需求，重复建设成本高、标准不统一。
 
-- **从 0 到 1**：设计并交付 **8 个独立 Framework SDK** —— Crypto（AES-128、RSA-OAEP 加解密、PKCS1v15 签名验签）、AntiCapture（敏感页面防截屏/录屏）、Card（PaddleLite 离线银行卡 OCR）、Agreement（PDF 协议预览 + 滚动到底校验 + JS 桥接）、PDF 预览、手写签名（手写笔迹采集 + 签名图片生成）、Networking / Certificate —— 按需集成、按版本发布，支撑港中银全系 App 统一接入与并行迭代。
+- **从 0 到 1**：设计并交付 **8 个独立 Framework SDK** —— Crypto（AES-128、RSA-OAEP 加解密、PKCS1v15 签名验签）、AntiCapture（敏感页面防截屏/录屏）、QRCode（二维码识别，支持多码同时识别、二维码物件识别、GBK 内容解码）、Agreement（PDF 协议预览 + 滚动到底校验 + JS 桥接）、PDF 预览、手写签名（手写笔迹采集 + 签名图片生成）、Networking / Certificate —— 按需集成、按版本发布，支撑港中银全系 App 统一接入与并行迭代。
 - **接口与工程化**：制定命名、SemVer 与兼容性策略，业务侧升级无需改调用代码；配置 Git Hooks（pre-commit / commit-msg）门禁与打包发布脚本，SDK 发布从手工操作变为一条命令。
 
 ### 海南辣椒红 · iOS 工程师
