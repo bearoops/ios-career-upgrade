@@ -124,7 +124,7 @@
 
 **详情（面试官追问时这样展开）**：
 
-- **离屏渲染怎么避免**：圆角 + 阴影 + 遮罩叠加会触发离屏渲染；做法是预渲染圆角图片、用贝塞尔曲线画圆角，或谨慎使用 `shouldRasterize` 并控制缓存失效，避免每帧都离屏合成。
+- **离屏渲染怎么避免**：完整专题见 [离屏渲染.md](离屏渲染.md)——含触发场景表、工具定位方法、圆角/阴影/遮罩的代码示例与四个常见误区。一句话口径：纯色圆角（iOS 9+）不触发，图片圆角预渲染、阴影给 `shadowPath`、圆角与阴影拆两个 layer，`shouldRasterize` 只在内容静态时用。
 - **Auto Layout 性能注意点**：复杂页面约束数量多会拖慢布局；优先用 UIStackView 减少约束、避免不必要的 `invalidatesIntrinsicContentSize`，自定义 View 给出合理的 `intrinsicContentSize`。
 - **SwiftUI modifier 顺序为什么重要**：`.padding().background()` 与 `.background().padding()` 视觉不同；modifier 顺序还会影响视图 identity，顺序变化可能导致状态丢失或动画重放，调整时要一并验证状态保持。
 - **预加载怎么做**：列表用懒加载只构建可见区 + 一段缓存区，滚动接近尾部时提前拉取下一页；首屏用本地快照先渲染，网络数据到位后增量替换，不整屏重建。
