@@ -70,6 +70,9 @@
 - **三层各自干什么**：`Request` 描述入参、签名规则和加解密开关；`Response` 描述返回字段映射和业务错误码；`BaseAPIRepo` 负责选数据源（先本地快照后网络）、组装 Request、把 Response 转成业务模型并统一抛错。业务 ViewModel 只调 Repo 方法，不直接碰网络。
 - **统一错误码怎么映射**：网络层把 HTTP 状态、业务 code、加解密失败统一归一成内部错误枚举，上层只 switch 枚举决定「重试 / 跳登录 / 弹提示 / 用缓存兜底」；新增接口自动继承这套映射，不用各页面重复写判断。
 - **20+ 接口怎么保持不失控**：接口定义用模板/协议统一生成，新增接口只需补 Request/Response 模型；「全链路加密」由统一入口兜底，所以接口数量增长不会带来加密遗漏的审查负担。
+- **并发与优先级怎么做**：请求入口先过 actor 实现的并发限制器（默认 4 个许可），满额时按 priority 排序、同优先级按到达顺序 FIFO 等待；释放许可时直接交给下一个等待者，不回池再抢，避免高优请求饿死。
+- **重试策略怎么定**：只对瞬时错误重试——超时、连接丢失、无网络、DNS/连不上主机等 URL 错误，以及 429 / 5xx；401/403/400 直接失败。退避是 `0.5 × 2^n` 上限 8s，再加最多 20% 随机抖动；按接口设置超时（普通 12s，长任务 60/120s）。
+- **登录态超时怎么算**：用 1 秒定时器累计活跃时长，进后台记时间戳、回前台把后台秒数补进计数；超过 15 分钟无操作就登出并弹提示。这样后台停留不会被误记为活跃，也不会因切后台绕过超时。
 
 ---
 
@@ -187,18 +190,20 @@
 
 （这是中银人寿 App 的登录链路，与 Hybrid 桥接无关。）
 
-- 完整链路：登录、注册、忘记密码、SSO、Face ID / Touch ID、MaskedID 输入框、图形 / 短信验证码（含语音播报）；
-- `ASWebAuthenticationSession` 走 OAuth/OIDC 授权码流程，Universal Link 回调；
-- Keychain Sharing 跨 App 共享 token；access token 短效 + refresh token 长效并自动刷新；
-- 生物识别用于解锁 token，敏感数据不落盘。
+- 完整链路：账密登录（前端端到端加密）、注册、忘记密码、SSO、FIDO 设备绑定 / 生物识别、MaskedID 输入框、图形 / 短信验证码（含语音播报）；
+- SSO 由外部 App 通过 URL 回传 token / handshake token，App 解析参数后调用服务端换登录态；
+- 登录态存本地存储中心；服务端返回设备绑定状态，驱动 FIDO 注册、重绑或认证分支；
+- 生物识别走 FIDO 本地授权，生物特征不上传，敏感数据不落盘。
 
 **详情（面试官追问时这样展开）**：
 
-- **OIDC 授权码流程怎么走**：`ASWebAuthenticationSession` 打开授权页拿 authorization code → Universal Link 把 code 回调给 App → 后端用 code 换 access/refresh token → 存 Keychain。前端不接触 client secret，token 不出现在 URL 里。
-- **token 自动刷新怎么做**：access token 短效、refresh token 长效；请求前检查过期时间，临近过期就先刷新再发；并发请求共享同一个刷新任务（避免多个请求同时刷新把 refresh token 冲掉）；刷新失败就清 token 回登录页。
-- **Keychain Sharing 怎么配**：开启 Keychain Sharing 能力、指定共享组，token 存在共享组的 generic password item 里，同开发者账号下的 App / 扩展可读；accessibility 设为设备解锁后可访问。
-- **生物识别的正确定位**：Face ID / Touch ID 只用来「解锁 Keychain 里的 token」，不是把生物特征当密码传到服务端；敏感数据不落盘，生物识别失败回退到系统密码。
+- **SSO 怎么接**：外部 App 通过 URL 回调带 token 和 handshake token；App 在统一 URL 入口解析参数，先拉功能开关决定是否展示 SSO 入口，再用 token 换登录态。登录响应里的设备绑定状态决定后续分支：未绑定走注册页、异账号同设备走重绑提示、已绑定则认证后进首页。
+- **登录态与会话怎么管**：用户对象存本地存储中心，退出登录时同时清空缓存容器与 WebView 页面。会话超时由网络层统一累计：活跃时每秒 +1，进后台记时间戳、回前台补算后台秒数，超过阈值就登出并提示。
+- **生物识别的正确定位**：Face ID / Touch ID 用于本地授权生成一次性认证码，服务端只认 FIDO 校验结果；不是把生物特征当密码上传，也不是简单的「解锁 Keychain token」。失败按业务码回退到密码或系统密码。
 - **敏感输入与验证码播报怎么讲**：MaskedID 这类输入框按「可见位数受控、明文不进日志/缓存」讲；图形/短信验证码由服务端校验，语音播报走无障碍通道，不把验证码回显到可回放的日志里。这条的重点是登录链路的敏感信息处理，不是某个控件的 API。
+- **密码端到端加密怎么做**：登录前先向服务端取一次性公钥、随机数和会话标识，前端按 RSA-OAEP / SHA-256 在本地加密密码后再提交，明文密码不进请求体；FIDO 设备标识随登录请求上报，服务端据此判断设备绑定状态。面试按「挑战 → 前端加密 → 服务端验签/验密」讲，不展开内部字段名。
+- **FIDO / 生物识别怎么闭环**：注册走「本地初始化 → 服务端下挑战 → 本地注册 → 回传结果 → 绑定设备标识」；认证走「本地授权生成一次性码 → 服务端校验 → 返回客户端标识」。服务端按设备绑定状态分流：未绑定走注册页，异账号同设备走重绑提示，已绑定则认证后进入首页。Face ID / Touch ID 只是本地解锁手段，生物特征不上传。
+- **敏感输入的 UX 细节**：证件号输入框默认遮蔽、提供显示/隐藏切换；大写规范化只在值真的变化时赋值，避免光标跳动；动态字体与本地化提示跟随全局配置。验证码限制 4 位、支持语音播报和刷新，视图消失时主动释放焦点，避免输入焦点残留。
 
 ---
 
@@ -216,6 +221,9 @@
 - **组件怎么被业务复用**：把颜色、字号、间距、圆角抽成统一的 Design Token，组件只读 Token 不写魔法数字；统一弹窗和全局 Loading 做成单例入口（如 `Toast.show(...)`），业务页一行调用即接入，视觉改一处全量生效。
 - **为什么选 SwiftUI**：声明式写法让状态与 UI 一一对应，减少命令式更新遗漏；预览和组件复用降低多业务线并行迭代的成本。已知的坑（如 iOS 15 以下兼容、modifier 顺序影响 identity）通过最低版本约束和代码规范规避。
 - **SwiftUI 与 UIKit 混用怎么讲**：需要精细手势/列表控制的场景仍用 UIKit，新业务页用 SwiftUI；双向桥接用 `UIHostingController` 承载 SwiftUI 页面、`UIViewRepresentable` 包装 UIKit 组件，视觉统一靠同一套 Design Token。按「按场景选型 + 统一视觉规范」讲，不把混编说成技术债。
+- **动态高度 BottomSheet 的真实实现**：iOS 16.4+ 用 `presentationDetents`：外层 `GeometryReader` 读内容高度，取 `min(内容高, 屏高 - 上下安全区 - 50)` 作为主档；可展开时再给 `.large`，并同步控制拖拽指示器和背景交互。低版本只保留 GeometryReader 兜底，不强行用私有 API。
+- **导航怎么在 SwiftUI / UIKit 间统一**：封装一个导航工具，遍历前台场景的 window（keyWindow 优先）并递归查找可见 `UINavigationController`，包含 presented 链；早期启动时拿不到就按固定间隔重试（10 次 × 60ms）。SwiftUI 页面用 `UIHostingController` 包一层再 push，业务侧不用各自写遍历逻辑。
+- **目录分层怎么组织**：业务按 feature 纵向切分 Views / ViewModels / Models / Repo / Tests；DesignSystem 只放 Components / Modifiers / Tokens，不承载业务逻辑；导航封装抽到 Navigation 层。这样改视觉走 Token，改数据流走 Repo，互不串味。
 
 ---
 
