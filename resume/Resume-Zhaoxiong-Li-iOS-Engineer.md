@@ -66,7 +66,7 @@
 **Sep 2017 – Mar 2020 ｜ Shenzhen**
 
 - Built home, news, IPO subscription and profile modules for "Jieli Trading", a Hong Kong equities app; replaced polling with socket subscriptions (heartbeat, reconnect, incremental merge) and introduced a local first-screen snapshot to avoid empty cold starts.
-- Designed a Cordova-based native–web bridge with a unified JS call and callback contract for Hybrid capabilities.
+- Designed a native–web bridge with a unified JS call and callback contract for Hybrid capabilities.
 
 ### Jinyuanzhi Technology — Front-End / Mini Program / iOS Engineer
 
