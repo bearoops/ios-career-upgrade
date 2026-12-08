@@ -6,17 +6,16 @@
 
 +86 150 1413 4223 ｜ 164508906@qq.com ｜ Shenzhen, China ｜ [GitHub](https://github.com/bearoops)
 
-> iOS engineer and mobile architect with 12 years, the last three on financial-grade mobile architecture for Bank of China (Hong Kong). I own Hybrid front-end architecture across multiple banking apps and shipped eight reusable SDKs from scratch — crypto, anti-screenshot, QR scanning, agreement signing, PDF preview, handwriting signature, networking and certificate management. On the BOC Life SwiftUI app I delivered authentication, the design system and the networking layer, with compliance work covering anti-screenshot and end-to-end request encryption. I also built BearHttpServer, a zero-dependency HTTP/1.1 server on Network.framework, and a Flutter streaming AI client with SSE, retry continuation and offline snapshots. Spec-first with AI, tests as the quality gate. Open to iOS and mobile architect roles in fintech.
+> iOS engineer and mobile architect with 12 years, the last three on financial-grade mobile architecture for Bank of China (Hong Kong). My focus is the part AI gets wrong: **streaming reliability** (SSE framing, error-aware retry, continuation after broken streams, foreground snapshots) and **security decisions** (100% API encryption coverage, certificate pinning, anti-screenshot). I own Hybrid architecture and eight SDKs shipped from scratch, and built two open-source projects — BearHttpServer (HTTP/1.1 on Network.framework) and a Flutter streaming AI client — as demoable proof. I work spec-first with AI, but treat it as an editor, not an author: I rewrite each output and verify tests with mutation testing rather than counting assertions. Open to AI client / mobile architect roles.
 
 ## Technical Skills
 
-- **Architecture & iOS**: Swift (actors, async/await), Objective-C, JavaScript / TypeScript, Python (scripting); SwiftUI, UIKit, Core Animation, Auto Layout, custom controls and modifiers; MVVM, layered Repo / Request / Response design, Framework / XCFramework modularization, protocol-oriented TDD, performance tuning (preloading, prerendering, first-screen persistence).
-- **Fintech security**: Anti-screenshot / anti-recording, AES/RSA, certificate validation and key exchange, end-to-end request encryption, biometrics, SSO.
-- **Networking & data**: URLSession, socket subscriptions, Network.framework / NWListener, HTTP/1.1 implementation, SQLite / CoreData (threading and migration), encryption chains.
-- **Hybrid & cross-platform**: Hybrid containers, JSBridge (25+ capabilities), multi-version offline packages, Cordova, WeChat Mini Programs, Flutter 3.50 / Dart 3.14.
-- **AI client**: SSE (`dart:io HttpClient` / `package:http` conditional imports), `Stream` + `StringBuffer` rendering, `ListView.builder`, `flutter_markdown`, `sqflite`, token usage tracking.
-- **Media & tooling**: PDFKit, AVFoundation, QR recognition (multi-code, GBK decoding), Git Hooks, SwiftPM, GitHub Actions CI, Swift Testing, SwiftLint, Appium.
-- **Delivery workflow**: `spec → plan → code` AI-assisted workflow, release-readiness reviews, mutation testing, concurrency refactors; tests and code review as the quality gate.
+- **AI client & reliability (primary)**: SSE streaming with manual framing; **error-aware retry** (network/429/5xx retry, 401/400/moderation fail fast) with exponential backoff + jitter; **continuation** by replaying partial output as assistant history; foreground snapshots and cold-start recovery; 6 error categories, token usage, context trimming by budget.
+- **Security decisions**: **100% API encryption coverage**, certificate validation and key exchange, anti-screenshot, biometrics and SSO; algorithm choices (AES-128, RSA-OAEP for encryption, PKCS1v15 for signing) made for concrete threat models.
+- **Architecture & judgment**: 0→1 Hybrid containers and eight SDKs; MVVM / Repo-Request-Response layering, **protocol-oriented TDD** (protocols + injected test doubles), Swift Concurrency (actors / async-await) for state safety; Framework / XCFramework / SwiftPM modularization; performance trade-offs (first-screen snapshots, lazy load + preload).
+- **AI collaboration quality gate**: `spec → plan → code` — **AI edits, I author**: every output rewritten and confirmed explainable; **mutation testing verifies assertions actually catch regressions**, not assertion counts; P0/P1/P2 release-readiness reviews; Git Hooks + CI + Appium E2E (60% coverage).
+- **Cross-platform & foundations**: Flutter 3.50 / Dart 3.14, SwiftUI / UIKit, Hybrid containers and JSBridge (25+ capabilities), offline packages with canary rollout and instant rollback; Objective-C / JS / TS / Python collaboration; SQLite / CoreData, URLSession / Network.framework.
+- **Media**: PDFKit, AVFoundation, QR recognition (multi-code, GBK decoding).
 
 ## Professional Experience
 
@@ -27,8 +26,8 @@
 - Led Hybrid container architecture across multiple banking apps; shipped anti-screenshot / anti-recording protection for sensitive market data, account and agreement screens to meet bank compliance requirements, and unified back gestures, navigation and custom transitions across business lines.
 - Built end-to-end request security — certificate handling → key exchange → request-body encryption/decryption → gzip / tar decoding — reaching **100% API encryption coverage** with no legacy endpoint left out.
 - Designed multi-version offline packages with canary rollout and near-instant rollback, improving availability on weak or lost connections.
-- Delivered password autofill in the advisory app by injecting a JS module into WebView using the `spec → plan → code` AI-assisted workflow, compressing repeated credential entry into one step.
-- Added low-light detection, auto-zoom and QR position/size recognition to scanning, and replaced manual regression clicks with an Appium-based automated test framework.
+- Delivered password autofill by injecting a JS module into WebView — sensitive entry captured and encrypted at rest, repeated input reduced to one step. Built with `spec → plan → code`; **AI generated the draft, I owned the security review and every rewrite**.
+- Replaced manual regression with an Appium-based E2E framework (60% coverage), using mutation testing to prove the assertions catch regressions rather than inflating a number.
 
 ### BOC Life — SwiftUI Core Developer
 
@@ -84,8 +83,8 @@
 
 - Zero-dependency HTTP/1.1 server for Apple platforms: `NWListener` / `NWConnection` connection management with limits on connections, idle timeouts and handler timeouts (504); HTTP/1.0 / 1.1, keep-alive, `Content-Length`, chunked encoding, `Expect: 100-continue` and bodyless `HEAD` responses.
 - TLS/HTTPS via `SecIdentity` and PKCS#12, CR/LF sanitization against header injection, and graceful shutdown that drains in-flight requests.
-- Streaming requests and responses with backpressure; `actor` + `async/await` concurrency; **92 Swift Testing cases**.
-- Ships an optional `BearHttpServerRouting` module (`:name` / `*` routes, query / cookie parsing, 404 / 405 with `Allow`) with SwiftPM, GitHub Actions CI and SemVer; built `spec → plan → code` with AI-assisted release-readiness fixes, mutation testing and an NSLock → actor refactor.
+- Streaming requests and responses with backpressure; `actor` + `async/await` concurrency; **92 Swift Testing cases, with mutation testing to confirm assertions catch real regressions**.
+- Ships an optional `BearHttpServerRouting` module with SwiftPM, GitHub Actions CI and SemVer; built `spec → plan → code` — AI-assisted but human-reviewed — with P0/P1/P2 release-readiness gates; completed an NSLock → actor refactor, moving from manual locking to language-level guarantees.
 
 ### [Streaming AI Chat Demo](https://github.com/bearoops/demo-flutter) — Sole Author
 

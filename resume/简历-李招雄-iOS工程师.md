@@ -6,7 +6,7 @@
 
 📱 15014134223 ｜ ✉️ 164508906@qq.com ｜ 📍 深圳 ｜ 本科 ｜ 12 年经验
 
-关键词：Flutter / Swift / SwiftUI / Hybrid 容器 / SDK 组件化 / 金融安全合规 / AI 客户端 / 开源 / SDD / OpenSpec / Appium / 自动化测试 / Scurm
+关键词：AI 客户端流式可靠性（SSE / 断流重试 / 断点续传）· 金融安全合规（全链路加密 / 证书 / 防截屏）· 客户端架构与从 0 到 1 · spec → plan → code 与变异测试 · Flutter / Swift / SwiftUI · 开源作品集
 
 > 12 年移动端从业经历，近 3 年主导香港中银 Hybrid 前端架构与金融级 iOS SDK 组件库建设：从 0 到 1 交付 8 个可复用 SDK，覆盖全行系统 App；独立负责中银人寿 SwiftUI App 的登录认证、设计系统与网络层；熟悉金融合规（防截屏/录屏、全链路接口加解密、证书与密钥交换）。业余独立开发并开源 BearHttpServer 与流式 AI 对话 Demo。
 
@@ -14,12 +14,11 @@
 
 ## 核心能力与技能
 
-- **架构与 iOS**：Swift（Swift Concurrency：actor / async-await）、Objective-C、JavaScript / TypeScript、Python（脚本）；SwiftUI、UIKit、Core Animation、Auto Layout、自定义控件与 Modifier；MVVM、分层架构（Repo / Request / Response）、协议化 TDD、模块化（Framework / XCFramework）、性能优化（预加载 / 预渲染、首屏数据持久化）。
-- **金融安全**：防截屏/录屏、AES/RSA 加解密、证书校验与密钥交换、请求全链路加密、生物识别与 SSO。
-- **网络与数据**：URLSession、Socket 订阅、Network.framework / NWListener、HTTP/1.1 协议实现、SQLite / CoreData（多线程与迁移）、加解密链路。
-- **Hybrid / 跨端**：Hybrid 容器、JSBridge（25+ 能力）、离线包多版本管理、Cordova、微信小程序；Flutter 3.50 / Dart 3.14（SSE 客户端）。
-- **AI 客户端**：SSE（`dart:io HttpClient` / `package:http` 条件导入）、`Stream` 订阅 + `StringBuffer` 逐字渲染、`ListView.builder` 懒加载、`flutter_markdown`、`sqflite`、Token 用量。
-- **AI 应用与工程化**：`spec → plan → code` 工作流、AI 辅助上线审查与变异测试；Git Hooks、CocoaPods / 私有 Pod、XCFramework 打包、SwiftPM、GitHub Actions CI、Swift Testing、SwiftLint、Appium。
+- **AI 客户端与可靠性（主打）**：SSE 流式解析（`dart:io` / `package:http` 条件导入）、逐字渲染；**按错误类型分流的重试**（网络/429/5xx 重试、401/400/审核直接失败）+ 指数退避 jitter；**断点续传**（partial 作为 assistant 历史回传）、切后台快照落盘与冷启动恢复；6 类错误分类、Token 用量、多轮上下文预算裁剪。
+- **安全与合规（金融刚需）**：请求**全链路加密 100% 覆盖**、证书校验与密钥交换、防截屏/录屏、生物识别与 SSO；AES/RSA-OAEP/PKCS1v15 的选型判断。
+- **架构与判断层**：从 0 到 1 的 Hybrid 容器与 8 个 SDK 设计；MVVM / Repo-Request-Response 分层、**协议化 TDD**（协议 + 测试替身注入）、Swift Concurrency（actor / async-await）并发状态治理；模块化（Framework / XCFramework / SwiftPM）、性能取舍（首屏快照、懒加载预加载）。
+- **AI 协作质量门禁**：`spec → plan → code` 工作流——**AI 只做编辑不做代笔**，逐条回改并确认可口头讲清；**变异测试验证断言有效性**、P0/P1/P2 上线就绪审查；Git Hooks + CI + 自动化测试框架（覆盖率 60%）。
+- **跨端与基础**：Flutter 3.50 / Dart 3.14、SwiftUI / UIKit、Hybrid 容器与 JSBridge（25+ 能力）、离线包多版本与秒级回滚；Objective-C / JS / TS / Python 协作；SQLite / CoreData、URLSession / Network.framework。
 - **多媒体**：PDFKit、AVFoundation、二维码识别（多码 / GBK 解码）。
 
 ---
@@ -31,10 +30,10 @@
 
 > 亮点：1、主导项目，技术攻关，了解项目每个细节，能重新从0到1搭建整个项目；2、积极探索新技术，包括行内AI辅助开发、自动化测试等
 
-- **架构搭建/核心能力落地**：从0到1，搭建和开发HybridSDK。主导项目迭代，落地js bridge、SailDesign等核心能力，与三端同事讨论并制定通用型的JSAPI，满足通用、易用、易扩展的诉求。
-- **自动化测试流程搭建**：核心接口单元测试、用 Appium 搭建自动化测试框架覆盖核心流程，代码覆盖率60%。
-- **离线包管理模块**：与Android、Vue、后端一起讨论设计Hybrid离线包管理的技术方案。
-- **业务交付**：基于Scrum研发模式，保质按时完成开发并交付需求。今年也开始使用行内AI模型，使用SDD研发流程，实现多端逻辑统一和提高开发效率。 
+- **架构搭建与契约决策**：从 0 到 1 搭建 Hybrid SDK 与设计系统；主导迭代，与三端共同制定**通用 JSAPI 契约**——核心判断是接口要通用、易用、易扩展，避免各端各写一套导致长期维护成本失控。
+- **离线包技术方案**：与 Android / 前端 / 后端共同设计离线包多版本管理方案，重点解决灰度下发与秒级回滚——回滚把 manifest 指针切回本地旧包，无需重新下载。
+- **质量门禁而非堆测试数量**：核心接口单测 + Appium 端到端覆盖核心流程，覆盖率 60%；**用变异测试验证断言确实能抓到回归**，而不是只追求数字。
+- **AI 协作的验收责任**：使用行内 AI 模型按 SDD（`spec → plan → code`）推进多端逻辑统一；**AI 只做编辑不做代笔，产出逐条回改并确认能讲清取舍**，上线前统一过代码评审与质量门禁。
 
 ### 中银人寿 App · SwiftUI 核心开发者
 *2023.09 – 至今 ｜ 港中银项目子团队*
@@ -44,8 +43,8 @@
 - **容器化的项目框架搭建**：技术选型、启动流程、UI架构设计。
 - **登录认证**：登录、注册、忘记密码、SSO 单点登录、生物识别（Face ID / Touch ID）、MaskedID 输入框、图形 / 短信验证码（含语音播报）全链路实现。
 - **网络层**：APIService 统一请求入口 + BaseAPIRepo / Request / Response 三层抽象，统一错误码与提示映射，覆盖 **20+ 业务接口**。
-- **Hybrid 与安全**：实现 **25+ JSBridge 能力**（App 信息、登出、字体缩放、多语言、权限、通讯录、离线包信息、PDF 打开、原生跳转、分享、弹窗、MFA、文件上传、日志等），通过 AES 加密封装与 JavaScriptCrypto 桥接满足安全评审要求。
-- **设计系统与组件**：建立 SwiftUI 设计系统抽象 UI 与视觉规范；动态高度 BottomSheet、统一弹窗与全局 Loading 被后续业务页直接复用。
+- **Hybrid 与安全评审**：实现 **25+ JSBridge 能力**，关键不是数量而是**安全边界**——白名单限制可调用接口、参数校验转义、敏感能力单独授权；AES 通过 JavaScriptCrypto 桥接给 JS 而不暴露密钥，通过安全评审。
+- **设计系统与组件**：建立 SwiftUI 设计系统，动态高度 BottomSheet、统一弹窗与全局 Loading 被后续业务页复用（UI 细节不展开）。
 
 ### 金融级 iOS SDK 组件库 · 架构负责人
 *2023.09 – 至今 ｜ 港中银项目*
@@ -91,7 +90,7 @@
 - **协议与连接**：基于 `NWListener` / `NWConnection` 管理 TCP 连接与资源上限（最大连接数、空闲超时、handler 超时 504）；支持 HTTP/1.0 / 1.1、keep-alive、`Content-Length` 与 chunked 编解码、`Expect: 100-continue`、`HEAD` 无 body 响应。
 - **安全与可靠性**：TLS/HTTPS（`SecIdentity` 与 PKCS#12 加载）、响应头 CR/LF 清洗防注入；优雅关闭先停止接入、释放空闲连接，再等待在途请求完成。
 - **流式与并发**：带背压的流式请求/响应；服务端以 `actor` + `async/await` 组织并发，Swift Testing 累计 **92 个测试用例**。
-- **工程与 AI 实践**：可选 `BearHttpServerRouting` 提供路由与 Query/Cookie 解析；SwiftPM + GitHub Actions CI + SemVer / CHANGELOG；以 `spec → plan → code` 推进，按 P0 / P1 / P2 修复上线就绪问题，用变异测试验证断言，并完成 NSLock → actor 并发重构。
+- **工程与 AI 协作**：可选 `BearHttpServerRouting` 路由模块；SwiftPM + GitHub Actions CI + SemVer；以 `spec → plan → code` 推进，**用变异测试验证断言确实能抓回归**（不只是数量），按 P0/P1/P2 做上线就绪审查；完成 NSLock → actor 并发重构——从手动锁到语言层保证，消除死锁与忘解锁。
 
 ### [流式 AI 对话 Demo](https://github.com/bearoops/demo-flutter) · 独立作者
 *2026.12 – 至今 ｜ Flutter 3.50 / Dart 3.14 ｜ v1.0.0 ｜ [在线演示](https://bearoops.github.io/demo-flutter/)*
