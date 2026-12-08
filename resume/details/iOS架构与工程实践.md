@@ -46,7 +46,7 @@
 
 - **MVVM**：Model（数据/业务）— View（UI）— ViewModel（状态与逻辑）。View 只依赖 ViewModel 输出的状态，不直接操作 Model。
 - **分层**：`Repo / Request / Response` 三层——Repo 负责数据聚合与来源选择（本地/网络），Request 描述请求参数，Response 描述返回结构；上层统一错误码与提示映射。
-- **真实佐证**：[demo-flutter](../../../demo-flutter/) 的 `ApiConfigStore`（数据层）与 UI 分离；`error_boundary.dart` 的 `FailureClassifier` 是独立的错误映射层。之前金融 App 的 `APIService + BaseAPIRepo/Request/Response` 覆盖了 20+ 业务接口。
+- **真实佐证**：[demo-flutter](../../../demo-flutter/) 的 `ApiConfigStore`（数据层）与 UI 分离；`error_boundary.dart` 的 `FailureClassifier` 是独立的错误映射层。人寿 App 的 `APIService + BaseAPIRepo/Request/Response` 覆盖了 20+ 业务接口。
 
 **面试一句话**：「MVVM 解决 UI 与业务逻辑解耦，Repo/Request/Response 分层让数据来源与错误映射可统一治理——AI 客户端里我把错误分类抽成独立层，就是同样的思路。」
 
@@ -56,6 +56,20 @@
 - **Repo 怎么选数据源**：接口先读本地（快照 / DB）立即返回，同时发网络请求，成功后写回并刷新；失败时由错误分类决定是否用缓存兜底。上层只认 Repo，不关心数据来自本地还是网络。
 - **错误映射层为什么独立**：`FailureClassifier` 把各种异常归一成内部错误枚举，UI 只对枚举决定「重试 / 降级 / 提示」；新增错误类型只改分类器，不散落到每个页面，避免每个页面重复写 `if (error.code == ...)`。
 - **上下文预算裁剪与 Token 落盘怎么讲**：模型无状态，请求体要带 system + 历史 + 当前问题；历史增长就按字符预算裁剪——Demo 用 `lib/chat_context.dart`，6000 字符预算、始终保留 system、清洗续传状态前缀。真实 API 在末帧返回 usage 时随消息落盘；Mock 用字符数近似并标「≈」，不把估算冒充真实计量。见 [面试题库 A5/A6](../../jobs/面试题库-中英双语.md) 与 [待办问题清单](../../../demo-flutter/dev-docs/待办问题清单.md) P0-1。
+
+### 人寿 App 的网络层（APIService + 三层抽象）
+
+（这属于人寿 App，不是 Hybrid 桥接。）
+
+- 单一 `APIService` 请求入口；
+- `BaseAPIRepo` / `Request` / `Response` 三层抽象；
+- 统一错误码与提示映射，覆盖 20+ 业务接口；
+- 与证书、加密链路组合成端到端安全方案。
+
+**详情（面试官追问时这样展开）**：
+- **三层各自干什么**：`Request` 描述入参、签名规则和加解密开关；`Response` 描述返回字段映射和业务错误码；`BaseAPIRepo` 负责选数据源（先本地快照后网络）、组装 Request、把 Response 转成业务模型并统一抛错。业务 ViewModel 只调 Repo 方法，不直接碰网络。
+- **统一错误码怎么映射**：网络层把 HTTP 状态、业务 code、加解密失败统一归一成内部错误枚举，上层只 switch 枚举决定「重试 / 跳登录 / 弹提示 / 用缓存兜底」；新增接口自动继承这套映射，不用各页面重复写判断。
+- **20+ 接口怎么保持不失控**：接口定义用模板/协议统一生成，新增接口只需补 Request/Response 模型；「全链路加密」由统一入口兜底，所以接口数量增长不会带来加密遗漏的审查负担。
 
 ---
 
@@ -123,7 +137,7 @@
 - **HTTP/1.1 实现**：[BearHttpServer](../../../BearHttpServer/) 从零实现——keep-alive、Content-Length、chunked 编解码、`Expect: 100-continue`、HEAD 无 body；
 - **SQLite / CoreData 多线程与迁移**：读写队列分离 / WAL 模式，CoreData 用 `viewContext` 主线程读 + `performBackgroundTask` 后台写，通过 `objectID` 跨上下文；轻量迁移处理加字段，复杂变更用 MappingModel。
 
-**面试一句话**：见 [面试题库 B4](../../jobs/面试题库-中英双语.md) 与 [Hybrid与网络层](Hybrid与网络层.md) §4。
+**面试一句话**：见 [面试题库 B4](../../jobs/面试题库-中英双语.md) 与本文档 §2「人寿 App 的网络层」。
 
 **详情（面试官追问时这样展开）**：
 
@@ -166,6 +180,42 @@
 | AVFoundation / PDFKit | 扫码、PDF 预览 | [组件库与SDK](组件库与SDK.md) §2 |
 
 **详情（面试官追问时这样展开）**：这些属于「知道即可、不主动展开」的栈，但被随机抽到要能接住——Objective-C 讲清与 Swift 混编的桥接头和 runtime 场景；JS/TS 指 Hybrid 桥接层；Python 用于构建/发布脚本和 AI 辅助工具链；微信小程序独立交付过商家售后与工具类；AVFoundation / PDFKit 分别对应扫码和 PDF 预览。每条按上表一句话定位到对应 details 文档再展开，不要在现场从头编。
+
+---
+
+## 9. 人寿 App 登录认证与 SSO
+
+（这是中银人寿 App 的登录链路，与 Hybrid 桥接无关。）
+
+- 完整链路：登录、注册、忘记密码、SSO、Face ID / Touch ID、MaskedID 输入框、图形 / 短信验证码（含语音播报）；
+- `ASWebAuthenticationSession` 走 OAuth/OIDC 授权码流程，Universal Link 回调；
+- Keychain Sharing 跨 App 共享 token；access token 短效 + refresh token 长效并自动刷新；
+- 生物识别用于解锁 token，敏感数据不落盘。
+
+**详情（面试官追问时这样展开）**：
+
+- **OIDC 授权码流程怎么走**：`ASWebAuthenticationSession` 打开授权页拿 authorization code → Universal Link 把 code 回调给 App → 后端用 code 换 access/refresh token → 存 Keychain。前端不接触 client secret，token 不出现在 URL 里。
+- **token 自动刷新怎么做**：access token 短效、refresh token 长效；请求前检查过期时间，临近过期就先刷新再发；并发请求共享同一个刷新任务（避免多个请求同时刷新把 refresh token 冲掉）；刷新失败就清 token 回登录页。
+- **Keychain Sharing 怎么配**：开启 Keychain Sharing 能力、指定共享组，token 存在共享组的 generic password item 里，同开发者账号下的 App / 扩展可读；accessibility 设为设备解锁后可访问。
+- **生物识别的正确定位**：Face ID / Touch ID 只用来「解锁 Keychain 里的 token」，不是把生物特征当密码传到服务端；敏感数据不落盘，生物识别失败回退到系统密码。
+- **敏感输入与验证码播报怎么讲**：MaskedID 这类输入框按「可见位数受控、明文不进日志/缓存」讲；图形/短信验证码由服务端校验，语音播报走无障碍通道，不把验证码回显到可回放的日志里。这条的重点是登录链路的敏感信息处理，不是某个控件的 API。
+
+---
+
+## 10. 人寿 App SwiftUI 设计系统
+
+（这是中银人寿 App 的 UI 架构与组件体系，与 Hybrid 桥接无关。）
+
+- 抽象 UI 与视觉规范，建立可复用组件体系；
+- 动态高度 BottomSheet、统一弹窗、全局 Loading，被后续业务页直接复用；
+- 选型 SwiftUI 的理由：提高开发效率与代码可读性 / 可维护性。
+
+**详情（面试官追问时这样展开）**：
+
+- **动态高度 BottomSheet 怎么实现**：内容用 `GeometryReader` / `ScrollView` 自撑高度，外层用 `Offset` + 拖拽手势控制展示比例，松手按速度/位置吸附到几个档位；比写死高度更能适配不同机型和字体缩放。
+- **组件怎么被业务复用**：把颜色、字号、间距、圆角抽成统一的 Design Token，组件只读 Token 不写魔法数字；统一弹窗和全局 Loading 做成单例入口（如 `Toast.show(...)`），业务页一行调用即接入，视觉改一处全量生效。
+- **为什么选 SwiftUI**：声明式写法让状态与 UI 一一对应，减少命令式更新遗漏；预览和组件复用降低多业务线并行迭代的成本。已知的坑（如 iOS 15 以下兼容、modifier 顺序影响 identity）通过最低版本约束和代码规范规避。
+- **SwiftUI 与 UIKit 混用怎么讲**：需要精细手势/列表控制的场景仍用 UIKit，新业务页用 SwiftUI；双向桥接用 `UIHostingController` 承载 SwiftUI 页面、`UIViewRepresentable` 包装 UIKit 组件，视觉统一靠同一套 Design Token。按「按场景选型 + 统一视觉规范」讲，不把混编说成技术债。
 
 ---
 

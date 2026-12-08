@@ -24,7 +24,7 @@
 **Sep 2023 – Present ｜ Shenzhen, on-site external consultant (three contract renewals via Yanke Digital → Digital China → iSoftStone)**
 
 - Led Hybrid container architecture across multiple banking apps; shipped anti-screenshot / anti-recording protection for sensitive market data, account and agreement screens to meet bank compliance requirements, and unified back gestures, navigation and custom transitions across business lines.
-- Built end-to-end request security — certificate handling → key exchange → request-body encryption/decryption → gzip / tar decoding — reaching **100% API encryption coverage** with no legacy endpoint left out.
+- Built end-to-end request security — certificate handling → key exchange → request-body encryption/decryption — reaching **100% API encryption coverage** with no legacy endpoint left out; gzip/tar decoding belonged to the Certificate SDK for batch certificate bundles, not to the request path.
 - Designed multi-version offline packages with canary rollout and near-instant rollback, improving availability on weak or lost connections.
 - Delivered password autofill by injecting a JS module into WebView — sensitive entry captured and encrypted at rest, repeated input reduced to one step. Built with `spec → plan → code`; **AI generated the draft, I owned the security review and every rewrite**.
 - Replaced manual regression with an Appium-based E2E framework (60% coverage), using mutation testing to prove the assertions catch regressions rather than inflating a number.
@@ -35,7 +35,7 @@
 
 - Delivered the full authentication flow: login, registration, password reset, **SSO**, Face ID / Touch ID, masked ID fields, image and SMS CAPTCHA with voice readout.
 - Architected the network layer around a single `APIService` entry with BaseAPIRepo / Request / Response tiers and unified error-code mapping across **20+ business APIs**.
-- Implemented **25+ JSBridge capabilities** (app info, logout, font scaling, localization, permissions, contacts, offline-package metadata, PDF opening, native navigation, sharing, dialogs, MFA, file upload, logging) with whitelist-based authorization and parameter validation; crypto stayed native in the encryption manager (RSA-OAEP key exchange, AES-encrypted offline bundles decrypted and verified on device), so no plaintext key was exposed to JS/H5.
+- Implemented **25+ JSBridge capabilities** (app info, logout, font scaling, localization, permissions, contacts, offline-package metadata, PDF opening, native navigation, sharing, dialogs, MFA, file upload, logging) with whitelist-based authorization and parameter validation; offline-bundle download safety was handled natively — RSA-OAEP key exchange, double AES-CTR decryption and RSA signature verification before extraction — so no plaintext key was exposed to JS/H5.
 - Established the SwiftUI design system and shared components — dynamic-height bottom sheet, unified dialogs and global loading — reused by subsequent business pages.
 
 ### Financial-Grade iOS SDK Library — Architecture Owner
