@@ -55,6 +55,7 @@
 - **MVVM 的数据流怎么走**：View 只渲染 ViewModel 输出的状态，用户操作 → ViewModel 方法 → 更新状态 → View 重绘；View 不直接改 Model，状态单向流动，出问题时只要看 ViewModel 输出。
 - **Repo 怎么选数据源**：接口先读本地（快照 / DB）立即返回，同时发网络请求，成功后写回并刷新；失败时由错误分类决定是否用缓存兜底。上层只认 Repo，不关心数据来自本地还是网络。
 - **错误映射层为什么独立**：`FailureClassifier` 把各种异常归一成内部错误枚举，UI 只对枚举决定「重试 / 降级 / 提示」；新增错误类型只改分类器，不散落到每个页面，避免每个页面重复写 `if (error.code == ...)`。
+- **上下文预算裁剪与 Token 落盘怎么讲**：模型无状态，请求体要带 system + 历史 + 当前问题；历史增长就按字符预算裁剪——Demo 用 `lib/chat_context.dart`，6000 字符预算、始终保留 system、清洗续传状态前缀。真实 API 在末帧返回 usage 时随消息落盘；Mock 用字符数近似并标「≈」，不把估算冒充真实计量。见 [面试题库 A5/A6](../../jobs/面试题库-中英双语.md) 与 [待办问题清单](../../../demo-flutter/dev-docs/待办问题清单.md) P0-1。
 
 ---
 
@@ -110,6 +111,8 @@
 - **Auto Layout 性能注意点**：复杂页面约束数量多会拖慢布局；优先用 UIStackView 减少约束、避免不必要的 `invalidatesIntrinsicContentSize`，自定义 View 给出合理的 `intrinsicContentSize`。
 - **SwiftUI modifier 顺序为什么重要**：`.padding().background()` 与 `.background().padding()` 视觉不同；modifier 顺序还会影响视图 identity，顺序变化可能导致状态丢失或动画重放，调整时要一并验证状态保持。
 - **预加载怎么做**：列表用懒加载只构建可见区 + 一段缓存区，滚动接近尾部时提前拉取下一页；首屏用本地快照先渲染，网络数据到位后增量替换，不整屏重建。
+- **曲线图表怎么讲**：按「数据抽稀 + 复用绘制层」讲——点数多时先按可见区间/屏幕像素抽稀，避免一个数据点一个视图；更新只刷新变化区间，动画用系统动画而不是逐帧手动刷新。不主动展开具体业务指标。
+- **多语言适配怎么讲**：文案走本地化资源表，切换语言后统一刷新界面；重点是布局适配——同一段文案在不同语言下长度差异大，动态字体与换行要把控件约束留足。
 
 ---
 
@@ -128,6 +131,8 @@
 - **chunked 编解码怎么实现**：发送端把 body 切成块，每块是「十六进制长度 + CRLF + 数据 + CRLF」，用 `0\r\n\r\n` 收尾；接收端用状态机解析长度和数据，边读边吐给上层，关掉 chunked 后校验 trailer 是否完整，防止畸形输入导致死等。
 - **`Expect: 100-continue` 解决什么**：大 body 上传前先发一个只带 header 的请求，服务端回 100 再发正文；服务端若因鉴权/容量直接拒绝就不用传大文件，节省带宽。
 - **CoreData 多线程与迁移**：`viewContext` 只在主线程读，`performBackgroundTask` 后台写，跨上下文只传 `objectID` 再用 `existingObject(with:)` 取回；轻量迁移（加字段）用自动推断，复杂变更用 MappingModel 手动映射。
+- **HTTP/1.0 与 HEAD 怎么处理**：HTTP/1.0 不支持 chunked，流式响应先收集成 `Data` 再用 `Content-Length` 一次发出；HEAD 与 1xx/204/304 按「只给元信息、不给 body」处理，不消费 `bodyStream`、不发任何块。实现见 [BearHttpServer/docs/streaming.md](../../../BearHttpServer/docs/streaming.md)「响应侧：边产边发」。
+- **响应头 CR/LF 注入怎么防**：在头字段写入和序列化两处都过滤换行符，避免通过 header 值注入伪造响应/拆分报文；`Content-Length` 与 `Transfer-Encoding` 并存直接 400，防请求走私。见 [comparison-and-roadmap.md](../../../BearHttpServer/docs/comparison-and-roadmap.md) 第 3 节。
 
 ---
 

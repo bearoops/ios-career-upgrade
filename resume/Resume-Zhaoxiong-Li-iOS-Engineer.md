@@ -35,7 +35,7 @@
 
 - Delivered the full authentication flow: login, registration, password reset, **SSO**, Face ID / Touch ID, masked ID fields, image and SMS CAPTCHA with voice readout.
 - Architected the network layer around a single `APIService` entry with BaseAPIRepo / Request / Response tiers and unified error-code mapping across **20+ business APIs**.
-- Implemented **25+ JSBridge capabilities** (app info, logout, font scaling, localization, permissions, contacts, offline-package metadata, PDF opening, native navigation, sharing, dialogs, MFA, file upload, logging) and bridged AES crypto to JavaScript through `JavaScriptCrypto` to pass the security review.
+- Implemented **25+ JSBridge capabilities** (app info, logout, font scaling, localization, permissions, contacts, offline-package metadata, PDF opening, native navigation, sharing, dialogs, MFA, file upload, logging) with whitelist-based authorization and parameter validation; crypto stayed native in the encryption manager (RSA-OAEP key exchange, AES-encrypted offline bundles decrypted and verified on device), so no plaintext key was exposed to JS/H5.
 - Established the SwiftUI design system and shared components — dynamic-height bottom sheet, unified dialogs and global loading — reused by subsequent business pages.
 
 ### Financial-Grade iOS SDK Library — Architecture Owner

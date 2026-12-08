@@ -18,7 +18,7 @@
 - **白名单**机制——只允许预定义接口，拒绝任意方法调用；
 - 对 JS 传入参数做严格校验与转义，防注入；
 - 敏感能力（文件上传、通讯录、MFA 等）需权限校验与用户授权；
-- 加解密能力通过 `JavaScriptCrypto` 桥接暴露给 JS，满足安全评审。
+- 加解密收敛在 Native 侧加密管理器（`SailCryptoManager`）：请求里用 RSA-OAEP 加密上传 AES 密钥，离线包下载后由原生解密验签，不通过 JS 桥暴露加解密能力，满足安全评审。
 
 **能力范围**：25+ 项——App 信息、登出、字体缩放、多语言、权限、通讯录、离线包信息、PDF 打开、原生跳转、分享、弹窗、MFA、文件上传、日志等。
 
@@ -29,7 +29,7 @@
 - **一次调用怎么走完**：H5 调 `window.WebViewJavascriptBridge.callHandler('method', params, callback)` → 桥接把调用转成消息体（method / 参数 / callbackId）→ `WKScriptMessageHandler` 收到后先查白名单和参数校验 → 分发到原生模块执行 → 把结果连同 callbackId 用 `evaluateJavaScript` 回调给 JS，JS 侧按 callbackId 找到 Promise resolve。
 - **为什么用 callbackId 而不是直接回函数**：JS 传过来的函数不能跨进程持有，所以用一个自增 ID 做映射；同时能防重复回调和重放——每个 callbackId 只能用一次，用完即从映射表删除。
 - **白名单怎么实现**：原生维护「方法名 → 处理 block」的注册表，只有注册过的方法才进入执行；敏感能力再叠加权限校验和用户授权，两级把关；未注册方法直接返回错误码，不执行也不回显内部信息。
-- **JavaScriptCrypto 为什么这样设计**：把加解密能力以桥接形式暴露给 JS，密钥留在 Native 侧管理，JS 传数据进来拿结果回去，密钥不出原生——这样即使 H5 侧被注入，也拿不到密钥 material。
+- **加解密为什么不放到 JS**：加解密是 Native 能力——请求里的 AES 密钥用服务端公钥按 RSA-OAEP 加密（系统算法常量 `kSecKeyAlgorithmRSAEncryptionOAEPSHA256`），公钥版本信息随请求上传，服务端下发新公钥列表后由原生侧更新；离线包下载完成后调用 `decryptAndVerifyZipWithModel:` 先解密验签、再解压落地。JS 侧只按白名单调用业务能力，拿不到明文密钥或加解密入口，即使 H5 被注入也无法接触密钥 material。
 
 ---
 
@@ -103,6 +103,7 @@
 - **token 自动刷新怎么做**：access token 短效、refresh token 长效；请求前检查过期时间，临近过期就先刷新再发；并发请求共享同一个刷新任务（避免多个请求同时刷新把 refresh token 冲掉）；刷新失败就清 token 回登录页。
 - **Keychain Sharing 怎么配**：开启 Keychain Sharing 能力、指定共享组，token 存在共享组的 generic password item 里，同开发者账号下的 App / 扩展可读；accessibility 设为设备解锁后可访问。
 - **生物识别的正确定位**：Face ID / Touch ID 只用来「解锁 Keychain 里的 token」，不是把生物特征当密码传到服务端；敏感数据不落盘，生物识别失败回退到系统密码。
+- **敏感输入与验证码播报怎么讲**：MaskedID 这类输入框按「可见位数受控、明文不进日志/缓存」讲；图形/短信验证码由服务端校验，语音播报走无障碍通道，不把验证码回显到可回放的日志里。这条的重点是登录链路的敏感信息处理，不是某个控件的 API。
 
 ---
 
@@ -117,13 +118,17 @@
 - **动态高度 BottomSheet 怎么实现**：内容用 `GeometryReader` / `ScrollView` 自撑高度，外层用 `Offset` + 拖拽手势控制展示比例，松手按速度/位置吸附到几个档位；比写死高度更能适配不同机型和字体缩放。
 - **组件怎么被业务复用**：把颜色、字号、间距、圆角抽成统一的 Design Token，组件只读 Token 不写魔法数字；统一弹窗和全局 Loading 做成单例入口（如 `Toast.show(...)`），业务页一行调用即接入，视觉改一处全量生效。
 - **为什么选 SwiftUI**：声明式写法让状态与 UI 一一对应，减少命令式更新遗漏；预览和组件复用降低多业务线并行迭代的成本。已知的坑（如 iOS 15 以下兼容、modifier 顺序影响 identity）通过最低版本约束和代码规范规避。
+- **SwiftUI 与 UIKit 混用怎么讲**：需要精细手势/列表控制的场景仍用 UIKit，新业务页用 SwiftUI；双向桥接用 `UIHostingController` 承载 SwiftUI 页面、`UIViewRepresentable` 包装 UIKit 组件，视觉统一靠同一套 Design Token。按「按场景选型 + 统一视觉规范」讲，不把混编说成技术债。
 
 ---
 
 ## 7. 高频追问与答案
 
 **Q：JSBridge 怎么保证安全？**
-A：白名单限制可调用接口、参数严格校验转义、敏感能力单独授权、回调防重放；加解密通过 JavaScriptCrypto 桥接而不是把密钥暴露给 JS。
+A：白名单限制可调用接口、参数严格校验转义、敏感能力单独授权、回调防重放；加解密不经过 JS 桥，收敛在原生加密管理器——AES 密钥用 RSA-OAEP 加密上传、离线包由原生解密验签，JS/H5 拿不到明文密钥。
+
+**Q：离线包的加解密链路怎么走？**
+A：拉元信息时把 AES 密钥用服务端公钥按 RSA-OAEP 加密后上传，同时带当前公钥版本与支持的版本列表；服务端返回新公钥列表后原生侧更新。下载完 zip 先解密验签、通过后才解压落地。JS 侧不参与密钥与包体解密。
 
 **Q：离线包秒级回滚的原理？**
 A：旧包还在本地，回滚只是把 manifest 的激活版本指针切回去，不需要下载，所以是秒级。
