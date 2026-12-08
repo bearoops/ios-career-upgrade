@@ -23,7 +23,7 @@
 | `learning/` | 学习笔记、英语方案、进度追踪 | [进度追踪.md](learning/进度追踪.md) · [英语提升启动时机](learning/英语提升启动时机.md) · [英文写作 AI 辅助方案](learning/英文写作AI辅助方案.md) |
 | `practices/` | 实战项目（靶场 / 静态 / 动态 / 安全SDK / 环境检测 / 混淆） | [项目说明](practices/README.md) |
 | `jobs/` | 市场分析、JD 搜索与样本、投递与复盘 | **[JD 搜索方法说明](jobs/JD搜索-2026-12/JD搜索方法说明.md)** · [国内 JD 样本](jobs/JD搜索-2026-12/国内JD样本.md) · [海外 JD 样本](jobs/JD搜索-2026-12/海外JD样本.md) · [重新分析](jobs/JD重新分析-2026-12.md) · [技术社区与交流渠道](jobs/技术社区与交流渠道.md) · [方向/背景评估](jobs/职业方向横向分析.md) |
-| `resume/` | 中英文简历、英文简介、面试速查 | [中文简历](resume/简历-李招雄-iOS工程师.md) · [英文简历](resume/Resume-Zhaoxiong-Li-iOS-Engineer.md) · [英文简介](resume/英文简介.md) · **[简历条目-详细内容速查](resume/简历条目-详细内容速查.md)** · [面试题库](jobs/面试题库-中英双语.md) |
+| `resume/` | 中英文简历、英文简介、面试速查（细节已脱敏存 `details/`） | [中文简历](resume/简历-李招雄-iOS工程师.md) · [英文简历](resume/Resume-Zhaoxiong-Li-iOS-Engineer.md) · [英文简介](resume/英文简介.md) · **[简历条目-详细内容速查](resume/简历条目-详细内容速查.md)** · [面试题库](jobs/面试题库-中英双语.md) |
 
 ## 当前定位（2026-12-02 确认）
 
