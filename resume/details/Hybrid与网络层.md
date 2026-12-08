@@ -18,7 +18,7 @@
 - **白名单**机制——只允许预定义接口，拒绝任意方法调用；
 - 对 JS 传入参数做严格校验与转义，防注入；
 - 敏感能力（文件上传、通讯录、MFA 等）需权限校验与用户授权；
-- 加解密收敛在 Native 侧加密管理器（`SailCryptoManager`）：请求里用 RSA-OAEP 加密上传 AES 密钥，离线包下载后由原生解密验签，不通过 JS 桥暴露加解密能力，满足安全评审。
+- 加解密收敛在 Native 侧加密管理器：请求里用 RSA-OAEP 加密上传 AES 密钥，离线包下载后由原生解密验签，不通过 JS 桥暴露加解密能力，满足安全评审。
 
 **能力范围**：25+ 项——App 信息、登出、字体缩放、多语言、权限、通讯录、离线包信息、PDF 打开、原生跳转、分享、弹窗、MFA、文件上传、日志等。
 
@@ -29,7 +29,7 @@
 - **一次调用怎么走完**：H5 调 `window.WebViewJavascriptBridge.callHandler('method', params, callback)` → 桥接把调用转成消息体（method / 参数 / callbackId）→ `WKScriptMessageHandler` 收到后先查白名单和参数校验 → 分发到原生模块执行 → 把结果连同 callbackId 用 `evaluateJavaScript` 回调给 JS，JS 侧按 callbackId 找到 Promise resolve。
 - **为什么用 callbackId 而不是直接回函数**：JS 传过来的函数不能跨进程持有，所以用一个自增 ID 做映射；同时能防重复回调和重放——每个 callbackId 只能用一次，用完即从映射表删除。
 - **白名单怎么实现**：原生维护「方法名 → 处理 block」的注册表，只有注册过的方法才进入执行；敏感能力再叠加权限校验和用户授权，两级把关；未注册方法直接返回错误码，不执行也不回显内部信息。
-- **加解密为什么不放到 JS**：加解密是 Native 能力——请求里的 AES 密钥用服务端公钥按 RSA-OAEP 加密（系统算法常量 `kSecKeyAlgorithmRSAEncryptionOAEPSHA256`），公钥版本信息随请求上传，服务端下发新公钥列表后由原生侧更新；离线包下载完成后调用 `decryptAndVerifyZipWithModel:` 先解密验签、再解压落地。JS 侧只按白名单调用业务能力，拿不到明文密钥或加解密入口，即使 H5 被注入也无法接触密钥 material。
+- **加解密为什么不放到 JS**：加解密是 Native 能力——请求里的 AES 密钥用服务端公钥按 RSA-OAEP 加密（系统算法常量 `kSecKeyAlgorithmRSAEncryptionOAEPSHA256`），公钥版本信息随请求上传，服务端下发新公钥列表后由原生侧更新；离线包下载完成后由原生解密验签接口先解密验签、再解压落地。JS 侧只按白名单调用业务能力，拿不到明文密钥或加解密入口，即使 H5 被注入也无法接触密钥 material。
 
 ---
 
