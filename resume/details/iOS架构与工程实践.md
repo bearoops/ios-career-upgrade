@@ -29,6 +29,12 @@
 
 「协议化 TDD 就是先定协议、再写测试、用 Mock 实现注入驱动开发。我的流式客户端把 SSE 客户端抽象成 `SseChatClient` 协议，重试逻辑用各种假实现注入测试，能在不联网的情况下确定性覆盖成功、限流、认证失败、断流等场景。」
 
+### 详情（面试官追问时这样展开）
+
+- **协议怎么定**：`abstract class SseChatClient` 只声明一个方法 `Stream<String> streamChat(List<Map<String, String>> messages)`；业务代码依赖这个抽象，生产实现（`LlmSseClient`）和测试替身都实现它，互不耦合。
+- **测试替身怎么构造场景**：`FlakyMockSseClient` 按脚本化序列产生成功/失败/断流，`FailingMockClient` 固定失败，`_CountingFailClient` 统计失败次数，`_RecordingClient` 记录传入参数；把假实现注入 `RetryingSseClient(inner: ...)`，就能精确断言重试次数、退避参数和续传内容。
+- **为什么能确定性覆盖**：不发真实网络请求、不靠 sleep 等待，断流/限流/401/5xx 都由假实现精确构造；测试快、可重复、不 flaky，边界条件的回归能被稳定守住。
+
 ### 高频追问
 
 - **Q：为什么不用单例直接测？** A：协议让依赖可替换，测试不用起真实网络，速度稳定、场景可控。
@@ -44,6 +50,12 @@
 
 **面试一句话**：「MVVM 解决 UI 与业务逻辑解耦，Repo/Request/Response 分层让数据来源与错误映射可统一治理——AI 客户端里我把错误分类抽成独立层，就是同样的思路。」
 
+**详情（面试官追问时这样展开）**：
+
+- **MVVM 的数据流怎么走**：View 只渲染 ViewModel 输出的状态，用户操作 → ViewModel 方法 → 更新状态 → View 重绘；View 不直接改 Model，状态单向流动，出问题时只要看 ViewModel 输出。
+- **Repo 怎么选数据源**：接口先读本地（快照 / DB）立即返回，同时发网络请求，成功后写回并刷新；失败时由错误分类决定是否用缓存兜底。上层只认 Repo，不关心数据来自本地还是网络。
+- **错误映射层为什么独立**：`FailureClassifier` 把各种异常归一成内部错误枚举，UI 只对枚举决定「重试 / 降级 / 提示」；新增错误类型只改分类器，不散落到每个页面，避免每个页面重复写 `if (error.code == ...)`。
+
 ---
 
 ## 3. 模块化：Framework / XCFramework / XCFramework 打包
@@ -55,6 +67,12 @@
 **真实佐证**：[BearHttpServer](../../../BearHttpServer/) 同时提供 SwiftPM 集成与 Xcode framework 构建（CI 里两条 job：SwiftPM build/test + xcodebuild framework build），可选模块 `BearHttpServerRouting` 按需集成。
 
 **面试一句话**：「Framework 是复用单元，XCFramework 解决多架构分发，SwiftPM 管依赖；我开源项目里同时提供 SwiftPM 与 framework 两种接入方式，可选路由模块按需引入。」
+
+**详情（面试官追问时这样展开）**：
+
+- **为什么需要 XCFramework**：传统 `.framework` 要把设备版和模拟器版合并成 fat binary，苹果芯片模拟器架构加入后容易冲突、且无法同时分发 macOS；XCFramework 把多个平台的二进制打在一个包里，Xcode 按目标自动选切片，不再手动合并。
+- **SwiftPM 接入怎么用**：`Package.swift` 声明 target、product 和依赖版本，业务在 `Package.resolved` 锁定版本；CI 直接 `swift build` / `swift test`，不依赖本地 CocoaPods 环境。
+- **可选模块怎么隔离**：核心库保持零依赖，`BearHttpServerRouting` 作为独立 product / target，业务按需声明依赖；不使用路由的项目不会把这部分代码链进来。
 
 ---
 
@@ -68,6 +86,12 @@
 
 **面试一句话**：见 [面试题库 B1](../../jobs/面试题库-中英双语.md) 与 [BearHttpServer 相关条目](../简历条目-详细内容速查.md)。
 
+**详情（面试官追问时这样展开）**：
+
+- **actor 怎么解决数据竞争**：把连接表、共享计数等可变状态放进 `actor`，外部只能 `await` 访问，编译器保证串行执行，从语言层面消除数据竞争；相比 NSLock 不会出现「忘记解锁」或加锁顺序导致的死锁。
+- **async/await 的价值**：异步代码写成线性顺序，可读性好；结构化并发下父任务取消会传播到子任务，配合取消处理器统一清理 socket / timer 资源。
+- **NSLock → actor 重构怎么保证不回归**：先把受锁保护的状态收拢进 actor，再逐个把同步调用点改成 `await`，最后用并发场景测试（多任务同时读写同一状态）验证无竞态；依赖完整的 Swift Testing 用例集守住行为不变。
+
 ---
 
 ## 5. UI 与性能：Core Animation / Auto Layout / Modifier / 预加载预渲染
@@ -80,6 +104,13 @@
 
 **面试一句话**：「性能治理的抓手是：首屏用持久化快照消除空白，滚动场景用懒加载 + 预加载平衡流畅度与内存，动画避免离屏渲染。AI 客户端的首 Token 延迟优化是同一套思路。」
 
+**详情（面试官追问时这样展开）**：
+
+- **离屏渲染怎么避免**：圆角 + 阴影 + 遮罩叠加会触发离屏渲染；做法是预渲染圆角图片、用贝塞尔曲线画圆角，或谨慎使用 `shouldRasterize` 并控制缓存失效，避免每帧都离屏合成。
+- **Auto Layout 性能注意点**：复杂页面约束数量多会拖慢布局；优先用 UIStackView 减少约束、避免不必要的 `invalidatesIntrinsicContentSize`，自定义 View 给出合理的 `intrinsicContentSize`。
+- **SwiftUI modifier 顺序为什么重要**：`.padding().background()` 与 `.background().padding()` 视觉不同；modifier 顺序还会影响视图 identity，顺序变化可能导致状态丢失或动画重放，调整时要一并验证状态保持。
+- **预加载怎么做**：列表用懒加载只构建可见区 + 一段缓存区，滚动接近尾部时提前拉取下一页；首屏用本地快照先渲染，网络数据到位后增量替换，不整屏重建。
+
 ---
 
 ## 6. 网络与数据：URLSession / NWListener / HTTP/1.1 / CoreData
@@ -90,6 +121,13 @@
 - **SQLite / CoreData 多线程与迁移**：读写队列分离 / WAL 模式，CoreData 用 `viewContext` 主线程读 + `performBackgroundTask` 后台写，通过 `objectID` 跨上下文；轻量迁移处理加字段，复杂变更用 MappingModel。
 
 **面试一句话**：见 [面试题库 B4](../../jobs/面试题库-中英双语.md) 与 [Hybrid与网络层](Hybrid与网络层.md) §4。
+
+**详情（面试官追问时这样展开）**：
+
+- **keep-alive 怎么维持**：HTTP/1.1 默认复用 TCP 连接，响应必须给出确切的 `Content-Length` 或用 chunked 分帧，客户端才能知道一条消息在哪里结束、下一条从哪里开始；空闲超过阈值主动关闭，避免连接表被占满。
+- **chunked 编解码怎么实现**：发送端把 body 切成块，每块是「十六进制长度 + CRLF + 数据 + CRLF」，用 `0\r\n\r\n` 收尾；接收端用状态机解析长度和数据，边读边吐给上层，关掉 chunked 后校验 trailer 是否完整，防止畸形输入导致死等。
+- **`Expect: 100-continue` 解决什么**：大 body 上传前先发一个只带 header 的请求，服务端回 100 再发正文；服务端若因鉴权/容量直接拒绝就不用传大文件，节省带宽。
+- **CoreData 多线程与迁移**：`viewContext` 只在主线程读，`performBackgroundTask` 后台写，跨上下文只传 `objectID` 再用 `existingObject(with:)` 取回；轻量迁移（加字段）用自动推断，复杂变更用 MappingModel 手动映射。
 
 ---
 
@@ -103,6 +141,13 @@
 
 **面试一句话**：「组件化靠语义化版本 + 门禁 + 一键发布，质量靠单测 + CI + 规范检查——AI 辅助产出也必须过同一套门禁，不因其来自 AI 就降低标准。」
 
+**详情（面试官追问时这样展开）**：
+
+- **私有 Pod 怎么分发**：组件发布到私有 Spec 仓库，业务在 Podfile 加私有 source 并声明版本；Spec 里写明依赖、版本和 source，升级只改版本号。
+- **Git Hooks 门禁怎么做**：`pre-commit` 跑格式化 / lint、拦截敏感信息和大文件；`commit-msg` 校验提交信息格式，不合规直接拒绝，问题在提交阶段就被挡住。
+- **CI 跑什么**：开源项目用 GitHub Actions 同时跑 `swift test`（Swift Testing，`@Test` + `#expect`）和 `xcodebuild` 构建 framework，SwiftLint 纳入门禁；任一失败不允许合并。
+- **AI 产出怎么管**：和人写的代码同一套门禁——单测、Lint、Review 一个不少；AI 生成的用例要人审断言是否有效，不因来自 AI 就降低标准。
+
 ---
 
 ## 8. 其他技术栈（知道即可，不主动展开）
@@ -114,6 +159,8 @@
 | Python（脚本） | 构建/发布脚本、AI 辅助工具链 | 工程化实践 |
 | 微信小程序 | 独立交付商家售后与工具类小程序 | [早期项目经历](早期项目经历.md) §5 |
 | AVFoundation / PDFKit | 扫码、PDF 预览 | [组件库与SDK](组件库与SDK.md) §2 |
+
+**详情（面试官追问时这样展开）**：这些属于「知道即可、不主动展开」的栈，但被随机抽到要能接住——Objective-C 讲清与 Swift 混编的桥接头和 runtime 场景；JS/TS 指 Hybrid 桥接层；Python 用于构建/发布脚本和 AI 辅助工具链；微信小程序独立交付过商家售后与工具类；AVFoundation / PDFKit 分别对应扫码和 PDF 预览。每条按上表一句话定位到对应 details 文档再展开，不要在现场从头编。
 
 ---
 
