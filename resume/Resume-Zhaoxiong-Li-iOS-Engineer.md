@@ -1,5 +1,7 @@
 # Zhaoxiong Li
 
+> 📌 **Internal only (excluded from the delivery HTML/PDF)**: When an interviewer asks about a resume line, use [简历条目-详细内容速查.md](简历条目-详细内容速查.md) to locate the doc/source/grep keyword in 30 seconds.
+
 **iOS Engineer / Mobile Architect — Fintech Systems & AI Client Apps**
 
 +86 150 1413 4223 ｜ 164508906@qq.com ｜ Shenzhen, China ｜ [GitHub](https://github.com/bearoops)
