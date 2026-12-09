@@ -190,7 +190,7 @@
 
 （这是中银人寿 App 的登录链路，与 Hybrid 桥接无关。）
 
-- 完整链路：账密登录（前端端到端加密）、注册、忘记密码、SSO、FIDO 设备绑定 / 生物识别、MaskedID 输入框、图形 / 短信验证码（含语音播报）；
+- 完整链路：账密登录（前端端到端加密）、注册、忘记密码、SSO、FIDO 设备绑定 / 生物识别、掩码格式输入框、图形 / 短信验证码（含语音播报）；
 - SSO 由外部 App 通过 URL 回传 token / handshake token，App 解析参数后调用服务端换登录态；
 - 登录态存本地存储中心；服务端返回设备绑定状态，驱动 FIDO 注册、重绑或认证分支；
 - 生物识别走 FIDO 本地授权，生物特征不上传，敏感数据不落盘。
@@ -200,10 +200,160 @@
 - **SSO 怎么接**：外部 App 通过 URL 回调带 token 和 handshake token；App 在统一 URL 入口解析参数，先拉功能开关决定是否展示 SSO 入口，再用 token 换登录态。登录响应里的设备绑定状态决定后续分支：未绑定走注册页、异账号同设备走重绑提示、已绑定则认证后进首页。
 - **登录态与会话怎么管**：用户对象存本地存储中心，退出登录时同时清空缓存容器与 WebView 页面。会话超时由网络层统一累计：活跃时每秒 +1，进后台记时间戳、回前台补算后台秒数，超过阈值就登出并提示。
 - **生物识别的正确定位**：Face ID / Touch ID 用于本地授权生成一次性认证码，服务端只认 FIDO 校验结果；不是把生物特征当密码上传，也不是简单的「解锁 Keychain token」。失败按业务码回退到密码或系统密码。
-- **敏感输入与验证码播报怎么讲**：MaskedID 这类输入框按「可见位数受控、明文不进日志/缓存」讲；图形/短信验证码由服务端校验，语音播报走无障碍通道，不把验证码回显到可回放的日志里。这条的重点是登录链路的敏感信息处理，不是某个控件的 API。
+- **敏感输入与验证码播报怎么讲**：掩码格式输入框按「输入时规范格式、明文不进日志/缓存」讲；对外展示的脱敏 ID 按「可见位数受控」讲。图形/短信验证码由服务端校验，语音播报走无障碍通道，不把验证码回显到可回放的日志里。这条的重点是登录链路的敏感信息处理，不是某个控件的 API。
 - **密码端到端加密怎么做**：登录前先向服务端取一次性公钥、随机数和会话标识，前端按 RSA-OAEP / SHA-256 在本地加密密码后再提交，明文密码不进请求体；FIDO 设备标识随登录请求上报，服务端据此判断设备绑定状态。面试按「挑战 → 前端加密 → 服务端验签/验密」讲，不展开内部字段名。
 - **FIDO / 生物识别怎么闭环**：注册走「本地初始化 → 服务端下挑战 → 本地注册 → 回传结果 → 绑定设备标识」；认证走「本地授权生成一次性码 → 服务端校验 → 返回客户端标识」。服务端按设备绑定状态分流：未绑定走注册页，异账号同设备走重绑提示，已绑定则认证后进入首页。Face ID / Touch ID 只是本地解锁手段，生物特征不上传。
 - **敏感输入的 UX 细节**：证件号输入框默认遮蔽、提供显示/隐藏切换；大写规范化只在值真的变化时赋值，避免光标跳动；动态字体与本地化提示跟随全局配置。验证码限制 4 位、支持语音播报和刷新，视图消失时主动释放焦点，避免输入焦点残留。
+
+### 9.1 掩码输入控件与脱敏标识符
+
+**掩码输入控件与脱敏 ID 是两件不同的事**，做法完全不同——一个是输入侧，一个是输出侧，面试不要混着讲。
+
+| 类别 | 语境 | 含义 | 典型形态 |
+|---|---|---|---|
+| ① 掩码格式输入控件 | iOS 自定义输入控件 | 通过**输入掩码（Mask）**强制用户按指定格式录入 ID | `mask = "000-00-0000"`：只接受 9 位数字、中间用连字符分隔；本项目用 `XXX-XX-XXXX` |
+| ② 脱敏标识符 | API 设计、数据安全 | 一个**已脱敏的 ID 字符串**，在不暴露真实 ID 的前提下引用某条记录 | Hapi Cloud 的证件字段 `7709yyuFUFU98OP`；SAP 支付卡脱敏 ID 如 `99341*********77` |
+
+**核心区别**：①是**输入阶段的控制**，目标是规范格式、减少后续校验；②是**输出阶段的数据形态**，目标是减少暴露面。两者可以出现在同一条链路里——用户用 ① 录入，系统对外用 ② 展示。
+
+#### ① 掩码格式输入控件
+
+掩码里的 `X` 表示「必须是一位数字」，其余字符（这里是 `-`）由控件自动插入。它的价值是**把格式约束前移到输入时**：用户打完就是合法格式，后端不必再写一堆格式清洗。不同控件库的占位符写法不同——上面 Xamarin 示例用 `0`（`000-00-0000`），这里项目里用 `X`（`XXX-XX-XXXX`），语义相同。
+
+原生 iOS 没有对应的内置控件，用 `UITextFieldDelegate` 自己实现。掩码抽成 `MaskedTextField` 的属性，换格式只改一处：
+
+```swift
+final class MaskedTextField: UITextField {
+    private let mask = "XXX-XX-XXXX"
+
+    /// 按掩码排版纯数字串：X = 必填数字，其余字符作为分隔符原样插入
+    private func applyMask(to digits: String) -> String {
+        var result = ""
+        var digitIndex = digits.startIndex
+
+        for char in mask {
+            guard digitIndex < digits.endIndex else { break }
+            if char == "X" {
+                result.append(digits[digitIndex])
+                digitIndex = digits.index(after: digitIndex)
+            } else {
+                result.append(char)
+            }
+        }
+        return result
+    }
+}
+
+/// 光标前有多少个数字——格式化后按这个数字把光标放回逻辑位置
+private func cursorDigitCount(range: NSRange, currentText: String, string: String) -> Int {
+    // 光标前的原始文本
+    let prefixRange = NSRange(location: 0, length: range.location)
+    guard let prefix = Range(prefixRange, in: currentText) else { return 0 }
+    let textBeforeCursor = String(currentText[prefix])
+
+    // 加上本次插入的字符（如果是删除则 string 为空）
+    let combined = textBeforeCursor + string
+
+    // 计算其中数字的个数
+    return combined.filter { $0.isNumber }.count
+}
+
+private func restoreCursor(in textField: UITextField, digitsBeforeCursor: Int) {
+    guard let text = textField.text else { return }
+    var digitCount = 0
+    var cursorOffset = 0
+
+    for (index, char) in text.enumerated() {
+        if digitCount >= digitsBeforeCursor { break }
+        if char.isNumber { digitCount += 1 }
+        cursorOffset = index + 1
+    }
+
+    // 如果光标前没有数字，定位到第一个数字前
+    if digitsBeforeCursor == 0 {
+        cursorOffset = 0
+    }
+
+    if let position = textField.position(from: textField.beginningOfDocument, offset: cursorOffset) {
+        textField.selectedTextRange = textField.textRange(from: position, to: position)
+    }
+}
+```
+
+核心的 delegate 方法：
+
+```swift
+extension MaskedTextField: UITextFieldDelegate {
+func textField(
+_ textField: UITextField,
+shouldChangeCharactersIn range: NSRange,
+replacementString string: String
+) -> Bool {
+    // 1. 获取当前文本并应用变更
+    let currentText = textField.text ?? ""
+    guard let stringRange = Range(range, in: currentText) else { return false }
+    let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
+    // 2. 只保留数字（去掉分隔符）
+    let digits = updatedText.filter { $0.isNumber }
+    // 3. 按掩码重新格式化
+    let formatted = applyMask(to: digits)
+    // 4. 如果格式化后与当前文本相同，说明是无效操作（如输入到最大长度后继续按数字）
+    if formatted == currentText && !string.isEmpty {
+        return false
+    }
+    // 5. 设置新文本并恢复光标位置
+    textField.text = formatted
+    restoreCursor(in: textField, digitsBeforeCursor: cursorDigitCount(range: range, currentText: currentText, string: string))
+    return false // 已经手动设置了文本，返回 false 阻止系统默认行为
+}
+}
+```
+
+**为什么这样写**：先算出「变更后的完整文本」而不是只看 `string`，才能正确处理中间插入和粘贴；`isNumber` 过滤 + `applyMask` 保证写进文本框的永远是合法格式，掩码存在 `mask` 属性里，格式变更只改一处；光标按**数字个数**而不是字符位置还原——连字符是自动插入的，字符索引会漂移，数字索引不会。
+
+**几个容易踩的坑**：
+
+- **不要用 `.editingChanged`**：在里面改 `text` 会触发递归调用，光标也难控制。`shouldChangeCharactersIn` 能在文本真正改变前拦截并重算，是更稳的做法。
+- **粘贴天然支持**：粘贴同样走这个代理方法，`string` 就是粘贴内容，过滤成纯数字后重新格式化。
+- **最大长度**：数字位数达到掩码里 `X` 的数量后继续输入，由第 4 步 `formatted == currentText && !string.isEmpty` 拦掉。
+- **删除分隔符**：退格删掉 `-` 时 `updatedText` 会同时少一个数字，重新格式化后光标自然落到前一个数字后，不需要特判。
+- **国际化**：如果分隔符随地区变化（比如日期），把 `mask` 做成可配置参数，不要写死在方法里。
+
+> 代码细节：`restoreCursor` 里的 `cursorOffset` 用的是 `enumerated()` 的字符下标，掩码只有 ASCII 数字和连字符时等价于 UTF-16 offset；若掩码可能含多字节字符，要改用 `String.Index` 换算 `utf16.count`。
+
+**现成方案**：`InputMask`（`InputMask(format: "[000]-[00]-[0000]")`）支持声明式掩码；`AnyFormatKit` 支持格式化与反向解析，适合既要展示又要取回原始值的场景。自己手写的好处是逻辑透明、没有第三方依赖。
+
+**SwiftUI 侧**：思路相同，但 `TextField` 的 `onChange` + `Binding` setter 对光标的控制能力弱，建议用 `UIViewRepresentable` 包装上面的 `UITextField` 方案。
+
+#### ② 脱敏后的标识符
+
+这一类不是控件，是**数据**。两种常见形态：
+
+- **令牌式**：`7709yyuFUFU98OP` 这种不可读的串，本质是替代标识符，由服务端维护与真实 ID 的映射；从串本身推不回原文。
+- **部分遮蔽式**：`99341*********77` 这种保留头尾、中间打星号，让人能核对末几位，但不足以还原完整 ID。
+
+客户端的通用展示函数只负责「按规则把字符串画出来」，不掌握也不可能反推出原文：
+
+```swift
+/// 保留前 head 位、后 tail 位，中间用 * 补齐；长度不足时按实际长度遮蔽
+func redactedID(_ id: String, head: Int, tail: Int) -> String {
+    let chars = Array(id)
+    let keptHead = min(max(head, 0), chars.count)
+    let keptTail = min(max(tail, 0), chars.count - keptHead)
+    let hidden = chars.count - keptHead - keptTail
+    return String(chars.prefix(keptHead))
+         + String(repeating: "*", count: hidden)
+         + String(chars.suffix(keptTail))
+}
+```
+
+**四条工程约束**：
+1. 脱敏在**服务端**生成，客户端只拿到已脱敏结果；如果把明文下发到端上再遮蔽，等于没脱敏；
+2. 保留几位要按场景定义（用户自己核对、客服工单、对外 API 各不相同），不要一个规则走天下；
+3. **不能当唯一键用**：多个真实 ID 可能落到同一个脱敏 ID，它只能展示，不能做关联查询或去重；
+4. 日志与埋点只记脱敏 ID，不记明文。
+
+**面试怎么答**：「掩码输入控件用输入掩码把格式约束前移到输入时，典型写法是给掩码属性设 `000-00-0000` 或 `XXX-XX-XXXX`；脱敏 ID 是 API 侧的展示数据，可能是令牌串，也可能是保留头尾的星号串。前者解决格式合规，后者解决暴露面——一个是输入侧，一个是输出侧，不能混着讲。」
 
 ---
 
