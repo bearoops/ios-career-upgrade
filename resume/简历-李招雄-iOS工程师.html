@@ -60,7 +60,8 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <li><strong>容器化的项目框架搭建</strong>：技术选型、启动流程、UI架构设计。</li>
 <li><strong>登录认证</strong>：登录、注册、忘记密码、SSO 单点登录、生物识别（Face ID / Touch ID）、掩码格式输入框、图形 / 短信验证码（含语音播报）全链路实现。</li>
 <li><strong>网络层</strong>：APIService 统一请求入口 + BaseAPIRepo / Request / Response 三层抽象，统一错误码与提示映射，覆盖 <strong>20+ 业务接口</strong>。</li>
-<li><strong>Hybrid 与安全评审</strong>：实现 <strong>25+ JSBridge 能力</strong>，关键不是数量而是<strong>安全边界</strong>——白名单限制可调用接口、参数校验转义、敏感能力单独授权；AES 通过 JavaScriptCrypto 桥接给 JS 而不暴露密钥，通过安全评审。</li>
+<li><strong>Hybrid 与安全评审</strong>：实现 <strong>25+ JSBridge 能力</strong>，关键不是数量而是<strong>安全边界</strong>——白名单限制可调用接口、参数校验转义、敏感能力单独授权，通过安全评审。</li>
+<li><strong>离线包下载安全</strong>：由 Native 侧加密管理器保障——RSA-OAEP 交换密钥、zip 双层解密 + 签名验签后才解压；这是离线包链路，不经过 JS 桥。</li>
 <li><strong>设计系统与组件</strong>：建立 SwiftUI 设计系统，动态高度 BottomSheet、统一弹窗与全局 Loading 被后续业务页复用（UI 细节不展开）。</li>
 </ul>
 <h3>金融级 iOS SDK 组件库 · 架构负责人</h3>
