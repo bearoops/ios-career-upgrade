@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>早期项目经历 · 详情速查</title>
+<style>
+:root{--ink:#1a1a1a;--ink2:#4a4a4a;--line:#e3e3e3;--brand:#0d4a7a;--accent:#0f7a6f;--bg:#fff;--chip:#f4f6f8;--side:#f7f9fb;}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.65;background:#eef1f4}
+.layout{display:flex;max-width:1400px;margin:18px auto;background:var(--bg);border-radius:8px;box-shadow:0 2px 18px rgba(0,0,0,.08);overflow:hidden}
+aside{width:300px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:18px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h2{font-size:14px;margin:0 0 10px;color:var(--brand)}
+aside .back{display:block;margin-bottom:12px;font-size:12px;color:var(--accent)}
+aside input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:12px;margin-bottom:12px}
+details{margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;font-size:12.5px;color:#102f46}
+.toc-group{display:flex;flex-direction:column;margin-top:5px;padding-left:8px;border-left:2px solid #dce7ee}
+aside a{display:block;padding:2px 0;color:#34576d;text-decoration:none;font-size:12px}
+aside a.sub{padding-left:12px;color:#5a7180;font-size:11.5px}
+aside a:hover{color:var(--accent);text-decoration:underline}
+main{padding:28px 36px 60px;min-width:0;flex:1}
+main>section{margin-bottom:52px;border-top:2px solid var(--brand);padding-top:10px}
+main h1{font-size:20px;color:var(--brand);margin:6px 0 16px}
+main h2{font-size:16px;margin:26px 0 8px;padding-left:9px;border-left:4px solid var(--accent);color:#102f46;scroll-margin-top:12px}
+main h3{font-size:14px;margin:20px 0 6px;color:#17435f;scroll-margin-top:12px}
+main h4{font-size:13px;margin:16px 0 5px;color:#17435f}
+p{margin:6px 0}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11.8px;background:var(--chip);padding:1px 4px;border-radius:3px;color:#17435f}
+pre{background:#0f1e2a;color:#dbe7ef;padding:12px 14px;border-radius:8px;overflow:auto;font-size:11.8px;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+pre.mermaid{background:var(--chip);color:#34576d;border:1px dashed #b9c9d6;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:12.3px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--chip);color:#102f46}
+blockquote{margin:10px 0;padding:8px 12px;background:#f5faf9;border-left:3px solid var(--accent);color:#334}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9}
+a:hover{color:var(--accent)}
+@media print{body{background:#fff}.layout{display:block;box-shadow:none;margin:0}aside{display:none}main{padding:0}pre.mermaid{display:none}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+<h2>早期项目经历</h2>
+<a class="back" href="../详情速查.html">← 详情速查总目录</a>
+<a class="back" href="../简历-李招雄-iOS工程师.html">← 返回中文简历</a>
+<a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
+<input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
+<details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html" style="color:var(--accent);font-weight:600">早期项目经历</a></div></details>
+<details open><summary><a href="#doc-early">早期项目经历</a></summary><div class="toc-group"><a class="" href="#early-s1">1. 即时通讯与弱网可用性</a><a class="" href="#early-s2">2. 行情 / 数据推送</a><a class="" href="#early-s3">3. 原生–Web 桥接与基础能力复用</a><a class="" href="#early-s4">4. 实名验证与多级缓存</a><a class="" href="#early-s5">5. 小程序交付</a><a class="" href="#early-s6">6. 健康类 App：曲线图表与蓝牙设备连接</a><a class="" href="#early-s7">7. 高频追问与答案</a><a class="" href="#early-s8">相关</a></div></details>
+</aside>
+<main>
+<section class="doc" id="doc-early"><h1>早期项目经历</h1><blockquote><p>说明：本文件从早期工作经历中提炼<strong>面试可讲的技术要点</strong>，已脱敏——不含客户名称、App 名称、内部仓库名与业务接口细节。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用。</p></blockquote>
+<hr>
+<h2 id="early-s1">1. 即时通讯与弱网可用性</h2>
+<p><strong>场景</strong>：社交类 App 的消息、动态、推荐流等核心模块，需要在弱网环境下稳定可用。</p>
+<p><strong>做法</strong>：</p>
+<ul>
+<li>心跳保活 + 断线重连，维持长连接；</li>
+<li>消息按唯一 ID <strong>去重</strong>，避免重连后重复展示；</li>
+<li><strong>离线补偿</strong>——断网期间的增量在数据恢复后补齐；</li>
+<li><strong>草稿保留</strong>——发送失败的内容本地留存，不丢失；</li>
+<li>未读回执与角标统计形成触达闭环。</li>
+</ul>
+<p><strong>面试一句话</strong>：把「弱网可用、失败可恢复」做成机制——心跳、重连、去重、离线补偿、草稿保留五件套，而不是靠用户重试。</p>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>心跳保活是怎么做的</strong>：长连接靠「应用层心跳」维持——客户端按固定间隔（如 25–30s）发一个极小的 ping 包，服务端回 pong；连续 2–3 个周期没收到 pong 就判定连接已死，主动断开并重连。间隔要卡在运营商 NAT/防火墙的空闲超时（通常几分钟）之内，太短费电、太长会被中间设备静默掐断。App 退到后台会暂停心跳、回前台立刻补发一次探测，避免后台耗电和「假在线」。</li>
+<li><strong>断线重连怎么做</strong>：监听两个信号——网络状态变化和系统回调的读写失败；重连用指数退避 + 随机抖动（1s → 2s → 4s → … 加 ±20%），防止断网恢复时所有客户端同时冲上来把服务端打挂；重连后带上「最后一条消息 ID」向服务端拉增量，而不是从头全量拉。</li>
+<li><strong>消息去重怎么落地</strong>：服务端给每条消息全局唯一 ID，客户端用本地集合（已见 ID 集）过滤；增量回来按 ID 合并，重复的直接丢。关键是去重和渲染放在同一个入口，避免「集合里加过了但 UI 又渲染一遍」的竞态。</li>
+<li><strong>离线补偿</strong>：断网期间的操作记成本地待发送队列，网络恢复后按序重放；服务端按消息 ID 做幂等，客户端按 ID 去重，两侧一起保证「不丢、不重」。</li>
+<li><strong>草稿保留</strong>：发送失败不清空输入框，把内容落到本地草稿表（带会话 ID / 时间戳），下次进同一会话自动恢复；用户可选择重发或编辑后再发。</li>
+<li><strong>推荐流与图文发布怎么讲</strong>：按内容流处理——分页拉取、按 ID 增量合并去重，发布失败保留草稿重试；和本节的弱网机制是同一套思路。不主动展开推荐算法或后台接口；被追问就讲客户端如何保证「可见、不重、不丢」。</li>
+<li><strong>消息操作与回执怎么讲</strong>：转发 / 收藏 / 撤回 / 删除 / 引用回复都归为「带消息 ID 的状态变更」——本地先更新保证交互跟手，服务端确认后再收敛，失败按 ID 回滚或重试；已读回执、未读角标与消息统计共用同一份状态源，避免各页面各算一遍导致数字对不上。</li>
+</ul>
+<hr>
+<h2 id="early-s2">2. 行情 / 数据推送</h2>
+<p><strong>场景</strong>：金融行情类页面，首屏不能空白，数据要实时。</p>
+<p><strong>做法</strong>：</p>
+<ul>
+<li>冷启动先读<strong>本地快照</strong>渲染首屏，再由 Socket 增量推送刷新；</li>
+<li>把轮询改成推送，配合心跳、重连、增量合并；</li>
+<li>避免首屏空白和重复全量请求。</li>
+</ul>
+<p><strong>面试一句话</strong>：首屏快照解决「快」，Socket 增量推送解决「准」，两者组合避免空白与重复请求。</p>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>本地快照怎么做</strong>：把上一次拉到的行情列表序列化到本地（DB / 文件），冷启动先读出来直接渲染首屏，同时发起网络订阅；快照带时间戳，界面上标注数据时间，等增量数据到位后再校正，避免「先白屏再突兀跳变」。</li>
+<li><strong>轮询改推送怎么改</strong>：原来是定时全量拉，改成建立 Socket 订阅后由服务端推增量（只推变化字段）；客户端按标的 ID 做增量合并，只更新变化的 cell，不整表刷新。推送通道自己也要心跳 + 重连，重连后按快照版本号补齐断线期间的增量。</li>
+<li><strong>怎么避免重复全量请求</strong>：首屏快照命中就不再发全量请求，只订阅差异；只有快照过期或版本不兼容时才回退到全量拉取。</li>
+</ul>
+<hr>
+<h2 id="early-s3">3. 原生–Web 桥接与基础能力复用</h2>
+<ul>
+<li>设计原生–Web 桥接协议，统一 JS 调用入口与回调约定；</li>
+<li>整合推送 / 分享 / 登录链路供多业务复用；</li>
+<li>与硬件部门协作从零制定蓝牙 BLE 通信协议，解决扫描过滤、特征 ID 确定、OTA 固件升级。</li>
+</ul>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>桥接协议怎么设计</strong>：统一「方法名 + 参数字典 + callbackId」的调用格式，Native 侧一个入口分发到各能力模块；回调统一 <code>{code, data, message}</code>，错误码跨端一致，前端不用猜；新增能力靠注册新 method，不改壳工程。</li>
+<li><strong>蓝牙 BLE 协议怎么从零定</strong>：和设备端约定 Service / Characteristic UUID，扫描时按广播里的厂商标识过滤目标设备；连接后发现服务、订阅特征值，数据按「帧头 + 序号 + 长度 + 校验 + 载荷」分包，接收端按序号重组，丢包重传；OTA 走固定状态机——进 bootloader → 分包写固件 → 校验和 → 重启生效，中断后续传而不是从头再来。</li>
+<li><strong>推送 / 分享 / 登录链路复用怎么讲</strong>：把三条链路收敛成基础能力层——推送负责到达与跳转，分享统一入口与回调，登录态由统一会话管理读取；业务只依赖统一入口/协议，新业务不必各接一套。这条按「复用边界」讲，不展开具体第三方 SDK 接入细节。</li>
+</ul>
+<hr>
+<h2 id="early-s4">4. 实名验证与多级缓存</h2>
+<ul>
+<li>实名验证端到端：身份证 OCR + 活体检测，配合请求加密、定位、IM、图片加载与多级缓存；</li>
+<li>图片多级缓存 + 内存 / 磁盘分工；敏感接口禁用缓存，避免数据残留。</li>
+</ul>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>多级缓存怎么分层</strong>：内存层放热点小图（快但随进程释放），磁盘层放大图和可复用响应（持久化、容量可限量），网络层只在前两层 miss 时发起；命中后回填上一级。</li>
+<li><strong>敏感接口怎么禁缓存</strong>：按接口维度标记「不缓存」，绕过内存/磁盘层直接走网络；同时在响应头约束不落盘，退出登录后清空相关缓存，避免数据残留串号。</li>
+<li><strong>实名链路里 IM 与定位的角色</strong>：身份核验主链路仍是 OCR + 活体；定位提供环境信息、IM 承接结果通知，两者是辅助能力，不把它们说成核验本身。被追问时按「主链路 + 辅助校验/触达」定位回答。</li>
+</ul>
+<hr>
+<h2 id="early-s5">5. 小程序交付</h2>
+<ul>
+<li>独立交付商家售后平台与工具类小程序，含自定义蓝牙协议、社区与个人中心模块。</li>
+</ul>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>独立交付意味着什么</strong>：从需求对齐、页面实现到联调提审自己闭环，不依赖后端单独排期；蓝牙能力复用上面那套自定义协议，社区模块做内容流与互动，个人中心做账号与设置。小程序的约束是包体积和启动速度，资源按需分包、首屏只加载必要页面。</li>
+</ul>
+<hr>
+<h2 id="early-s6">6. 健康类 App：曲线图表与蓝牙设备连接</h2>
+<p><strong>场景</strong>：健康类 App 的发现频道、轻断食与个人中心，要展示多组随时间变化的指标曲线，并与穿戴设备通过 BLE 连接取数。</p>
+<p><strong>做法（图表）</strong>：</p>
+<ul>
+<li><strong>数据抽稀</strong>：按可见区间和屏幕像素密度抽稀，避免「一个数据点一个视图」；</li>
+<li><strong>复用绘制层</strong>：一条曲线对应一个 <code>CAShapeLayer</code>，更新时只重算变化区间的 <code>path</code>，不整图重建；</li>
+<li><strong>坐标与刻度独立算</strong>：横轴时间范围、纵轴量程变化只更新变换和刻度，不重建数据源；</li>
+<li><strong>动画走系统能力</strong>：用 <code>CABasicAnimation</code> 改 <code>path</code> / <code>strokeEnd</code>，不逐帧手动刷新；</li>
+<li><strong>手势只改可视区间</strong>：缩放 / 平移改的是区间参数，触发一次重绘，不搬动视图。</li>
+</ul>
+<p><strong>示例代码（抽稀 + 复用绘制层）</strong>：</p>
+<pre><code class="language-swift">import UIKit
+
+/// 按像素列抽稀：每个桶保留最小 / 最大两个点，压掉数据量但不丢尖峰
+func thinned(_ points: [CGPoint], pixelWidth: CGFloat) -&gt; [CGPoint] {
+    guard pixelWidth &gt; 0, points.count &gt; Int(pixelWidth) else { return points }
+    let bucketSize = max(1, Int(ceil(Double(points.count) / Double(pixelWidth))))
+    var result: [CGPoint] = []
+    result.reserveCapacity(Int(pixelWidth) * 2)
+
+    for start in stride(from: 0, to: points.count, by: bucketSize) {
+        let slice = points[start..&lt;min(start + bucketSize, points.count)]
+        guard let low = slice.min(by: { $0.y &lt; $1.y }),
+              let high = slice.max(by: { $0.y &lt; $1.y }) else { continue }
+        // 同一像素列内按 x 排序，保证连线不回折
+        for point in [low, high].sorted(by: { $0.x &lt; $1.x }) {
+            result.append(point)
+        }
+    }
+    return result
+}
+
+/// 只更新这条曲线的 path，图层数量不随数据量增长
+func updatePath(_ layer: CAShapeLayer, points: [CGPoint]) {
+    guard points.count &gt; 1 else { layer.path = nil; return }
+    let path = UIBezierPath()
+    path.move(to: points[0])
+    for point in points.dropFirst() { path.addLine(to: point) }
+    layer.path = path.cgPath
+}</code></pre>
+<blockquote><p>实际项目里 <code>points</code> 已经在坐标变换后传入；追加数据时只重算尾部区间，历史 path 不动。</p></blockquote>
+<p><strong>做法（蓝牙）</strong>：</p>
+<ul>
+<li><code>CBCentralManager</code> 扫描时按 Service UUID / 广播里的厂商标识过滤，避免把无关设备列出来；</li>
+<li>连接后 <code>discoverServices</code> / <code>discoverCharacteristics</code>，按约定 UUID 找到数据与配置特征，订阅 <code>notify</code>；</li>
+<li>数据按帧解析（帧头 / 长度 / 校验 / 载荷），按序号重组，异常帧丢弃并请求重发；</li>
+<li>断连按状态机重连，区分「用户主动断开」和「意外断开」，后者才自动重试；</li>
+<li>App 进后台用 State Preservation &amp; Restoration（<code>CBCentralManagerOptionRestoreIdentifierKey</code> + <code>willRestoreState</code>）保留连接状态；</li>
+<li>蓝牙权限被拒时给明确引导，不静默失败。</li>
+</ul>
+<p><strong>示例代码（BLE 连接与订阅）</strong>：</p>
+<pre><code class="language-swift">import CoreBluetooth
+
+final class HealthBLECentral: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
+    private var central: CBCentralManager!
+    private var peripheral: CBPeripheral?
+    private var intentionalDisconnect = false
+    private let serviceUUID = CBUUID(string: "180D")
+    private let notifyUUID = CBUUID(string: "2A37")
+
+    func start() {
+        central = CBCentralManager(
+            delegate: self,
+            queue: .main,
+            options: [CBCentralManagerOptionRestoreIdentifierKey: "health.ble.central"]
+        )
+    }
+
+    func centralManagerDidUpdateState(_ central: CBCentralManager) {
+        guard central.state == .poweredOn else { return }
+        // 只扫目标服务，避免把周围无关设备列出来
+        central.scanForPeripherals(withServices: [serviceUUID])
+    }
+
+    func centralManager(_ central: CBCentralManager,
+                        didDiscover peripheral: CBPeripheral,
+                        advertisementData: [String: Any],
+                        rssi RSSI: NSNumber) {
+        self.peripheral = peripheral
+        central.stopScan()
+        central.connect(peripheral)
+    }
+
+    func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
+        peripheral.delegate = self
+        peripheral.discoverServices([serviceUUID])
+    }
+
+    func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
+        guard let service = peripheral.services?.first(where: { $0.uuid == serviceUUID }) else { return }
+        peripheral.discoverCharacteristics([notifyUUID], for: service)
+    }
+
+    func peripheral(_ peripheral: CBPeripheral,
+                    didDiscoverCharacteristicsFor service: CBService,
+                    error: Error?) {
+        guard let characteristic = service.characteristics?.first(where: { $0.uuid == notifyUUID }),
+              characteristic.properties.contains(.notify) else { return }
+        peripheral.setNotifyValue(true, for: characteristic)
+    }
+
+    func peripheral(_ peripheral: CBPeripheral,
+                    didUpdateValueFor characteristic: CBCharacteristic,
+                    error: Error?) {
+        guard let data = characteristic.value else { return }
+        parse(data)
+    }
+
+    func centralManager(_ central: CBCentralManager,
+                        didDisconnectPeripheral peripheral: CBPeripheral,
+                        error: Error?) {
+        guard !intentionalDisconnect else { return }
+        // 意外断开：进入重连状态机，退避后重试
+    }
+
+    func centralManager(_ central: CBCentralManager, willRestoreState dict: [String: Any]) {
+        guard let restored = dict[CBCentralManagerRestoredStatePeripheralsKey] as? [CBPeripheral],
+              let connected = restored.first(where: { $0.state == .connected }) else { return }
+        self.peripheral = connected
+        connected.delegate = self
+    }
+
+    private func parse(_ data: Data) {
+        // 按协议拆帧：帧头 / 长度 / 校验 / 载荷；校验失败丢弃并请求重发
+    }
+}</code></pre>
+<blockquote><p>示例只演示「扫描过滤 → 连接 → 发现服务/特征 → 订阅 → 收数据」主链路；重连退避、帧重组和 OTA 要按实际硬件协议补。</p></blockquote>
+<p><strong>面试一句话</strong>：图表是「抽稀 + 复用绘制层 + 增量刷新」，蓝牙是「过滤扫描 + 特征订阅 + 帧解析 + 重连状态机」，两者都不靠堆视图或轮询。</p>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>图表点数太多怎么处理</strong>：先按屏幕像素密度定采样上限——一个像素列最多保留一个极值点（最大 / 最小），这样既压掉数据量又不丢尖峰；再只对可见区间抽稀，缩放后重新采样，而不是一次性把全量数据画完。</li>
+<li><strong>为什么不用一个点一个 View</strong>：视图数量会随数据量线性膨胀，布局和合成都变慢；<code>CAShapeLayer</code> 一条曲线一个层，点数只影响 path 计算，不影响图层数量。</li>
+<li><strong>增量刷新怎么做</strong>：新数据到达时只重算变化区间的 path，历史区间不动；如果只是追加尾部，直接把新点接到 path 末尾，避免整条曲线重绘。</li>
+<li><strong>蓝牙为什么要先过滤再连接</strong>：周围设备可能很多，全量连接既慢又容易连错；用 Service UUID 或广播厂商标识先筛出目标设备，再让用户选择或自动连接。</li>
+<li><strong>特征 ID 怎么确定</strong>：按硬件协议约定的 Service / Characteristic UUID 查找，不靠遍历顺序猜；订阅前确认特征支持 <code>notify</code>，否则读不到持续数据。</li>
+<li><strong>断连重连怎么做</strong>：维护连接状态机（未连接 / 扫描中 / 连接中 / 已连接 / 重连中），意外断开才进入重连并做退避；用户主动断开不自动重连，避免「关了还自己连回来」。</li>
+<li><strong>后台连接怎么保持</strong>：声明蓝牙后台模式，用系统状态恢复机制在 App 被系统回收后恢复 central 状态；恢复时重新绑定已连接的外设，不重新走一遍扫描。</li>
+</ul>
+<hr>
+<h2 id="early-s7">7. 高频追问与答案</h2>
+<p><strong>Q：消息去重怎么做？</strong> A：服务端给每条消息唯一 ID，客户端用本地集合去重；重连后按 ID 合并增量，避免重复渲染。</p>
+<p><strong>Q：为什么首屏要先读本地快照？</strong> A：网络请求有延迟，直接等数据会白屏。快照让首屏立即有内容，再用增量推送校正到最新，用户体验和性能都更好。</p>
+<p><strong>Q：蓝牙 OTA 升级的难点？</strong> A：扫描过滤找目标设备、特征 ID 的确定与订阅、升级包的可靠传输与断点处理——需要和硬件端约定完整协议。</p>
+<p><strong>Q：图表数据点很多，怎么保证流畅？</strong> A：按像素密度抽稀（一个像素列保留极值点），只画可见区间；一条曲线一个 <code>CAShapeLayer</code>，更新只重算变化区间的 path，不为每个点建视图。</p>
+<p><strong>Q：蓝牙连接不稳定怎么处理？</strong> A：扫描阶段先按 Service UUID / 厂商标识过滤；连接后按状态机管理，只有意外断开才退避重连，用户主动断开不自动连回；后台用状态恢复机制保住连接。</p>
+<hr>
+<h2 id="early-s8">相关</h2>
+<ul>
+<li>面试题库 A3 / B4 / B3：<a href="../../jobs/面试题库-中英双语.md">面试题库-中英双语.md</a></li>
+<li>简历条目速查：<a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a></li>
+</ul></section>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'loose'});}</script>
+</body>
+</html>

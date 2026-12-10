@@ -20,7 +20,7 @@
 - **稳定性与基础库**：为 8 个 SDK 建设公共基础库——**防崩溃的安全取值**（服务端字段类型不稳时统一归一、类型不符退默认值，把崩溃变成降级）、权限统一入口（只对「未决定」弹窗）、图片降采样 + 逐档降质量到目标体积、相册 / 相机 / 文件 App 的 `async throws` 统一封装。
 - **AI 协作质量门禁**：`spec → plan → code` 工作流——**AI 只负责改写与补全，内容与判断由我提供**，每条产出都逐条改到「能当面讲清每处取舍」才保留；**变异测试验证断言有效性**、P0/P1/P2 上线就绪审查；Git Hooks + CI + 自动化测试框架（覆盖率 60%）。
 - **跨端与基础**：Flutter 3.50 / Dart 3.14、SwiftUI / UIKit、Hybrid 容器与 JSBridge（25+ 能力）、离线包多版本与秒级回滚；Objective-C / JS / TS / Python 协作；SQLite / CoreData、URLSession / Network.framework。
-- **多媒体**：PDFKit、AVFoundation；二维码识别 SDK（多码同屏 / 物件识别）；**扫码乱码排查**：系统仅返回纠错后数据，自行按 bit 从比特流还原内容（补齐 Numeric / Alphanumeric / Byte 三种模式解码），再按 GBK / GB18030 探测解码、否则 UTF-8，失败走回调兜底。[详情](详情速查.html#components-s8)
+- **多媒体**：PDFKit、AVFoundation；二维码识别 SDK（多码同屏 / 物件识别）；**扫码乱码排查**：系统仅返回纠错后数据，自行按 bit 从比特流还原内容（补齐 Numeric / Alphanumeric / Byte 三种模式解码），再按 GBK / GB18030 探测解码、否则 UTF-8，失败走回调兜底。[详情](details/详情-组件库与SDK.html#components-s8)
 
 ---
 

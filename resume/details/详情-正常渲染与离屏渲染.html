@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>正常渲染与离屏渲染 · 详情速查</title>
+<style>
+:root{--ink:#1a1a1a;--ink2:#4a4a4a;--line:#e3e3e3;--brand:#0d4a7a;--accent:#0f7a6f;--bg:#fff;--chip:#f4f6f8;--side:#f7f9fb;}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.65;background:#eef1f4}
+.layout{display:flex;max-width:1400px;margin:18px auto;background:var(--bg);border-radius:8px;box-shadow:0 2px 18px rgba(0,0,0,.08);overflow:hidden}
+aside{width:300px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:18px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h2{font-size:14px;margin:0 0 10px;color:var(--brand)}
+aside .back{display:block;margin-bottom:12px;font-size:12px;color:var(--accent)}
+aside input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:12px;margin-bottom:12px}
+details{margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;font-size:12.5px;color:#102f46}
+.toc-group{display:flex;flex-direction:column;margin-top:5px;padding-left:8px;border-left:2px solid #dce7ee}
+aside a{display:block;padding:2px 0;color:#34576d;text-decoration:none;font-size:12px}
+aside a.sub{padding-left:12px;color:#5a7180;font-size:11.5px}
+aside a:hover{color:var(--accent);text-decoration:underline}
+main{padding:28px 36px 60px;min-width:0;flex:1}
+main>section{margin-bottom:52px;border-top:2px solid var(--brand);padding-top:10px}
+main h1{font-size:20px;color:var(--brand);margin:6px 0 16px}
+main h2{font-size:16px;margin:26px 0 8px;padding-left:9px;border-left:4px solid var(--accent);color:#102f46;scroll-margin-top:12px}
+main h3{font-size:14px;margin:20px 0 6px;color:#17435f;scroll-margin-top:12px}
+main h4{font-size:13px;margin:16px 0 5px;color:#17435f}
+p{margin:6px 0}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11.8px;background:var(--chip);padding:1px 4px;border-radius:3px;color:#17435f}
+pre{background:#0f1e2a;color:#dbe7ef;padding:12px 14px;border-radius:8px;overflow:auto;font-size:11.8px;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+pre.mermaid{background:var(--chip);color:#34576d;border:1px dashed #b9c9d6;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:12.3px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--chip);color:#102f46}
+blockquote{margin:10px 0;padding:8px 12px;background:#f5faf9;border-left:3px solid var(--accent);color:#334}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9}
+a:hover{color:var(--accent)}
+@media print{body{background:#fff}.layout{display:block;box-shadow:none;margin:0}aside{display:none}main{padding:0}pre.mermaid{display:none}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+<h2>正常渲染与离屏渲染</h2>
+<a class="back" href="../详情速查.html">← 详情速查总目录</a>
+<a class="back" href="../简历-李招雄-iOS工程师.html">← 返回中文简历</a>
+<a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
+<input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
+<details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-正常渲染与离屏渲染.html" style="color:var(--accent);font-weight:600">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
+<details open><summary><a href="#doc-render">正常渲染与离屏渲染</a></summary><div class="toc-group"><a class="" href="#render-s1">1. 页面渲染流程：App 只描述，Render Server 才画</a><a class="" href="#render-s2">2. 图层树到底是什么</a><a class="sub" href="#render-s2-1">2.1 其实是三棵树</a><a class="sub" href="#render-s2-2">2.2 为什么设计成树</a><a class="sub" href="#render-s2-3">2.3 它是延迟提交的</a><a class="sub" href="#render-s2-4">2.4 与 UIView 树的关系</a><a class="sub" href="#render-s2-5">2.5 父 View 的多个 layer 怎么和子 View 配合</a><a class="" href="#render-s3">3. 离屏渲染是什么，为什么贵、为什么仍要这么设计</a><a class="sub" href="#render-s3-1">3.1 为什么明知费时还要这么设计</a><a class="sub" href="#render-s3-2">3.2 为什么在 iPhone 上格外贵（TBDR）</a><a class="sub" href="#render-s3-3">3.3 术语辨析：两种「渲染」不是一回事</a><a class="sub" href="#render-s3-4">3.4 预生成位图与图层树的关系</a><a class="" href="#render-s4">4. 哪些写法会触发</a><a class="" href="#render-s5">5. 怎么发现</a><a class="" href="#render-s6">6. 圆角：三种方案与代码</a><a class="sub" href="#render-s6-1">方案一：纯色背景直接用 cornerRadius（最省）</a><a class="sub" href="#render-s6-2">方案二：预生成圆角位图并缓存（列表里最有效）</a><a class="sub" href="#render-s6-3">方案三：CAShapeLayer 当独立形状图层（不是 mask）</a><a class="" href="#render-s7">7. 阴影：给 shadowPath</a><a class="" href="#render-s8">8. 圆角 + 阴影同时存在：分两个 layer</a><a class="" href="#render-s9">9. shouldRasterize 的正确用法</a><a class="sub" href="#render-s9-1">9.1 缓存什么时候失效</a><a class="sub" href="#render-s9-2">9.2 三种处理方式</a><a class="sub" href="#render-s9-3">9.3 用工具验证</a><a class="" href="#render-s10">10. 遮罩</a><a class="" href="#render-s11">11. SwiftUI 侧</a><a class="" href="#render-s12">12. 边界与四个常见误区</a><a class="" href="#render-s13">13. 面试讲述模板</a><a class="" href="#render-s14">相关</a></div></details>
+</aside>
+<main>
+<section class="doc" id="doc-render"><h1>正常渲染与离屏渲染</h1><blockquote><p>说明：iOS 渲染性能的面试专题，提炼自实际项目的性能治理经验，已脱敏——不含客户名称、内部仓库名与业务细节。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 与 <a href="详情-iOS架构与工程实践.html#doc-arch">iOS架构与工程实践.md</a> §5 使用。</p></blockquote>
+<hr>
+<h2 id="render-s1">1. 页面渲染流程：App 只描述，Render Server 才画</h2>
+<p><strong>四步链路</strong>：</p>
+<ol>
+<li><strong>布局（layout）</strong>：算出每个视图的 frame，Auto Layout 在这一步求解约束；</li>
+<li><strong>绘制（display）</strong>：需要自绘的内容生成位图——<code>drawRect:</code> 走 Core Graphics、图片解码、文字排版；其余图层只持有属性，没有像素；</li>
+<li><strong>打包（prepare）</strong>：把图层树编码成渲染命令；</li>
+<li><strong>提交（commit）</strong>：通过 IPC 跨进程交给 Render Server，由 GPU 光栅化并按图层顺序合成，最后经 vsync 上屏。</li>
+</ol>
+<p><strong>四个要记住的点</strong>：</p>
+<ul>
+<li><strong>图层树是「描述」不是像素</strong>：你设的 <code>frame</code>、<code>cornerRadius</code>、<code>backgroundColor</code> 只是告诉系统「该怎么画」，真正生成位图的只有自绘、图片解码、文字排版这几处。</li>
+<li><strong>App 不负责画</strong>：合成发生在独立的 Render Server 进程（不是你的 App），所以主线程卡住时界面还能动，但一提交就卡。</li>
+<li><strong>正常情况一次 pass 完成</strong>：GPU 把所有图层逐层混合（blend）到屏幕缓冲区，一趟走完。</li>
+<li><strong>vsync 定节奏</strong>：60Hz 每帧 16.7ms，120Hz ProMotion 只有 8.3ms，超了就掉帧。</li>
+</ul>
+<pre class="mermaid">flowchart TB
+    A["布局 layout&lt;br/&gt;算 frame、解约束"] --&gt; B["绘制 display&lt;br/&gt;drawRect / 图片解码 / 文字排版"]
+    B --&gt; C["打包 prepare&lt;br/&gt;图层树 → 渲染命令"]
+    C --&gt; D["提交 commit&lt;br/&gt;IPC 跨进程"]
+    D --&gt; E["Render Server&lt;br/&gt;GPU 光栅化 + 按图层顺序合成"]
+    E --&gt; F["屏幕 framebuffer&lt;br/&gt;vsync 同步后上屏"]</pre>
+<hr>
+<h2 id="render-s2">2. 图层树到底是什么</h2>
+<p><strong>定义</strong>：图层树是 Core Animation 维护的一棵 <code>CALayer</code> 对象树，用「父子层级 + 每个节点的属性」完整描述「这一帧该画什么」，但<strong>不含任何像素</strong>——它是渲染的描述模型，不是画面本身。</p>
+<p><strong>每个节点携带四类信息</strong>：</p>
+<table><thead><tr><th>类别</th><th>具体属性</th></tr></thead><tbody><tr><td>几何</td><td><code>position</code>、<code>bounds</code>、<code>anchorPoint</code>、<code>transform</code>、<code>zPosition</code></td></tr><tr><td>外观</td><td><code>backgroundColor</code>、<code>borderWidth</code>、<code>cornerRadius</code>、<code>opacity</code>、<code>isHidden</code></td></tr><tr><td>内容</td><td><code>contents</code>（位图）、<code>contentsScale</code>、<code>contentsGravity</code></td></tr><tr><td>效果</td><td><code>shadow*</code>、<code>mask</code>、<code>filters</code>、<code>compositingFilter</code></td></tr></tbody></table>
+<p>离屏渲染讨论的那些属性（<code>cornerRadius</code>、<code>shadow</code>、<code>mask</code>、<code>opacity</code>）全在这一层——它们是<strong>描述</strong>，不是已经画好的结果。</p>
+<h3 id="render-s2-1">2.1 其实是三棵树</h3>
+<pre class="mermaid">flowchart LR
+    A["模型树 model&lt;br/&gt;你 set 的属性值&lt;br/&gt;目标状态"] --&gt;|"commit"| B["渲染树 render&lt;br/&gt;CA 私有编码&lt;br/&gt;已合并优化"]
+    B --&gt;|"IPC"| C["Render Server&lt;br/&gt;光栅化 + 合成"]
+    C --&gt;|"每帧输出"| D["呈现树&lt;br/&gt;屏幕当前帧的值&lt;br/&gt;动画中 ≠ 模型树"]</pre>
+<ul>
+<li><strong>模型树（model layer tree）</strong>：你 <code>layer.frame = ...</code> 操作的那棵。改完立即生效，是<strong>目标状态</strong>。</li>
+<li><strong>渲染树（render tree）</strong>：CA 在 commit 时把你改的东西编码、合并、优化后的私有结构，通过 IPC 交给 Render Server。</li>
+<li><strong>呈现树（presentation layer tree）</strong>：Render Server 当前帧实际显示的值，可以 <code>layer.presentation()</code> 查。</li>
+</ul>
+<p><strong>为什么要分模型和呈现</strong>：动画过程中 <code>layer.frame</code> 读到的已经是终点值，而屏幕上的位置在中间——那个中间值只能从 <code>presentation()</code> 拿。做「跟随动画的交互」（比如拖拽时判断手指是否落在移动中的视图上）必须用呈现树，用模型树会拿到未来位置。</p>
+<h3 id="render-s2-2">2.2 为什么设计成树</h3>
+<ol>
+<li><strong>变换与透明度继承</strong>：父层的 <code>transform</code>、<code>opacity</code> 会自动作用到整个子树，所以移动一个容器不用逐个改子视图。</li>
+<li><strong>裁剪有作用域</strong>：<code>masksToBounds</code> 天然是「作用于这棵子树」，树结构正好表达这个边界。</li>
+<li><strong>增量更新</strong>：只提交发生变化的节点及其影响范围，不用整棵树重传。</li>
+</ol>
+<h3 id="render-s2-3">2.3 它是延迟提交的</h3>
+<p>改属性不会立刻画。CA 在 runloop 即将休眠时统一 commit，把这一轮所有修改<strong>合并成一次提交</strong>。</p>
+<p>这解释了两个现象：</p>
+<ul>
+<li>循环里改 100 次 <code>frame</code>，最终只画一次；</li>
+<li>主线程做重活会「卡住提交」，界面就冻住（但已提交的动画还能跑，因为渲染在另一个进程）。</li>
+</ul>
+<h3 id="render-s2-4">2.4 与 UIView 树的关系</h3>
+<p>两棵树<strong>并行存在</strong>：UIView 树负责事件响应、布局、Auto Layout；图层树负责渲染描述。每个 UIView 持有一个 layer，并且 <strong>UIView 是它那个 layer 的 delegate</strong>——所以 <code>draw(_:)</code> 的实现会被 CA 调用来生成位图。</p>
+<p>很多 UIView 属性其实是转发：<code>view.alpha</code>、<code>view.isHidden</code>、<code>view.backgroundColor</code> 最终都落到 layer 上。<strong>真正参与渲染的是图层树，UIView 树只是它的应用层外壳。</strong></p>
+<p><strong>注意节点数不等</strong>：一个 UIView 默认对应一个 layer，但 layer 可以更多（<code>CAShapeLayer</code> 等纯图层没有对应 view，系统控件内部也常是多层）；而多数 layer 的 <code>contents</code> 是 nil，靠背景色、子层或矢量绘制出像素。详见 §3.4。</p>
+<h3 id="render-s2-5">2.5 父 View 的多个 layer 怎么和子 View 配合</h3>
+<p><strong>先纠正前提</strong>：父 View 只有一个属于自己的 backing layer（<code>view.layer</code>）。额外挂上去的都是通过 <code>layer.addSublayer(_:)</code> 添加的<strong>纯 <code>CALayer</code></strong>，没有对应的 UIView。</p>
+<p><code>addSubview</code> 同时做两件事：</p>
+<table><thead><tr><th>树</th><th>动作</th><th>用途</th></tr></thead><tbody><tr><td>View 树</td><td><code>child</code> 进 <code>parent.subviews</code></td><td>事件响应、Auto Layout、<code>layoutSubviews</code></td></tr><tr><td>Layer 树</td><td><code>child.layer</code> 进 <code>parent.layer.sublayers</code></td><td>绘制与合成</td></tr></tbody></table>
+<p>所以两种 layer 是<strong>同一个数组里的兄弟</strong>，谁在上面只看 <code>sublayers</code> 中的位置——靠后的绘制在上层。</p>
+<pre class="mermaid">flowchart TB
+    A["parentView.layer&lt;br/&gt;唯一 backing layer"] --&gt; B["sublayers 数组"]
+    B --&gt; B0["位置 0&lt;br/&gt;纯 CALayer · 手动 addSublayer"]
+    B --&gt; B1["位置 1&lt;br/&gt;childA.layer · 由 addSubview 挂入"]
+    B --&gt; B2["位置 2&lt;br/&gt;纯 CALayer · 手动 addSublayer"]
+    B --&gt; B3["位置 3&lt;br/&gt;childB.layer · 最后 addSubview"]
+    B3 --&gt; C["数组靠后 = 绘制在上层"]</pre>
+<p><strong>四条配合规则</strong>：</p>
+<ol>
+<li><strong>UIKit 只管有 View 撑着的 layer</strong>：<code>bringSubviewToFront(_:)</code> / <code>insertSubview(_:at:)</code> 只重排 subview-backed layer。纯 layer 不在 <code>subviews</code> 里，不会跟着动——所以 <code>bringSubviewToFront(avatar)</code> 之后，先前加的 <code>CAGradientLayer</code> 仍可能盖在头像上。</li>
+<li><strong>纯 layer 不参与 Auto Layout</strong>：<code>frame</code> 完全自己管，必须在父 View 的 <code>layoutSubviews()</code> 里更新。</li>
+<li><strong>命中测试只走 View 树</strong>：<code>hitTest:withEvent:</code> 是 UIView 的方法，纯 layer 只挡视线、不挡点击；反过来，透明的子 View 会挡点击但看不见。</li>
+<li><strong><code>zPosition</code> 只改绘制顺序，不改事件顺序</strong>：它能让纯 layer 在视觉上跑到前面，但 hit-test 仍按 view 树走，两边更不一致。能用数组顺序解决就别用 <code>zPosition</code>。</li>
+</ol>
+<p><strong>作用域</strong>：<code>shouldRasterize</code>、<code>masksToBounds</code>、组透明度都按<strong>子树</strong>生效——开在父 layer 上会连带所有子 View，开在纯 layer 上只影响它自己。这正是 §9 里 <code>BadCardView</code> 与 <code>GoodCardView</code> 的差别。</p>
+<p><strong>控制顺序的推荐写法</strong>：用相对定位把意图写死，不依赖添加顺序。</p>
+<pre><code class="language-swift">override func layoutSubviews() {
+    super.layoutSubviews()
+    gradientLayer.frame = bounds   // 纯 layer 不参与 Auto Layout，自己管 frame
+
+    // 参照物可以直接用某个子 View 的 layer
+    layer.insertSublayer(gradientLayer, below: avatarView.layer)
+}</code></pre>
+<p>如果装饰层需要 Auto Layout 或点击事件，不要做成纯 layer，改用真正的容器 UIView。</p>
+<hr>
+<h2 id="render-s3">3. 离屏渲染是什么，为什么贵、为什么仍要这么设计</h2>
+<p><strong>机制</strong>：正常情况下，GPU 在当前帧的屏幕缓冲区（on-screen buffer）里直接合成图层。遇到「一次画不完」的效果——圆角裁切、阴影、遮罩、模糊——系统必须另开一块<strong>离屏缓冲区</strong>，先把图层画进去，再合成回主缓冲区。</p>
+<p><strong>两笔代价</strong>：</p>
+<ul>
+<li><strong>上下文切换</strong>：GPU 要切换渲染目标（换 buffer），有固定开销，跟图层大小无关；</li>
+<li><strong>额外显存</strong>：离屏缓冲区要占内存，大图层或大量图层叠加时压力明显。</li>
+</ul>
+<p><strong>关键判断</strong>：静态页面做一次可以忽略；<strong>滚动或动画时每帧都在离屏合成</strong>才是真问题。所以优化的目标不是「消灭离屏」，而是「消灭高频重绘路径上的离屏」。</p>
+<h3 id="render-s3-1">3.1 为什么明知费时还要这么设计</h3>
+<p><strong>核心矛盾</strong>：一次 pass 的合成是「自底向上逐层覆盖」，而有些效果要求「先拿到某个子树的完整结果，再对它整体处理」——这在一次 pass 里表达不出来。所以设计成离屏不是失误，是<strong>用一次额外 pass 换表达能力的正确性</strong>。</p>
+<pre class="mermaid">flowchart LR
+    subgraph N["正常：一次 pass 走完"]
+        direction LR
+        A1["图层 A / B / C"] --&gt; B1["逐层混合&lt;br/&gt;每层直接写入屏幕"] --&gt; C1["屏幕 buffer"]
+    end
+    subgraph O["需要整体裁切：多一次往返"]
+        direction LR
+        A2["图层 A / B / C"] --&gt; B2["离屏缓冲区&lt;br/&gt;先画完，再整体裁切"] --&gt; C2["屏幕 buffer&lt;br/&gt;作为一张纹理合入"]
+    end</pre>
+<p>四条原因：</p>
+<ol>
+<li><strong>正确性优先于性能</strong>：最典型是组透明度——父视图 <code>opacity = 0.5</code>、子视图重叠时，逐层混合会让重叠区被降两次透明度、颜色变深，<strong>画错了</strong>。只有先把子树合成一个整体、再统一乘 0.5 才对。系统选择「多一次 pass 但结果正确」。</li>
+<li><strong>图层模型允许无限组合</strong>：<code>cornerRadius</code> + <code>shadow</code> + <code>mask</code> + 嵌套 + 动画可任意叠加，不可能为每种组合预设一条专用快路径，必须有一条<strong>通用兜底通道</strong>——离屏就是这条通道。</li>
+<li><strong>效果依赖运行时内容</strong>：阴影形状取决于内容的不透明轮廓、模糊要采样周边像素、遮罩要把 mask 的 alpha 与内容相乘，都必须「先有内容才能算结果」；而内容来自网络图片和动态文字，无法提前烘焙。</li>
+<li><strong>策略是「通用兜底 + 常见特例优化」</strong>：iOS 9 之后纯色 <code>cornerRadius</code> 不再离屏，就是系统识别出「这种情况能用单 pass 实现」后做的特例优化。所以离屏不是永久设计，而是「当时没有更优解」的合理选择，性能空间留给开发者按需处理。</li>
+</ol>
+<h3 id="render-s3-2">3.2 为什么在 iPhone 上格外贵（TBDR）</h3>
+<p>苹果 GPU 用 <strong>Tile-Based Deferred Rendering</strong>：屏幕切成小块，每块在片上 tile memory 里画完再写回，省带宽、省电。</p>
+<p><strong>离屏会打断这个流程</strong>——结果必须先落到主存，再作为纹理读回来参与合成。所以在 iPhone 上离屏的代价比桌面 GPU 明显得多。这也解释了一个常见困惑：同样的圆角阴影代码在 Mac 上毫无感觉，到 iPhone 上滚动就掉帧。</p>
+<h3 id="render-s3-3">3.3 术语辨析：两种「渲染」不是一回事</h3>
+<p>中文都叫「渲染」，但在 iOS 里对应两个不同阶段，混用会导致方案选错。一张图从文件到上屏要经过四步：</p>
+<table><thead><tr><th>阶段</th><th>谁在做</th><th>频率</th><th>说明</th></tr></thead><tbody><tr><td>① 解码 decode</td><td>CPU · App 进程</td><td>首次需要像素时</td><td>JPEG/PNG 压缩数据 → 位图</td></tr><tr><td>② 绘制 rasterize</td><td>CPU · App 进程</td><td>一次性</td><td>圆角裁切、缩放等画进位图</td></tr><tr><td>③ 合成 composite</td><td>GPU · Render Server</td><td><strong>每帧</strong></td><td>图层混合到屏幕缓冲区</td></tr><tr><td>④ 显示 display</td><td>屏幕</td><td>每帧</td><td>vsync 同步后上屏</td></tr></tbody></table>
+<pre class="mermaid">flowchart TB
+    A["① 解码 decode&lt;br/&gt;CPU · App 进程&lt;br/&gt;JPEG/PNG 压缩数据 → 位图"] --&gt; B["② 绘制 rasterize&lt;br/&gt;CPU · App 进程 · 一次性&lt;br/&gt;「预生成位图」在这一层"]
+    B --&gt; C["③ 合成 composite&lt;br/&gt;GPU · Render Server · 每帧&lt;br/&gt;「离屏渲染」在这一层"]
+    C --&gt; D["④ 显示 display&lt;br/&gt;屏幕 · vsync 后上屏"]</pre>
+<p><strong>本文件说的「离屏渲染」特指 ③ 合成阶段</strong>——GPU 无法一次画完，额外开一块缓冲区先画再合回。</p>
+<p><strong>而「预生成圆角位图」做的是 ② 绘制</strong>——CPU 用 Core Graphics 把「裁切 + 图片」画成一张静态位图，跟 GPU 每帧合成完全无关。</p>
+<p>两者的关系是<strong>替代</strong>，不是同一件事：</p>
+<blockquote><p>用一次性的 CPU 绘制（②），把原本每帧都要做的 GPU 离屏（③）消掉。</p></blockquote>
+<p>所以准确的说法是「预生成位图并缓存」，而不是「预渲染」——后者容易被理解成「提前跑一遍离屏渲染」，方向就错了。</p>
+<p><strong>顺带纠正一个常见误解</strong>：<code>UIImage</code> 不等于「已渲染的位图」。它只是图像数据的容器：</p>
+<ul>
+<li><code>UIImage(named:)</code> / <code>contentsOfFile:</code> 拿到的通常是<strong>压缩数据</strong>，解码延迟到第一次访问像素（所以列表首次滚动掉帧，掉的就是解码）；</li>
+<li><code>UIGraphicsImageRenderer.image {}</code> 返回的才是<strong>已光栅化的位图</strong>（bitmap-backed），<code>cgImage</code> 立即可用。</li>
+</ul>
+<p><strong>实践推论</strong>：预生成圆角图时，<code>draw(in:)</code> 会先触发原图解码，这一步是 CPU 密集操作，<strong>必须放后台队列</strong>，否则主线程会卡住滚动。</p>
+<p><strong>怎么查看 UIImage 的状态</strong>：先说个反直觉的事实——<strong>没有公开 API 能查「是否已解码」</strong>，而且最常用的检查本身有副作用。</p>
+<table><thead><tr><th>检查方式</th><th>能看出什么</th><th>坑</th></tr></thead><tbody><tr><td><code>image.cgImage != nil</code></td><td>有位图</td><td><strong>访问这个属性本身会触发解码</strong>，检查动作改变了状态</td></tr><tr><td><code>image.ciImage != nil</code></td><td>CIImage backed，尚未光栅化</td><td>—</td></tr><tr><td><code>image.images != nil</code></td><td>动图（多帧位图）</td><td>—</td></tr><tr><td><code>image.imageAsset != nil</code></td><td>来自 asset catalog</td><td>—</td></tr><tr><td><code>image.size</code> vs <code>cgImage.width / scale</code></td><td>是否被降采样过</td><td>需要先拿到 <code>cgImage</code></td></tr></tbody></table>
+<p>所以生产代码里<strong>不要用 <code>cgImage</code> 判断状态</strong>——既不可靠，又会把懒解码提前触发。官方正解是 iOS 15+ 提供的主动解码 API：</p>
+<pre><code class="language-swift">let decoded = image.preparingForDisplay()                    // 同步：现在就解码好
+let decoded = await image.byPreparingForDisplay()            // 异步：不阻塞当前线程
+let thumb = await image.byPreparingThumbnail(ofSize: size)   // 降采样 + 解码一步到位</code></pre>
+<p>这三个方法的意义是：把「不确定何时解码」变成「我指定何时解码」，从而把解码成本从滚动时挪到预取时。</p>
+<p><strong>真正靠得住的是工具</strong>：Instruments 的 Allocations 看 ImageIO 相关分配、VM Tracker 看 Image 区域增长、Core Animation 的 Color Misaligned Images 看尺寸不匹配；再配合自己打 signpost，量出首次绘制的实际耗时。</p>
+<h3 id="render-s3-4">3.4 预生成位图与图层树的关系</h3>
+<p><strong>一句话</strong>：位图是「素材」，图层树是「排版说明」，位图最终成为某个 layer 的 <code>contents</code>。</p>
+<pre class="mermaid">flowchart LR
+    A["预生成的圆角位图&lt;br/&gt;素材：像素已定&lt;br/&gt;一次生成，长期复用"] --&gt;|"contents"| B["图层树&lt;br/&gt;描述：位置 / 大小&lt;br/&gt;透明度 / 层级 / 变换"]
+    B --&gt;|"commit"| C["合成上屏&lt;br/&gt;直接贴图&lt;br/&gt;无需裁切"]</pre>
+<p><strong>四个推论</strong>：</p>
+<ol>
+<li><strong>它替代的是「效果属性」，不是「节点」</strong>：原来是 <code>contents = 方图</code> + <code>cornerRadius</code> + <code>masksToBounds</code>，GPU 每帧要裁；现在 <code>contents = 圆角位图</code>，图层树上连这两个属性都不需要。节点数量没变，变的是<strong>这个节点的内容已经是最终形态</strong>。</li>
+<li><strong>纹理要占显存</strong>：<code>contents</code> 在 commit 时会上传成 GPU 纹理，大小 = 像素宽 × 像素高 × 4 字节。100pt 的头像 @3x 就是 300×300px ≈ 360KB。所以必须<strong>按显示尺寸生成</strong>——按原图 4000px 生成一张圆角图，等于凭空造出几十 MB 纹理。</li>
+<li><strong>位图可复用，图层树每帧在变</strong>：滚动、透明度动画、位置变化都只改图层树描述，位图不用重画。这就是「预生成 + 缓存」真正的收益结构——<strong>一次 CPU 成本，换长期零成本</strong>。</li>
+<li><strong>同一份位图可被多个 layer 共享</strong>：<code>contents</code> 指向同一个 <code>CGImage</code> 时，CA 会复用同一份纹理。列表里 100 个相同头像只占一份显存，这也是缓存要按 URL 做 key 的原因。</li>
+</ol>
+<p><strong>一个容易漏的点</strong>：<code>layer.contentsScale</code> 必须和位图的 scale 一致，否则会被拉伸或模糊。用 <code>UIGraphicsImageRenderer</code> 时设 <code>format.scale = UIScreen.main.scale</code>，就是为了对齐这个。</p>
+<hr>
+<h2 id="render-s4">4. 哪些写法会触发</h2>
+<table><thead><tr><th>场景</th><th>是否触发</th><th>说明</th></tr></thead><tbody><tr><td>纯色背景 + <code>cornerRadius</code></td><td><strong>不触发</strong>（iOS 9+）</td><td>系统能直接裁，不需要离屏</td></tr><tr><td><code>cornerRadius</code> + <code>masksToBounds</code> + 图片/非纯色内容</td><td>触发</td><td>需要先画内容再裁，只能离屏</td></tr><tr><td><code>shadowColor/Offset/Opacity/Radius</code>（无 <code>shadowPath</code>）</td><td>触发</td><td>系统要从图层 alpha 通道反推阴影形状</td></tr><tr><td><code>shadowPath</code> 已指定</td><td><strong>不触发</strong></td><td>形状已知，可直接合成</td></tr><tr><td><code>layer.mask</code>（含 <code>CAShapeLayer</code> 当 mask）</td><td>触发</td><td>mask 本身就是离屏合成</td></tr><tr><td><code>allowsGroupOpacity</code> + <code>opacity &lt; 1</code> 的容器</td><td>触发</td><td>多子层要先合成整体再统一降透明度</td></tr><tr><td><code>UIBlurEffect</code> / <code>UIVisualEffectView</code></td><td>触发</td><td>模糊必须采样周边像素</td></tr><tr><td><code>shouldRasterize = true</code></td><td>触发（但缓存复用）</td><td>本身是一次离屏，把结果缓存起来</td></tr><tr><td><code>drawRect:</code> 走 Core Graphics 自绘</td><td>触发</td><td>内容要先画进位图</td></tr></tbody></table>
+<blockquote><p>最常见的误解：<strong>「所有圆角都触发离屏」是错的</strong>。iOS 9 之后纯色背景的 <code>cornerRadius</code> 已经不会触发，只有配合 <code>masksToBounds</code> 且内容非纯色才需要离屏裁切。</p></blockquote>
+<hr>
+<h2 id="render-s5">5. 怎么发现</h2>
+<p><strong>工具优先，不要凭感觉改</strong>：</p>
+<ul>
+<li><strong>Simulator</strong>：Debug → Color Offscreen-Rendered，离屏区域会被标色；</li>
+<li><strong>Instruments → Core Animation</strong>：同样有 Color Offscreen-Rendered 选项，还能同时看帧率（FPS）与 GPU 占用；</li>
+<li>辅助项：Color Blended Layers（看透明混合）、Color Misaligned Images（看图片缩放）。</li>
+</ul>
+<p><strong>排查顺序</strong>：先看滚动时 FPS 是否掉 → 开离屏标色定位是哪几个视图 → 只改这几个 → 复测帧率。不要一上来就全量改代码。</p>
+<hr>
+<h2 id="render-s6">6. 圆角：三种方案与代码</h2>
+<h3 id="render-s6-1">方案一：纯色背景直接用 cornerRadius（最省）</h3>
+<pre><code class="language-swift">let card = UIView()
+card.backgroundColor = .white
+card.layer.cornerRadius = 12
+// 不要顺手加 masksToBounds —— 纯色背景不需要，加了反而可能触发离屏</code></pre>
+<p><strong>适用</strong>：背景是纯色、不需要裁剪子视图。这是最容易被过度优化的场景，很多圆角本来就不该动。</p>
+<h3 id="render-s6-2">方案二：预生成圆角位图并缓存（列表里最有效）</h3>
+<blockquote><p>注意用词：这里做的是 <strong>CPU 侧的绘制（rasterize）</strong>，不是「提前跑一遍离屏渲染」。区别见 §3.3。</p></blockquote>
+<pre><code class="language-swift">extension UIImage {
+    /// 按目标显示尺寸裁好圆角，返回已光栅化的位图（bitmap-backed）
+    /// - 注意：内部会先解码原图再绘制，两步都是 CPU 密集，必须放后台队列调用
+    func roundedImage(cornerRadius: CGFloat, targetSize: CGSize) -&gt; UIImage {
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = UIScreen.main.scale   // 按屏幕倍率生成，避免发虚
+        format.opaque = false
+
+        let renderer = UIGraphicsImageRenderer(size: targetSize, format: format)
+        return renderer.image { _ in
+            let rect = CGRect(origin: .zero, size: targetSize)
+            UIBezierPath(roundedRect: rect, cornerRadius: cornerRadius).addClip()
+            draw(in: rect)   // 首次访问像素，触发 JPEG/PNG 解码
+        }
+    }
+}</code></pre>
+<pre><code class="language-swift">// 用 NSCache 而不是 Dictionary：内存紧张时系统会自动回收，不会无限增长
+private let roundedCache = NSCache&lt;NSString, UIImage&gt;()
+
+/// 异步返回圆角图；解码 + 绘制都在后台队列完成
+func avatarImage(for url: String, size: CGSize) async -&gt; UIImage? {
+    // key 必须同时包含尺寸与圆角，否则换布局会取到错误规格的缓存
+    let key = "\(url)_\(Int(size.width))x\(Int(size.height))_\(Int(size.width / 2))" as NSString
+    if let cached = roundedCache.object(forKey: key) { return cached }
+
+    let image: UIImage? = await Task.detached(priority: .userInitiated) {
+        guard let origin = UIImage(contentsOfFile: url) else { return nil }
+        return origin.roundedImage(cornerRadius: size.width / 2, targetSize: size)
+    }.value
+
+    if let image { roundedCache.setObject(image, forKey: key) }
+    return image
+}</code></pre>
+<p><strong>要点</strong>：</p>
+<ul>
+<li><strong>缓存 key 必须包含尺寸与圆角</strong>，否则换布局会用到错误规格的图；</li>
+<li>按「显示尺寸 × scale」生成，别拿原图尺寸去裁再缩放（既费内存又发虚）；</li>
+<li><strong>解码和绘制都在后台</strong>：<code>draw(in:)</code> 首次访问像素会触发 JPEG/PNG 解码，这是 CPU 密集操作，放主线程会卡住滚动；</li>
+<li>缓存用 <code>NSCache</code> 而不是 <code>Dictionary</code>：它会在内存压力下自动回收，避免无限增长；</li>
+<li>代价是尺寸变了要重画，所以只对<strong>固定尺寸</strong>的头像、缩略图用这招。</li>
+</ul>
+<h3 id="render-s6-3">方案三：CAShapeLayer 当独立形状图层（不是 mask）</h3>
+<pre><code class="language-swift">// 正确：把圆角形状作为背景图层叠上去，不裁切内容
+let shapeLayer = CAShapeLayer()
+shapeLayer.path = UIBezierPath(roundedRect: bounds, cornerRadius: 12).cgPath
+shapeLayer.fillColor = UIColor.white.cgColor
+view.layer.addSublayer(shapeLayer)</code></pre>
+<pre><code class="language-swift">// 错误认知：用 CAShapeLayer 当 mask 并不能避免离屏
+view.layer.mask = shapeLayer   // 这仍然是离屏渲染</code></pre>
+<p><strong>说明</strong>：<code>CAShapeLayer</code> 只在<strong>作为独立图层绘制形状</strong>时省成本；一旦挂到 <code>layer.mask</code>，就回到了离屏合成。这条经常被当成优化手段误传，面试时讲清能体现真调过。</p>
+<hr>
+<h2 id="render-s7">7. 阴影：给 shadowPath</h2>
+<pre><code class="language-swift">final class ShadowView: UIView {
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        layer.shadowColor = UIColor.black.cgColor
+        layer.shadowOpacity = 0.15
+        layer.shadowRadius = 12
+        layer.shadowOffset = CGSize(width: 0, height: 4)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // 关键：给出形状，系统就不用从 alpha 通道反推
+        layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: 12).cgPath
+    }
+}</code></pre>
+<p><strong>两个坑</strong>：</p>
+<ul>
+<li><code>shadowPath</code> 必须在 <code>layoutSubviews</code> 里更新，否则视图尺寸变化后阴影形状还是旧的；</li>
+<li>只设 <code>shadowRadius</code> 不给 <code>shadowPath</code>，等于让系统每帧反推形状，这是最典型的离屏来源。</li>
+</ul>
+<hr>
+<h2 id="render-s8">8. 圆角 + 阴影同时存在：分两个 layer</h2>
+<p>这是实际项目里最容易踩的组合——同一个 layer 既要圆角裁切又要投影，会强制离屏。正确做法是<strong>职责分离</strong>：</p>
+<pre><code class="language-swift">final class ShadowCardView: UIView {
+
+    private let contentView = UIView()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+
+        // 外层：只负责阴影
+        layer.shadowColor = UIColor.black.cgColor
+        layer.shadowOpacity = 0.15
+        layer.shadowRadius = 12
+        layer.shadowOffset = CGSize(width: 0, height: 4)
+
+        // 内层：只负责圆角裁切
+        contentView.layer.cornerRadius = 12
+        contentView.layer.masksToBounds = true
+        contentView.backgroundColor = .white
+        addSubview(contentView)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        contentView.frame = bounds
+        layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: 12).cgPath
+    }
+}</code></pre>
+<p><strong>为什么这样能省</strong>：阴影由外层 layer 用已知路径直接合成；圆角裁切只发生在内层内容上。两者不再叠加在同一个 layer 上，避免了「先裁切再投影」的离屏链路。</p>
+<hr>
+<h2 id="render-s9">9. shouldRasterize 的正确用法</h2>
+<p><strong>本质</strong>：<code>shouldRasterize</code> 是「<strong>用内存换合成次数</strong>」——先把整个子树光栅化成一张位图缓存，后续帧直接贴这张图，省掉重复的合成开销。</p>
+<pre><code class="language-swift">// 适合：内容静态、子图层多、会被反复合成（如 cell 里固定的复杂背景）
+layer.shouldRasterize = true
+layer.rasterizationScale = UIScreen.main.scale   // 不设会按 1x 生成，放大后发虚</code></pre>
+<h3 id="render-s9-1">9.1 缓存什么时候失效</h3>
+<p>先分清「变化」是哪一种——这决定了缓存还有没有价值：</p>
+<table><thead><tr><th>变化类型</th><th>缓存是否失效</th><th>说明</th></tr></thead><tbody><tr><td>变换类：<code>position</code> / <code>transform</code> / <code>opacity</code> 动画</td><td><strong>不失效</strong></td><td>位图内容没变，只是贴的时候换变换——这正是 <code>shouldRasterize</code> 最赚的场景</td></tr><tr><td>内容类：子 layer 增删、<code>contents</code> / 图片替换、文字更新、<code>bounds</code> 变化</td><td><strong>失效</strong></td><td>位图不再代表当前内容，系统重新光栅化一次（重新走一遍离屏 + 上传纹理）</td></tr></tbody></table>
+<p><strong>系统自动失效的触发条件</strong>：</p>
+<ul>
+<li><code>bounds</code> / size 变化——所以尺寸相关的设置要在 <code>layoutSubviews</code> 里一次设好；</li>
+<li>子 layer 的几何、<code>contents</code>、视觉属性变化，或增删子 layer；</li>
+<li>显式调用 <code>setNeedsDisplay()</code> / <code>setNeedsLayout()</code>；</li>
+<li>layer 离屏、cell 被复用、长时间不用、内存压力 → 缓存被系统回收。</li>
+</ul>
+<p><strong>注意</strong>：没有公开 API 能主动「清空并重建」rasterize 缓存。<code>setNeedsDisplay()</code> 触发的是重新光栅化（一次离屏），不是增量更新，所以指望「手动刷新缓存」走不通。</p>
+<h3 id="render-s9-2">9.2 三种处理方式</h3>
+<p><strong>① 分层隔离（首选）</strong>：把会变的内容挪出被光栅化的子树，让缓存长期命中。代码对比见下。</p>
+<p><strong>② 别做无意义的微观批量</strong>：CA 在 runloop 休眠时统一 commit，同一帧内改十次属性也只重建一次。真正的问题是<strong>跨帧持续变化</strong>——每帧都改就每帧都 miss。所以优化目标是砍掉跨帧变化，不是合并同一帧内的修改。</p>
+<p><strong>③ 变化频繁就关掉，换对口的方案</strong>：滚动中的图文 cell、实时刷新的数字直接关掉：</p>
+<pre><code class="language-swift">cell.layer.shouldRasterize = false</code></pre>
+<p>固定尺寸图片改用 §6 的「预生成位图 + <code>NSCache</code>」，固定形状用 §10 的独立 <code>CAShapeLayer</code>——把成本一次性付掉，不会每帧重建。</p>
+<p><strong>分层代码对比</strong>：</p>
+<pre><code class="language-swift">// 错误示例：动态内容在被光栅化的子树里
+final class BadCardView: UIView {
+    let avatar = UIImageView()
+    let title = UILabel()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        layer.shouldRasterize = true
+        layer.rasterizationScale = UIScreen.main.scale
+        // 头像换了、文字更新了 → 整张缓存位图失效，每帧重新光栅化
+        addSubview(avatar)
+        addSubview(title)
+    }
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+}</code></pre>
+<pre><code class="language-swift">// 正确示例：静态背景单独一层光栅化，动态内容作为兄弟节点
+final class GoodCardView: UIView {
+    private let staticLayer = CALayer()
+    private let gradient = CAGradientLayer()
+    let avatar = UIImageView()
+    let title = UILabel()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        gradient.colors = [UIColor.lightGray.cgColor, UIColor.white.cgColor]
+        staticLayer.addSublayer(gradient)      // 多个静态子层 → 合成一次后缓存
+
+        staticLayer.shouldRasterize = true
+        staticLayer.rasterizationScale = UIScreen.main.scale
+        layer.addSublayer(staticLayer)
+
+        // 头像与文字是 staticLayer 的兄弟，不参与 rasterize，按普通路径合成
+        addSubview(avatar)
+        addSubview(title)
+    }
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        staticLayer.frame = bounds
+        gradient.frame = bounds
+    }
+}</code></pre>
+<blockquote><p>代价：静态层不再和动态内容一起一次合成，但换来缓存稳定命中——只要动态内容确实在变，这笔交易划算。</p>
+<p>为什么拆得开：父 View 的 <code>sublayers</code> 是纯 layer 与子 View layer 混排的同一个数组，光栅化按子树生效，所以只开在 <code>staticLayer</code> 上不会波及兄弟节点。详见 §2.5。</p></blockquote>
+<h3 id="render-s9-3">9.3 用工具验证</h3>
+<p>Simulator / Instruments → Core Animation 打开 <strong>Color Hits Green and Misses Red</strong>：</p>
+<ul>
+<li><strong>绿色</strong> = 命中缓存，配置正确；</li>
+<li><strong>红色</strong> = 缓存失效、正在重新光栅化；满屏红说明这个 layer 根本不该 rasterize。</li>
+</ul>
+<p>配合 §5 的排查顺序：开、关各测一次帧率，只有绿色占比高且帧率确实改善才保留。</p>
+<p><strong>判断标准</strong>：</p>
+<ul>
+<li>内容不变 + 重复合成 → 净收益；</li>
+<li>内容每帧变 → 缓存不断失效，纯亏；</li>
+<li>大量 cell 同时开 → 位图很吃内存，可能触发内存警告。</li>
+</ul>
+<hr>
+<h2 id="render-s10">10. 遮罩</h2>
+<ul>
+<li>能用 <code>cornerRadius</code> 解决就不用 <code>mask</code>；</li>
+<li>必须做非矩形裁切时，优先<strong>预生成裁好的位图</strong>（同 §6 方案二），或把裁切区域做成独立形状图层；</li>
+<li>避免在滚动列表的每个 cell 上挂 <code>mask</code>，那是每帧离屏。</li>
+</ul>
+<hr>
+<h2 id="render-s11">11. SwiftUI 侧</h2>
+<p>SwiftUI 的渲染实现不完全等同于 UIKit 的 layer 属性，判断要以 Instruments 实测为准，但有几条经验：</p>
+<pre><code class="language-swift">// 复杂子树先渲染到离屏缓冲区（Metal），类似 shouldRasterize
+ComplexRowView().drawingGroup()</code></pre>
+<ul>
+<li><code>.drawingGroup()</code> 把子树合并成一次绘制，适合<strong>内容静态</strong>的复杂视图；内容频繁变化时同样会反复重建，得不偿失；</li>
+<li><code>.clipShape(RoundedRectangle(cornerRadius:))</code> 做复杂裁切时仍可能产生额外合成，简单圆角优先用 <code>.cornerRadius()</code> 或背景形状；</li>
+<li><code>.shadow()</code> 尽量配合明确的形状使用，避免对大范围子树做模糊投影。</li>
+</ul>
+<hr>
+<h2 id="render-s12">12. 边界与四个常见误区</h2>
+<p><strong>边界（面试要给的判断）</strong>：离屏渲染不是「必须清零」的指标。静态页面、一次性展示的复杂效果，离屏一次的成本可以忽略；真正要治的是<strong>滚动/动画中每帧都在离屏合成</strong>的图层。正确顺序是「工具定位 → 只改高频重绘的那几个 → 改完复测帧率」，而不是看到圆角就全改成预生成位图——那样代码可维护性会明显下降。</p>
+<p><strong>四个误区</strong>：</p>
+<ol>
+<li>「所有圆角都触发离屏」——iOS 9 后纯色 <code>cornerRadius</code> 不会；</li>
+<li>「<code>CAShapeLayer</code> 做 mask 能避免离屏」——mask 本身就离屏；</li>
+<li>「开了 <code>shouldRasterize</code> 就快」——缓存失效反而更慢；</li>
+<li>「离屏一定卡」——单次成本低，关键是频率。</li>
+</ol>
+<hr>
+<h2 id="render-s13">13. 面试讲述模板</h2>
+<blockquote><p>我处理渲染性能的顺序是「先测量再改」。先用 Instruments 的 Core Animation 模板看滚动时的帧率和离屏标色，定位到具体是哪几个视图，再针对性改。</p>
+<p>最常见的三类：一是图片圆角，用 <code>cornerRadius + masksToBounds</code> 会每帧离屏，改成按显示尺寸预生成位图并缓存；二是阴影没给 <code>shadowPath</code>，系统要反推形状，补上路径就能消掉；三是圆角和阴影放在同一个 layer 上，拆成「外层投影、内层裁切」两个 layer。</p>
+<p><code>shouldRasterize</code> 我会很谨慎——它是用内存换合成次数，只对内容静态的复杂视图有效，滚动中内容会变的 cell 开了反而更慢。</p>
+<p>判断标准是「改完帧率有没有真的变好」，而不是「代码里还有没有离屏属性」。</p></blockquote>
+<hr>
+<h2 id="render-s14">相关</h2>
+<ul>
+<li>所在章节：<a href="详情-iOS架构与工程实践.html#doc-arch">iOS架构与工程实践.md</a> §5（UI 与性能）</li>
+<li>简历条目速查：<a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 第 6 节</li>
+</ul></section>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'loose'});}</script>
+</body>
+</html>

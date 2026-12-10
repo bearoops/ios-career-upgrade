@@ -38,16 +38,16 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <body>
 <div class="page">
 <div class="detail-nav"><strong>Quick details</strong>
-<a href="详情速查.html#difficulty-s2">Hard problems</a>
-<a href="详情速查.html#hybrid-s1">JSBridge</a>
-<a href="详情速查.html#hybrid-s2">Offline packages</a>
-<a href="详情速查.html#components-s5">Encryption &amp; certs</a>
-<a href="详情速查.html#components-s7">Foundation</a>
-<a href="详情速查.html#arch-s2">Network layering</a>
-<a href="详情速查.html#arch-s9">Auth</a>
-<a href="详情速查.html#render-s1">Rendering</a>
-<a href="详情速查.html#eng-s1">AI workflow</a>
-<a href="详情速查.html#early-s1">Early projects</a>
+<a href="details/详情-项目难点与解法.html#difficulty-s2">Hard problems</a>
+<a href="details/详情-Hybrid与网络层.html#hybrid-s1">JSBridge</a>
+<a href="details/详情-Hybrid与网络层.html#hybrid-s2">Offline packages</a>
+<a href="details/详情-组件库与SDK.html#components-s5">Encryption &amp; certs</a>
+<a href="details/详情-组件库与SDK.html#components-s7">Foundation</a>
+<a href="details/详情-iOS架构与工程实践.html#arch-s2">Network layering</a>
+<a href="details/详情-iOS架构与工程实践.html#arch-s9">Auth</a>
+<a href="details/详情-正常渲染与离屏渲染.html#render-s1">Rendering</a>
+<a href="details/详情-工程化与AI工作流.html#eng-s1">AI workflow</a>
+<a href="details/详情-早期项目经历.html#early-s1">Early projects</a>
 </div>
 
 <h1>Zhaoxiong Li</h1>
@@ -56,55 +56,55 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <p class="lead">iOS engineer and mobile architect with 12 years, the last three on financial-grade mobile architecture for Bank of China (Hong Kong). My focus is the part AI gets wrong: <strong>streaming reliability</strong> (SSE framing, error-aware retry, continuation after broken streams, foreground snapshots) and <strong>security decisions</strong> (100% API encryption coverage, certificate pinning, anti-screenshot). I own Hybrid architecture and eight SDKs shipped from scratch, and built two open-source projects — BearHttpServer (HTTP/1.1 on Network.framework) and a Flutter streaming AI client — as demoable proof. I work spec-first with AI, but treat it as an editor, not an author: I rewrite each output and verify tests with mutation testing rather than counting assertions. Open to AI client / mobile architect roles.</p>
 <h2>Technical Skills</h2>
 <ul>
-<li><strong>AI client &amp; reliability (primary)</strong>: SSE streaming with manual framing; <strong>error-aware retry</strong> (network/429/5xx retry, 401/400/moderation fail fast) with exponential backoff + jitter; <strong>continuation</strong> by replaying partial output as assistant history; foreground snapshots and cold-start recovery; 6 error categories, token usage, context trimming by budget.<a class="jump" href="详情速查.html#difficulty-s6">详情</a></li>
-<li><strong>Security decisions</strong>: <strong>100% API encryption coverage</strong>, certificate validation and key exchange, anti-screenshot, biometrics and SSO; algorithm choices (AES-128, RSA-OAEP for encryption, PKCS1v15 for signing) made for concrete threat models.<a class="jump" href="详情速查.html#components-s5">详情</a></li>
-<li><strong>Architecture &amp; judgment</strong>: 0→1 Hybrid containers and eight SDKs; MVVM / Repo-Request-Response layering, <strong>protocol-oriented TDD</strong> (protocols + injected test doubles), Swift Concurrency (actors / async-await) for state safety; Framework / XCFramework / SwiftPM modularization; performance trade-offs (first-screen snapshots, lazy load + preload).<a class="jump" href="详情速查.html#arch-s1">详情</a></li>
-<li><strong>AI collaboration quality gate</strong>: <code>spec → plan → code</code> — <strong>AI only rewrites and fills gaps; the facts and judgement are mine</strong>, revised line by line until I can explain each trade-off out loud; <strong>mutation testing verifies assertions actually catch regressions</strong>, not assertion counts; P0/P1/P2 release-readiness reviews; Git Hooks + CI + Appium E2E (60% coverage).<a class="jump" href="详情速查.html#eng-s4">详情</a></li>
-<li><strong>Cross-platform &amp; foundations</strong>: Flutter 3.50 / Dart 3.14, SwiftUI / UIKit, Hybrid containers and JSBridge (25+ capabilities), offline packages with canary rollout and instant rollback; Objective-C / JS / TS / Python collaboration; SQLite / CoreData, URLSession / Network.framework.<a class="jump" href="详情速查.html#hybrid-s2">详情</a></li>
+<li><strong>AI client &amp; reliability (primary)</strong>: SSE streaming with manual framing; <strong>error-aware retry</strong> (network/429/5xx retry, 401/400/moderation fail fast) with exponential backoff + jitter; <strong>continuation</strong> by replaying partial output as assistant history; foreground snapshots and cold-start recovery; 6 error categories, token usage, context trimming by budget.<a class="jump" href="details/详情-项目难点与解法.html#difficulty-s6">详情</a></li>
+<li><strong>Security decisions</strong>: <strong>100% API encryption coverage</strong>, certificate validation and key exchange, anti-screenshot, biometrics and SSO; algorithm choices (AES-128, RSA-OAEP for encryption, PKCS1v15 for signing) made for concrete threat models.<a class="jump" href="details/详情-组件库与SDK.html#components-s5">详情</a></li>
+<li><strong>Architecture &amp; judgment</strong>: 0→1 Hybrid containers and eight SDKs; MVVM / Repo-Request-Response layering, <strong>protocol-oriented TDD</strong> (protocols + injected test doubles), Swift Concurrency (actors / async-await) for state safety; Framework / XCFramework / SwiftPM modularization; performance trade-offs (first-screen snapshots, lazy load + preload).<a class="jump" href="details/详情-iOS架构与工程实践.html#arch-s1">详情</a></li>
+<li><strong>AI collaboration quality gate</strong>: <code>spec → plan → code</code> — <strong>AI only rewrites and fills gaps; the facts and judgement are mine</strong>, revised line by line until I can explain each trade-off out loud; <strong>mutation testing verifies assertions actually catch regressions</strong>, not assertion counts; P0/P1/P2 release-readiness reviews; Git Hooks + CI + Appium E2E (60% coverage).<a class="jump" href="details/详情-工程化与AI工作流.html#eng-s4">详情</a></li>
+<li><strong>Cross-platform &amp; foundations</strong>: Flutter 3.50 / Dart 3.14, SwiftUI / UIKit, Hybrid containers and JSBridge (25+ capabilities), offline packages with canary rollout and instant rollback; Objective-C / JS / TS / Python collaboration; SQLite / CoreData, URLSession / Network.framework.<a class="jump" href="details/详情-Hybrid与网络层.html#hybrid-s2">详情</a></li>
 <li><strong>Media</strong>: PDFKit, AVFoundation, QR recognition (multi-code, GBK decoding).</li>
 </ul>
 <h2>Professional Experience</h2>
 <h3>Bank of China (Hong Kong) — Hybrid Front-End Architecture / iOS Architect</h3>
 <p><strong>Sep 2023 – Present ｜ Shenzhen, on-site external consultant (three contract renewals via Yanke Digital → Digital China → iSoftStone)</strong></p>
 <ul>
-<li>Led Hybrid container architecture across multiple banking apps; shipped anti-screenshot / anti-recording protection for sensitive market data, account and agreement screens to meet bank compliance requirements, and unified back gestures, navigation and custom transitions across business lines.<a class="jump" href="详情速查.html#difficulty-s2">详情</a></li>
-<li>Built end-to-end request security — certificate handling → key exchange → request-body encryption/decryption → gzip / tar decoding — reaching <strong>100% API encryption coverage</strong> with no legacy endpoint left out.<a class="jump" href="详情速查.html#components-s5">详情</a></li>
-<li>Designed multi-version offline packages with canary rollout and near-instant rollback, improving availability on weak or lost connections.<a class="jump" href="详情速查.html#hybrid-s2">详情</a></li>
+<li>Led Hybrid container architecture across multiple banking apps; shipped anti-screenshot / anti-recording protection for sensitive market data, account and agreement screens to meet bank compliance requirements, and unified back gestures, navigation and custom transitions across business lines.<a class="jump" href="details/详情-项目难点与解法.html#difficulty-s2">详情</a></li>
+<li>Built end-to-end request security — certificate handling → key exchange → request-body encryption/decryption → gzip / tar decoding — reaching <strong>100% API encryption coverage</strong> with no legacy endpoint left out.<a class="jump" href="details/详情-组件库与SDK.html#components-s5">详情</a></li>
+<li>Designed multi-version offline packages with canary rollout and near-instant rollback, improving availability on weak or lost connections.<a class="jump" href="details/详情-Hybrid与网络层.html#hybrid-s2">详情</a></li>
 <li>Delivered password autofill by injecting a JS module into WebView — sensitive entry captured and encrypted at rest, repeated input reduced to one step. Built with <code>spec → plan → code</code>; <strong>AI generated the draft, I owned the security review and every rewrite</strong>.</li>
-<li>Replaced manual regression with an Appium-based E2E framework (60% coverage), using mutation testing to prove the assertions catch regressions rather than inflating a number.<a class="jump" href="详情速查.html#eng-s4">详情</a></li>
+<li>Replaced manual regression with an Appium-based E2E framework (60% coverage), using mutation testing to prove the assertions catch regressions rather than inflating a number.<a class="jump" href="details/详情-工程化与AI工作流.html#eng-s4">详情</a></li>
 </ul>
 <h3>BOC Life — SwiftUI Core Developer</h3>
 <p><strong>Sep 2023 – Present ｜ Bank of China (Hong Kong) project</strong></p>
 <ul>
-<li>Delivered the full authentication flow: login, registration, password reset, <strong>SSO</strong>, Face ID / Touch ID, masked-format ID fields, image and SMS CAPTCHA with voice readout.<a class="jump" href="详情速查.html#arch-s9-1">详情</a></li>
-<li>Architected the network layer around a single <code>APIService</code> entry with BaseAPIRepo / Request / Response tiers and unified error-code mapping across <strong>20+ business APIs</strong>.<a class="jump" href="详情速查.html#arch-s2-1">详情</a></li>
-<li>Implemented <strong>25+ JSBridge capabilities</strong> (app info, logout, font scaling, localization, permissions, contacts, offline-package metadata, PDF opening, native navigation, sharing, dialogs, MFA, file upload, logging) with whitelist-based authorization and parameter validation; passed the security review.<a class="jump" href="详情速查.html#hybrid-s1">详情</a></li>
-<li>Secured offline-bundle downloads in a native-only path: RSA-OAEP key exchange, double AES-CTR decryption and RSA signature verification before extraction. This path does not go through JSBridge.<a class="jump" href="详情速查.html#hybrid-s2">详情</a></li>
-<li>Established the SwiftUI design system and shared components — dynamic-height bottom sheet, unified dialogs and global loading — reused by subsequent business pages.<a class="jump" href="详情速查.html#arch-s10">详情</a></li>
+<li>Delivered the full authentication flow: login, registration, password reset, <strong>SSO</strong>, Face ID / Touch ID, masked-format ID fields, image and SMS CAPTCHA with voice readout.<a class="jump" href="details/详情-iOS架构与工程实践.html#arch-s9-1">详情</a></li>
+<li>Architected the network layer around a single <code>APIService</code> entry with BaseAPIRepo / Request / Response tiers and unified error-code mapping across <strong>20+ business APIs</strong>.<a class="jump" href="details/详情-iOS架构与工程实践.html#arch-s2-1">详情</a></li>
+<li>Implemented <strong>25+ JSBridge capabilities</strong> (app info, logout, font scaling, localization, permissions, contacts, offline-package metadata, PDF opening, native navigation, sharing, dialogs, MFA, file upload, logging) with whitelist-based authorization and parameter validation; passed the security review.<a class="jump" href="details/详情-Hybrid与网络层.html#hybrid-s1">详情</a></li>
+<li>Secured offline-bundle downloads in a native-only path: RSA-OAEP key exchange, double AES-CTR decryption and RSA signature verification before extraction. This path does not go through JSBridge.<a class="jump" href="details/详情-Hybrid与网络层.html#hybrid-s2">详情</a></li>
+<li>Established the SwiftUI design system and shared components — dynamic-height bottom sheet, unified dialogs and global loading — reused by subsequent business pages.<a class="jump" href="details/详情-iOS架构与工程实践.html#arch-s10">详情</a></li>
 </ul>
 <h3>Financial-Grade iOS SDK Library — Architecture Owner</h3>
 <p><strong>Sep 2023 – Present ｜ Bank of China (Hong Kong) project</strong></p>
 <ul>
-<li>Designed and shipped <strong>8 independent Framework SDKs from scratch</strong> — Logger (file logging, crash capture, upload policy), AntiCapture, QRCode (QR recognition with multi-code and QR-object detection, plus GBK content decoding), Agreement (PDF preview, scroll-to-end confirmation and JS bridge), PDF Preview, Handwriting Signature (stroke capture and signature image export), Networking and Certificate — integrated on demand across the bank's app portfolio.<a class="jump" href="详情速查.html#components-s2">详情</a></li>
-<li>Standardized SDK naming, semantic versioning and compatibility policy, and added Git Hooks (<code>pre-commit</code> / <code>commit-msg</code>) gates plus packaging / release scripts, turning manual SDK publishing into a single command without changing call sites.<a class="jump" href="详情速查.html#eng-s5">详情</a></li>
+<li>Designed and shipped <strong>8 independent Framework SDKs from scratch</strong> — Logger (file logging, crash capture, upload policy), AntiCapture, QRCode (QR recognition with multi-code and QR-object detection, plus GBK content decoding), Agreement (PDF preview, scroll-to-end confirmation and JS bridge), PDF Preview, Handwriting Signature (stroke capture and signature image export), Networking and Certificate — integrated on demand across the bank's app portfolio.<a class="jump" href="details/详情-组件库与SDK.html#components-s2">详情</a></li>
+<li>Standardized SDK naming, semantic versioning and compatibility policy, and added Git Hooks (<code>pre-commit</code> / <code>commit-msg</code>) gates plus packaging / release scripts, turning manual SDK publishing into a single command without changing call sites.<a class="jump" href="details/详情-工程化与AI工作流.html#eng-s5">详情</a></li>
 </ul>
 <h2>Earlier Experience</h2>
 <h3>Hainan Lajiaohong — iOS Engineer</h3>
 <p><strong>Sep 2021 – Sep 2023 ｜ Shenzhen</strong></p>
 <ul>
-<li>Delivered core modules of the "Tianxia Youyue" social app — recommendation feed, posts, IM conversations and task center — with heartbeat keep-alive, reconnection, message dedup, offline catch-up and draft retention for weak-network reliability.<a class="jump" href="详情速查.html#early-s1">详情</a></li>
-<li>On "Zhuanyouyou", integrated real-name verification (ID-card OCR plus liveness detection) end to end, together with request encryption, location, IM and multi-level caching.<a class="jump" href="详情速查.html#early-s4">详情</a></li>
+<li>Delivered core modules of the "Tianxia Youyue" social app — recommendation feed, posts, IM conversations and task center — with heartbeat keep-alive, reconnection, message dedup, offline catch-up and draft retention for weak-network reliability.<a class="jump" href="details/详情-早期项目经历.html#early-s1">详情</a></li>
+<li>On "Zhuanyouyou", integrated real-name verification (ID-card OCR plus liveness detection) end to end, together with request encryption, location, IM and multi-level caching.<a class="jump" href="details/详情-早期项目经历.html#early-s4">详情</a></li>
 </ul>
 <h3>Accenture — iOS Engineer</h3>
 <p><strong>Mar 2020 – Aug 2021 ｜ Shenzhen</strong></p>
 <ul>
-<li>Built Discover, fasting and profile modules for Huawei Health; independently delivered multi-series charts (pixel-density thinning, reusable shape layers, incremental path updates), animations and localization; implemented BLE scan filtering, characteristic subscription, frame parsing and reconnect handling with CoreBluetooth.<a class="jump" href="详情速查.html#early-s6">Details</a></li>
-<li>Revamped WeLink messaging (1:1 / group chats, forward, recall, quoted replies) with read receipts, unread badges and message statistics; handled reconnect, offline compensation and dedup, plus multi-threaded database access and schema migration.<a class="jump" href="详情速查.html#early-s2">详情</a></li>
+<li>Built Discover, fasting and profile modules for Huawei Health; independently delivered multi-series charts (pixel-density thinning, reusable shape layers, incremental path updates), animations and localization; implemented BLE scan filtering, characteristic subscription, frame parsing and reconnect handling with CoreBluetooth.<a class="jump" href="details/详情-早期项目经历.html#early-s6">Details</a></li>
+<li>Revamped WeLink messaging (1:1 / group chats, forward, recall, quoted replies) with read receipts, unread badges and message statistics; handled reconnect, offline compensation and dedup, plus multi-threaded database access and schema migration.<a class="jump" href="details/详情-早期项目经历.html#early-s2">详情</a></li>
 </ul>
 <h3>Rongyi Technology — iOS Engineer</h3>
 <p><strong>Sep 2017 – Mar 2020 ｜ Shenzhen</strong></p>
 <ul>
-<li>Built home, news, IPO subscription and profile modules for "Jieli Trading", a Hong Kong equities app; replaced polling with socket subscriptions (heartbeat, reconnect, incremental merge) and introduced a local first-screen snapshot to avoid empty cold starts.<a class="jump" href="详情速查.html#early-s2">详情</a></li>
+<li>Built home, news, IPO subscription and profile modules for "Jieli Trading", a Hong Kong equities app; replaced polling with socket subscriptions (heartbeat, reconnect, incremental merge) and introduced a local first-screen snapshot to avoid empty cold starts.<a class="jump" href="details/详情-早期项目经历.html#early-s2">详情</a></li>
 <li>Designed a native–web bridge with a unified JS call and callback contract for Hybrid capabilities.</li>
 </ul>
 <h3>Jinyuanzhi Technology — Front-End / Mini Program / iOS Engineer</h3>
@@ -120,7 +120,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <li>Zero-dependency HTTP/1.1 server for Apple platforms: <code>NWListener</code> / <code>NWConnection</code> connection management with limits on connections, idle timeouts and handler timeouts (504); HTTP/1.0 / 1.1, keep-alive, <code>Content-Length</code>, chunked encoding, <code>Expect: 100-continue</code> and bodyless <code>HEAD</code> responses.</li>
 <li>TLS/HTTPS via <code>SecIdentity</code> and PKCS#12, CR/LF sanitization against header injection, and graceful shutdown that drains in-flight requests.</li>
 <li>Streaming requests and responses with backpressure; <code>actor</code> + <code>async/await</code> concurrency; <strong>92 Swift Testing cases, with mutation testing to confirm assertions catch real regressions</strong>.</li>
-<li>Ships an optional <code>BearHttpServerRouting</code> module with SwiftPM, GitHub Actions CI and SemVer; built <code>spec → plan → code</code> — AI-assisted but human-reviewed — with P0/P1/P2 release-readiness gates; completed an NSLock → actor refactor, moving from manual locking to language-level guarantees.<a class="jump" href="详情速查.html#difficulty-s7">详情</a></li>
+<li>Ships an optional <code>BearHttpServerRouting</code> module with SwiftPM, GitHub Actions CI and SemVer; built <code>spec → plan → code</code> — AI-assisted but human-reviewed — with P0/P1/P2 release-readiness gates; completed an NSLock → actor refactor, moving from manual locking to language-level guarantees.<a class="jump" href="details/详情-项目难点与解法.html#difficulty-s7">详情</a></li>
 </ul>
 <h3><a href="https://github.com/bearoops/demo-flutter">Streaming AI Chat Demo</a> — Sole Author</h3>
 <p><strong>Dec 2026 – Present ｜ Flutter 3.50 / Dart 3.14 ｜ v1.0.0 ｜ <a href="https://bearoops.github.io/demo-flutter/">Live demo</a></strong></p>

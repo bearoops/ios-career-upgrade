@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>组件库与 SDK · 详情速查</title>
+<style>
+:root{--ink:#1a1a1a;--ink2:#4a4a4a;--line:#e3e3e3;--brand:#0d4a7a;--accent:#0f7a6f;--bg:#fff;--chip:#f4f6f8;--side:#f7f9fb;}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.65;background:#eef1f4}
+.layout{display:flex;max-width:1400px;margin:18px auto;background:var(--bg);border-radius:8px;box-shadow:0 2px 18px rgba(0,0,0,.08);overflow:hidden}
+aside{width:300px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:18px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h2{font-size:14px;margin:0 0 10px;color:var(--brand)}
+aside .back{display:block;margin-bottom:12px;font-size:12px;color:var(--accent)}
+aside input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:12px;margin-bottom:12px}
+details{margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;font-size:12.5px;color:#102f46}
+.toc-group{display:flex;flex-direction:column;margin-top:5px;padding-left:8px;border-left:2px solid #dce7ee}
+aside a{display:block;padding:2px 0;color:#34576d;text-decoration:none;font-size:12px}
+aside a.sub{padding-left:12px;color:#5a7180;font-size:11.5px}
+aside a:hover{color:var(--accent);text-decoration:underline}
+main{padding:28px 36px 60px;min-width:0;flex:1}
+main>section{margin-bottom:52px;border-top:2px solid var(--brand);padding-top:10px}
+main h1{font-size:20px;color:var(--brand);margin:6px 0 16px}
+main h2{font-size:16px;margin:26px 0 8px;padding-left:9px;border-left:4px solid var(--accent);color:#102f46;scroll-margin-top:12px}
+main h3{font-size:14px;margin:20px 0 6px;color:#17435f;scroll-margin-top:12px}
+main h4{font-size:13px;margin:16px 0 5px;color:#17435f}
+p{margin:6px 0}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11.8px;background:var(--chip);padding:1px 4px;border-radius:3px;color:#17435f}
+pre{background:#0f1e2a;color:#dbe7ef;padding:12px 14px;border-radius:8px;overflow:auto;font-size:11.8px;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+pre.mermaid{background:var(--chip);color:#34576d;border:1px dashed #b9c9d6;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:12.3px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--chip);color:#102f46}
+blockquote{margin:10px 0;padding:8px 12px;background:#f5faf9;border-left:3px solid var(--accent);color:#334}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9}
+a:hover{color:var(--accent)}
+@media print{body{background:#fff}.layout{display:block;box-shadow:none;margin:0}aside{display:none}main{padding:0}pre.mermaid{display:none}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+<h2>组件库与 SDK</h2>
+<a class="back" href="../详情速查.html">← 详情速查总目录</a>
+<a class="back" href="../简历-李招雄-iOS工程师.html">← 返回中文简历</a>
+<a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
+<input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
+<details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html" style="color:var(--accent);font-weight:600">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
+<details open><summary><a href="#doc-components">组件库与 SDK</a></summary><div class="toc-group"><a class="" href="#components-s1">1. 总体背景</a><a class="" href="#components-s2">2. 八个 SDK 的技术要点</a><a class="" href="#components-s3">3. 高频追问与答案</a><a class="" href="#components-s4">4. 面试讲述模板（STAR）</a><a class="" href="#components-s5">5. 网络与证书组件：接口全链路安全</a><a class="sub" href="#components-s5-1">5.1 证书组件</a><a class="sub" href="#components-s5-2">5.2 SSL Pinning（信任评估）</a><a class="sub" href="#components-s5-3">5.3 加密网络层</a><a class="sub" href="#components-s5-4">5.4 初始化顺序与开关粒度</a><a class="sub" href="#components-s5-5">5.5 「100% 接口加解密覆盖」怎么做到无遗漏</a><a class="" href="#components-s6">6. 日志组件</a><a class="sub" href="#components-s6-1">6.1 mmap 文件写入</a><a class="sub" href="#components-s6-2">6.2 崩溃捕获</a><a class="sub" href="#components-s6-3">6.3 连续启动崩溃识别</a><a class="sub" href="#components-s6-4">6.4 上传策略位掩码</a><a class="sub" href="#components-s6-5">6.5 堆栈信息获取</a><a class="" href="#components-s7">7. 基础工具库（组件体系的地基）</a><a class="sub" href="#components-s7-1">7.1 防崩溃的安全取值</a><a class="sub" href="#components-s7-2">7.2 环境配置与日志门面</a><a class="sub" href="#components-s7-3">7.3 权限统一入口</a><a class="sub" href="#components-s7-4">7.4 图片与文件处理</a><a class="sub" href="#components-s7-5">7.5 其他常用工具</a><a class="" href="#components-s8">8. 扫码组件：二维码识别与乱码排查</a><a class="sub" href="#components-s8-1">8.1 能力范围与采集链路</a><a class="sub" href="#components-s8-2">8.2 乱码排查实录（核心难点）</a><a class="sub" href="#components-s8-3">8.3 解码策略与失败兜底</a><a class="sub" href="#components-s8-4">8.4 采集体验与稳定性</a><a class="sub" href="#components-s8-5">8.5 高频追问与面试一句话</a><a class="sub" href="#components-s8-6">8.6 编码规则依据</a><a class="" href="#components-s9">相关</a></div></details>
+</aside>
+<main>
+<section class="doc" id="doc-components"><h1>组件库与 SDK</h1><blockquote><p>说明：本文件是从过往工作经历中提炼的<strong>面试可讲技术要点</strong>，已做脱敏——不含客户名称、内部仓库名、内部文档路径与具体业务接口。 用途：配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用；面试官问到「8 个 SDK」时按本文件回答。 原始资料不随本仓库分发，源码与内部文档不在本仓库内。</p></blockquote>
+<hr>
+<h2 id="components-s1">1. 总体背景</h2>
+<p>面向多条金融业务线的共性需求（日志、防截屏、扫码、协议、PDF 预览、手写签名、网络、证书），从 0 到 1 设计并交付 <strong>8 个独立 Framework SDK</strong>，按需集成、按版本发布，支撑同一 App 体系下各业务线统一接入与并行迭代。</p>
+<p><strong>关键决策</strong>：</p>
+<ul>
+<li>对外暴露稳定协议 / facade，内部实现可替换——业务侧依赖协议而非具体类；</li>
+<li>制定命名、SemVer 语义化版本与兼容性策略，业务升级无需改调用代码；</li>
+<li>新增能力用可选参数或扩展方法，旧接口走废弃（deprecation）过渡，不直接删除；</li>
+<li>配置 Git Hooks（pre-commit / commit-msg）门禁 + 打包发布脚本，SDK 发布从手工操作变成一条命令。</li>
+</ul>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>facade / 稳定协议怎么落地</strong>：每个 SDK 对外只暴露一个 facade 类 + 一组 protocol，业务侧依赖协议不依赖具体实现；内部实现替换、优化都不改调用代码。</li>
+<li><strong>SemVer 怎么执行</strong>：主版本号=不兼容变更，次版本号=向后兼容新增，修订号=bugfix；业务侧锁定次版本范围，升级不破坏编译；破坏性变更走主版本并给迁移说明。</li>
+<li><strong>兼容性与废弃过渡</strong>：新增能力用「可选参数 / extension」追加，旧接口先标 deprecated 并保留至少一个版本周期，日志提示替代方案，确认无调用后再删——避免一次性 breaking change。</li>
+<li><strong>一键发布包含什么</strong>：脚本串起「打 version tag → 构建 framework/xcframework → 校验产物 → 推送到制品库 / Spec 仓库」，配合 pre-commit / commit-msg 门禁，发布从手工十几步变成一条命令且可追溯。</li>
+</ul>
+<hr>
+<h2 id="components-s2">2. 八个 SDK 的技术要点</h2>
+<table><thead><tr><th>SDK</th><th>能力</th><th>关键接口 / 算法（面试可讲）</th></tr></thead><tbody><tr><td>日志（Logger）</td><td>文件日志 + 崩溃捕获 + 上传策略</td><td>mmap 按页批量落盘（<code>msync(MS_ASYNC)</code>）；崩溃抓栈写沙盒 + <code>kill(SIGKILL)</code> 防重复捕获；连续启动崩溃用 <code>dispatch_group</code> 等上传完再启动；上传策略位掩码</td></tr><tr><td>AntiCapture</td><td>敏感页面防截屏 / 防录屏</td><td>监听截屏通知 + 安全遮罩覆盖；SwiftUI 侧用 <code>UIViewRepresentable</code> 桥接</td></tr><tr><td>QRCode</td><td>二维码识别（<strong>已脱敏表述</strong>）</td><td>多码同时识别、二维码物件识别、GBK 内容解码——通过指定 <code>CFStringEncoding</code> 重新解码原始字节，解码失败走回调兜底</td></tr><tr><td>Agreement</td><td>PDF 协议预览 + 滚动到底校验 + JS 桥接</td><td>滚动到最后一页触发确认；原生能力通过桥接暴露给 H5</td></tr><tr><td>PDF 预览</td><td>PDFKit 封装的预览组件</td><td>支持本地与在线 URL；翻页回调判断最后一页</td></tr><tr><td>手写签名</td><td>笔迹采集 + 签名图片生成</td><td>自定义 View 采集笔画，导出 UIImage</td></tr><tr><td>Networking</td><td>统一网络层</td><td>统一请求入口 + 回调契约，供多业务复用</td></tr><tr><td>Certificate</td><td>证书处理与密钥交换</td><td>证书校验、RSA 密钥交换；批量证书包下载后 gzip 解压 + tar 解包，再加载证书项</td></tr></tbody></table>
+<blockquote><p><strong>注意</strong>：简历早期版本写「银行卡 OCR」，现已更正为<strong>扫码 SDK</strong>（二维码识别 + 物件识别 + GBK 解码）。面试按扫码能力讲。</p></blockquote>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>加解密怎么落地</strong>：AES 对称加密用系统的 <code>CCCryptorCreateWithMode</code> 创建加密器，按块 <code>CCCryptorUpdate</code> + <code>CCCryptorFinal</code> 分段处理，输出缓冲预留一个 AES 块大小；密钥用 <code>SecRandomCopyBytes</code> 随机生成、存 Keychain、不硬编码。RSA 侧每个操作前先用 <code>SecKeyIsAlgorithmSupported</code> 校验算法与用途，再走 <code>SecKeyCreateEncryptedData / SecKeyCreateDecryptedData / SecKeyCreateSignature / SecKeyVerifySignature</code>；加密用 OAEP（<code>kSecKeyAlgorithmRSAEncryptionOAEPSHA256</code>），签名用 PKCS1v15（<code>kSecKeyAlgorithmRSASignatureMessagePKCS1v15SHA256</code>）。PEM 证书解析用正则去掉头尾标记后做 Base64 解码，DER 则直接读字节；算法常量全用系统常量，避免自造实现。</li>
+<li><strong>AntiCapture 怎么落地</strong>：监听截屏通知做事后告警，敏感页在 <code>applicationWillResignActive</code> 时盖一层安全遮罩（SwiftUI 用 <code>UIViewRepresentable</code> 桥接），回前台再移除；要说清边界——防不住越狱/外接录屏，定位是抬高门槛 + 满足合规，不是绝对防护。</li>
+<li><strong>QRCode 的 GBK 解码怎么做</strong>：系统默认按 UTF-8 解码二维码字节流，遇到 GBK 内容会得到乱码或失败；做法是保留扫描出的原始字节，按约定的 <code>CFStringEncoding</code>（GBK / GB18030）重新解码，仍失败则通过 <code>decodeStringFailed</code> 回调把原始 model 抛给业务兜底；多码同屏识别靠一次扫描返回多个结果，物件识别用元数据里的坐标/类型区分。</li>
+<li><strong>乱码根因与内容还原（排查实录）</strong>：同事反馈扫码乱码、微信也提示无法识别但「复制」出来文字正确，判断是编码问题；难点在于系统接口只给<strong>纠错后的数据</strong>，需按二维码编码规则（模式指示 → 字符长度 → 按模式编码 → 结束符 / 对齐 / 填充）自行从比特流还原内容数据——关键是「从任意 bit 偏移读取任意长度数值」（<code>readBitsWithOffset:length:</code>）；网上示例只支持 Byte 模式，我补齐了 Numeric / Alphanumeric / Byte 三种模式的解码；还原后用 <code>GB_18030_2000</code> 成功解码，组件化时先探测 GBK、命中则用 GBK 解码，否则走 UTF-8。</li>
+<li><strong>扫码的自动变焦与弱光 / 发热降频怎么做</strong>：双输出——系统元数据输出负责常规码识别，视频帧输出交给端侧识别库做二维码物件检测；原生 descriptor 里能取到纠错后的原始字节再按编码解码。自动变焦是端侧给出候选码四角点 → 换算成预览层坐标 → 码过小或过大且位于画面中间时，连续命中两次后用 <code>rampToVideoZoomFactor</code> 平滑拉近；用户手动 pinch 缩放过就不再自动变焦，缩放后 1 秒内也暂停检测。弱光用 <code>CIAreaAverage</code> 取画面平均亮度，连续多次低于阈值才回调，避免单帧抖动误报；设备发热或扫描超过一定时长就放宽检测间隔来降频省电。多码场景用 0.2 秒窗口聚合结果，数量稳定后再显示可点选的位置按钮。</li>
+<li><strong>Agreement 滚动到底校验怎么做</strong>：用 PDFKit 渲染协议，监听 scrollView 的 contentOffset，到底部（末尾一页可见且滚动到阈值）才允许「确认已阅读」按钮可点；原生确认动作通过 JS 桥接暴露给 H5，H5 页面也能触发原生校验。</li>
+<li><strong>手写签名怎么做</strong>：自定义 View 用 <code>CGMutablePathRef</code> 记录笔迹，<code>touchesMoved</code> 时取上一个点与当前点的中点，用二次贝塞尔（<code>addQuadCurveToPoint</code>）把折线抹平，<code>drawRect</code> 里描边渲染。导出图片时先取笔迹 boundingBox 与画布求交，支持两种尺寸口径——整块画布尺寸，或笔迹尺寸向外扩一个线宽；用 <code>UIGraphicsImageRenderer</code> 把 layer 渲染出来。重签即重建路径；还做了无障碍：滑入 / 滑出画布边界时用 <code>UIAccessibilityAnnouncementNotification</code> 播报提示。</li>
+<li><strong>Certificate 的批量证书包怎么处理</strong>：证书更新走批量下载，拿到的是 <code>tar.gzip</code> 归档；组件先把下载文件落到本地，gzip 解压得到 tar，再 tar 解包到目标目录，最后从解包目录加载证书项。解压/解包属于 Certificate 组件，不在业务网络层或 Hybrid 桥接里。</li>
+</ul>
+<hr>
+<h2 id="components-s3">3. 高频追问与答案</h2>
+<p><strong>Q：怎么保证 8 个 SDK 升级时业务不用改代码？</strong> A：三个手段——稳定协议抽象（业务只依赖协议）、SemVer 控制升级节奏、新能力用可选参数/扩展方法并保留旧接口做废弃过渡。再配 Git Hooks 门禁和一键发布脚本，发布成本也降下来。</p>
+<p><strong>Q：加密为什么用 OAEP、签名用 PKCS1v15？</strong> A：PKCS#1 v1.5 填充存在已知的 chosen-ciphertext 攻击风险，加密用更安全的 OAEP；PKCS1v15 在签名场景没有 OAEP 要防的解密 oracle 问题，且实现广泛、确定性，所以签名用它。</p>
+<p><strong>Q：GBK 解码为什么要单独处理？</strong> A：系统默认的字符串解码按 UTF-8，遇到 GBK 编码的二维码内容会解码失败。我们保留原始字节，允许指定 <code>CFStringEncoding</code>（GBK / GB18030）重新解码，失败时通过回调把原始 model 抛给业务层处理。</p>
+<hr>
+<h2 id="components-s4">4. 面试讲述模板（STAR）</h2>
+<ul>
+<li><strong>情境</strong>：多条业务线重复建设加密、防截屏、扫码等能力，标准不统一、成本高。</li>
+<li><strong>任务</strong>：从 0 到 1 建一套可按需集成的 SDK 体系。</li>
+<li><strong>行动</strong>：抽象共性能力为 8 个独立 Framework；统一协议与 SemVer；上 Git Hooks 与一键发布脚本。</li>
+<li><strong>结果</strong>：全业务线统一接入、并行迭代；业务侧升级无需改调用代码。</li>
+</ul>
+<hr>
+<h2 id="components-s5">5. 网络与证书组件：接口全链路安全</h2>
+<p>（这是 Networking / Certificate 组件的内容，属于业务 API 网络层，不属于 Hybrid 桥接；Hybrid 侧的加解密只用于离线包下载安全。）</p>
+<p><strong>链路</strong>：证书处理 → 密钥交换 → 请求 Body 加解密。</p>
+<h3 id="components-s5-1">5.1 证书组件</h3>
+<p><strong>能力</strong>：统一管理内置与远程下发的 SSL 证书（DER 格式 <code>.cer</code>），提供证书解析、按域名增量下载、批量打包下载（<code>tar.gz</code>）、以及服务端信任校验的锚点来源。</p>
+<p><strong>关键设计（面试官追问时展开）</strong>：</p>
+<ul>
+<li><strong>证书解析</strong>：用 OpenSSL 读 X509，分别取 Subject CN 与 SAN 里的 DNS 域名（两者互不影响，只有 CN 的老证书也能识别）；公钥与有效期只保留 ASN.1 原始字符串，不做日期解析——组件不按有效期过滤证书，过期清理交给业务。</li>
+<li><strong>本地证书库</strong>：按「CN 优先、无 CN 取 SAN 首项」建索引，同一域名可并存多张证书（<code>Set</code> 去重），所以新旧证书并存期内 pinning 自动兼容，轮换不用等旧证书下线。</li>
+<li><strong>远程下发</strong>：先拉「域名 → 证书地址集合」映射（同一域名可配多个地址），再按域名补齐该域名下<strong>全部</strong>证书；地址表未拉取时自动先拉一次，并发调用合并成一次请求。</li>
+<li><strong>批量包</strong>：服务端打成 <code>tar.gz</code>，下载后 gzip 解压 → tar 解包 → 扫描目录加载证书；解压目录名与协议约定写死，避免各环境目录结构不一致。</li>
+<li><strong>并发安全</strong>：证书库会被网络线程（信任评估）与下载/解包线程并发读写，统一用锁保护，对外读取返回快照；回调一律在锁外触发，避免死锁。</li>
+<li><strong>下载去重</strong>：同一 URL 并发调用合并为一次请求、共享回调；已成功的 URL 记入集合不再重下；删除证书时同步清掉该域名的「已下载」标记——否则会出现「证书被删但 URL 仍标记已下载」导致永久缺证书。</li>
+</ul>
+<h3 id="components-s5-2">5.2 SSL Pinning（信任评估）</h3>
+<p><strong>三种模式</strong>：不校验（仅系统信任）、公钥模式（服务端链上任一公钥与本地一致）、整证书模式（服务端链上任一证书字节与本地一致）。</p>
+<p><strong>关键设计（面试官追问时展开）</strong>：</p>
+<ul>
+<li><strong>系统链校验是强制前置</strong>：所有模式都先跑 <code>SecTrustEvaluateWithError</code>，pinning 只是叠加在系统信任之上的额外约束；「信任非法证书」的开关已移除，没有跳过通道。</li>
+<li><strong>锚点按域名过滤</strong>：只收集证书自身 CN/SAN 命中目标域名的本地证书作锚点，避免 A 域名的证书变成 B 域名的信任锚；过滤后无可用锚点直接判失败——<strong>不退化为「无锚点放行」</strong>，这是 fail-closed 的关键一笔。</li>
+<li><strong>两种模式的差别</strong>：公钥模式只比公钥，服务端换证书但密钥对不变时不会失效，轮换成本低；整证书模式要求字节完全一致，最严格但一换证书就得同步替换本地文件。生产上一般用公钥模式 + 备用锚点（backup pin），防止主证书轮换导致全量用户失效。</li>
+<li><strong>自定义策略</strong>：三种模式不够用时子类化重写评估方法，但重写后系统链校验要自己做，组件不再代劳。</li>
+<li><strong>调试 / 生产用不同 pin</strong>，自签开发证书不阻断开发。</li>
+<li><strong>Pinning 的边界</strong>：越狱环境可以 hook 掉证书校验，所以它不是绝对防线；价值在于把中间人攻击的门槛从「装个代理证书」提高到「越狱 + hook」，再叠加请求加密，即使传输被截也拿不到明文。</li>
+</ul>
+<h3 id="components-s5-3">5.3 加密网络层</h3>
+<p><strong>能力</strong>：业务调用与普通 HTTP 完全一致，内部自动完成「换钥 → 请求加密 → 响应解密验签」，证书预取与校验放在 TLS 握手阶段。</p>
+<p><strong>关键设计（面试官追问时展开）</strong>：</p>
+<ul>
+<li><strong>密钥体系</strong>：App 启动生成一对 RSA 密钥（1024 位）；服务端公钥通过换钥接口拿，用内置公钥加密 App 公钥上传、服务端回包下发自己的公钥；会话密钥<strong>每次请求即时随机生成</strong>（16 字节），不长期驻留。</li>
+<li><strong>换钥单飞</strong>：换钥用共享 Task 做去重——并发请求同时发现没有服务端公钥时，只有一个真正发请求，其余 await 同一个 Task，避免启动瞬间打出一串换钥请求。</li>
+<li><strong>请求加密</strong>：用服务端公钥以 PKCS1 加密本次的会话密钥，用会话密钥以 AES-128 加密 JSON body，再按固定字段顺序拼签名串做 SHA-256 后 RSA 签名；字段顺序固定是为了前后端算出的签名串完全一致。业务侧只声明 Request/Response 模型，完全接触不到明文收发那一段。</li>
+</ul>
+<blockquote><p>注意区分：网络层加密会话密钥用的是 <strong>RSA-PKCS1</strong>；通用加解密场景才用 <strong>RSA-OAEP</strong>。两者不是同一处代码，被追问时别说混。</p></blockquote>
+<ul>
+<li><strong>响应解密</strong>：先验签（用服务端公钥验 SHA-256 摘要签名），验签通过才用 App 私钥解出会话密钥、再 AES 解业务数据；验签不过直接判失败，不返回半解密内容。</li>
+<li><strong>并发模型</strong>：换钥、加密、请求构建收敛到同一个 actor 上串行执行，避免共享密钥状态被并发改写。</li>
+<li><strong>双接口</strong>：completion 与 <code>async throws</code> 两套入口，加密与校验逻辑完全一致；async 版本返回解密后的业务对象，失败抛统一错误。</li>
+</ul>
+<h3 id="components-s5-4">5.4 初始化顺序与开关粒度</h3>
+<ul>
+<li><strong>顺序强制</strong>：证书组件必须先于网络组件初始化，网络组件初始化时读证书组件的「已配置」标志，未配置直接崩溃——把顺序错误从「运行期偶发校验失败」提前到「启动即暴露」。</li>
+<li><strong>开关两级</strong>：全局开关（是否加密、是否跳过校验）+ 实例级开关；实例级为 nil 时回落全局，非 nil 时覆盖（可 true 可 false）。不再靠请求头传开关，避免业务侧漏传或误传。</li>
+<li><strong>下载链路 fail-closed</strong>：证书组件自身下载证书时也走信任评估，校验不过直接取消连接，不回落系统默认校验——与 Android 端行为对齐。</li>
+</ul>
+<h3 id="components-s5-5">5.5 「100% 接口加解密覆盖」怎么做到无遗漏</h3>
+<ul>
+<li>不靠人自觉，靠<strong>架构强制</strong>：加解密收敛到统一网络层入口，所有业务请求必须走这个入口；</li>
+<li>业务侧只声明 Request / Response 模型，不接触加解密细节；</li>
+<li>加一层自动化校验：CI / 单测扫描所有 API 定义，断言都经过加密入口；</li>
+<li>证书处理与密钥交换收敛到同一个 Certificate / Networking 组件，避免各业务线算法不一致。</li>
+</ul>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>CI 全链路覆盖校验怎么做</strong>：写一个扫描测试遍历所有 API 定义，断言每个接口都走统一网络层封装（比如都经过统一加密入口、没有裸调 URLSession），新增接口漏接就直接构建失败——「100%」是被测试守住的工程结果，不是靠人自觉。</li>
+</ul>
+<hr>
+<h2 id="components-s6">6. 日志组件</h2>
+<blockquote><p>日志组件是 8 个 SDK 之一，面试被问到日志能力时按本节回答。正文已脱敏，不含客户名称、内部仓库名与业务标识符。</p></blockquote>
+<p><strong>输出分路</strong>：控制台 + 文件 + 额外的自定义文件输出，多路可同时开；按级别掩码与来源（App / SDK / Web / JSSDK）过滤。</p>
+<h3 id="components-s6-1">6.1 mmap 文件写入</h3>
+<p>文件用 <code>mmap</code> 映射到内存，写入走 <code>memcpy</code> + 偏移量，按页做 <code>msync(MS_ASYNC)</code> 批量落盘，避免每条日志一次系统调用；文件达到上限停止写入，App 终止时 <code>munmap</code> 并同步未落盘页。</p>
+<p><strong>原理</strong>：<code>mmap</code> 把文件映射进进程虚拟地址空间，由 vnode pager 按需调页；写入即写内存，不产生系统调用，也没有用户态 → 内核态的数据拷贝。注意这不等于「绕过磁盘 IO」——Apple 的 UBC（Universal Buffer Cache）是全局统一缓存，<code>read</code> / <code>write</code> 同样落在 UBC 上，<code>mmap</code> 只是把 UBC 的页直接映射到地址空间，<strong>省掉的是 syscall 与拷贝，不是落盘本身</strong>。</p>
+<p><strong>关键 API</strong>：<code>MAP_SHARED</code> 表示写回文件；<code>msync</code> 的 <code>MS_ASYNC</code> 只把回写排队、立即返回，<code>MS_SYNC</code> 阻塞到落盘；<code>addr</code> 必须页对齐，<code>MS_ASYNC</code> 不能与其他 flag 组合。</p>
+<p><strong>与 FileHandle 对比</strong></p>
+<table><thead><tr><th>维度</th><th>mmap</th><th>FileHandle</th></tr></thead><tbody><tr><td>写入路径</td><td>写映射内存，无 syscall、无额外拷贝</td><td>每次 <code>write</code> 一次 syscall，数据拷进 UBC</td></tr><tr><td>扩容</td><td>需 <code>ftruncate</code> 预分配，写满即停</td><td>自动追加，无需预分配</td></tr><tr><td>随机访问</td><td>偏移量即指针，随机访问同样便宜</td><td>顺序追加自然，随机要 <code>seek</code></td></tr><tr><td>落盘时机</td><td><code>MS_ASYNC</code> 只排队，崩溃可能丢脏页；<code>MS_SYNC</code> 阻塞到落盘</td><td>syscall 返回即进 UBC，同样非强制落盘；<code>synchronizeFile()</code> 可强制</td></tr><tr><td>边界风险</td><td>映射期间文件被截断 → SIGBUS</td><td>无此问题；老 API 抛 OC 异常，新版返回 error</td></tr><tr><td>异步支持</td><td>不适用</td><td>读侧有 async/await，写侧支持弱；短写不通过高层 API 暴露</td></tr><tr><td>适用场景</td><td>固定大小、高频小写入的普通日志</td><td>通用文件 IO、需要增长、追求简单可靠</td></tr></tbody></table>
+<ul>
+<li><strong>预分配 + 预触碰</strong>：映射区大小固定，启动时 <code>ftruncate</code> 到上限、写满即停；先把映射页触碰一遍，避免首次写入时缺页抖动；</li>
+<li><strong><code>MS_ASYNC</code> 不是持久化保证</strong>：进程异常终止时最后一批脏页可能丢失，日志场景接受这个上限，关键数据改用 <code>MS_SYNC</code>；</li>
+<li><strong>不要在映射期间 truncate 文件</strong>：访问超出文件末尾的映射页会收到 SIGBUS 直接终止进程；<code>munmap</code> 前先用 <code>MS_SYNC</code> 同步未落盘页。</li>
+</ul>
+<p><strong>面试一句话</strong>：「日志是高频小写入，FileHandle 每条一次 syscall 加一次拷贝；mmap 把 UBC 页直接映射进地址空间，写入变成纯内存操作，按页 <code>msync</code> 摊薄回写成本。代价是必须预分配固定大小、处理 SIGBUS 与脏页丢失，所以它只用于普通日志；崩溃日志走独立的同步写文件链路。」</p>
+<h3 id="components-s6-2">6.2 崩溃捕获</h3>
+<p><strong>OC 层（原有方案）</strong>：注册 <code>NSSetUncaughtExceptionHandler</code>，崩溃时把异常名 / reason / 调用栈写到沙盒 Caches 目录；先备份并回调原有 handler，再 <code>kill(SIGKILL)</code> 防止后续 SIGABRT 被重复捕获。</p>
+<p><strong>边界要说清</strong>：这个 handler 只接 Objective-C 的 <code>NSException</code>（<code>@throw</code> 与系统抛出的未捕获异常）。它接不到 Swift 的 <code>fatalError</code> / 强制解包 nil / 数组越界——那些是 Swift runtime trap，最终表现为 SIGTRAP 或 SIGABRT，不是 NSException；也接不到 C 层的野指针、非法指令、除零，那些是 BSD 信号。</p>
+<p><strong>异常的四层链路</strong>：硬件异常 → Mach 异常（<code>EXC_BAD_ACCESS</code> / <code>EXC_BAD_INSTRUCTION</code> / <code>EXC_ARITHMETIC</code> / <code>EXC_BREAKPOINT</code>）→ BSD 信号（<code>SIGSEGV</code> / <code>SIGBUS</code> / <code>SIGILL</code> / <code>SIGFPE</code> / <code>SIGTRAP</code> / <code>SIGABRT</code>）→ 应用层。注意 <code>NSException</code> 是 ObjC 运行时机制，不是 Mach 异常；未捕获时 runtime 调 <code>abort()</code>，才转成 SIGABRT / EXC_CRASH。</p>
+<p><strong>补齐方案：三层同时挂</strong></p>
+<table><thead><tr><th>层</th><th>手段</th><th>覆盖范围</th></tr></thead><tbody><tr><td>OC 运行时</td><td><code>NSSetUncaughtExceptionHandler</code></td><td>未捕获的 <code>NSException</code></td></tr><tr><td>BSD 信号</td><td><code>sigaction</code> 注册 <code>SIGSEGV</code> / <code>SIGBUS</code> / <code>SIGILL</code> / <code>SIGFPE</code> / <code>SIGTRAP</code> / <code>SIGABRT</code>，配 <code>sigaltstack</code> 备用栈</td><td>C 层野指针 / 除零 / 非法指令；Swift runtime trap（SIGTRAP / SIGABRT）</td></tr><tr><td>Mach 异常</td><td><code>task_set_exception_ports</code> 注册 <code>EXC_BAD_ACCESS</code> / <code>EXC_BAD_INSTRUCTION</code> / <code>EXC_ARITHMETIC</code> / <code>EXC_BREAKPOINT</code></td><td>比信号多拿到异常类型与细粒度 code，便于区分野指针与保护页</td></tr></tbody></table>
+<ul>
+<li><strong>不接 <code>EXC_CRASH</code></strong>：abort 时接它会让进程死锁在不可断等待，SIGABRT 交给 BSD 信号层处理即可；</li>
+<li><strong>handler 内只做 async-signal-safe 的事</strong>：<code>write</code> / <code>open</code> / <code>_exit</code> 可以，<code>malloc</code> / <code>NSLog</code> / ObjC 消息 / Swift 字符串都不行（不可重入，容易二次崩溃）。崩溃日志走独立链路：用已打开的崩溃日志文件描述符直接 <code>write</code> 信号号、指令指针与寄存器上下文，不走 mmap 的延迟回写；符号化与堆栈解析留到下次启动再做。</li>
+</ul>
+<p><strong>双通道去重</strong>：Mach 异常与 BSD 信号可能先后到达，用原子标记保证只落一份；写完恢复默认 handler 并重抛信号（<code>signal(sig, SIG_DFL); raise(sig)</code>），让系统按默认行为终止并生成崩溃报告，不试图恢复现场。</p>
+<p><strong>为什么这么设计</strong>：崩溃现场必须同步落盘，异步写来不及；单一 handler 覆盖不了三种崩溃来源——OC 异常、Swift runtime trap、C 层信号走的是不同通路，所以按层各挂一个捕手，再靠去重与重抛收敛成一份报告。</p>
+<h3 id="components-s6-3">6.3 连续启动崩溃识别</h3>
+<p>用 NSUserDefaults 计数崩溃次数，超过阈值判定为「启动即崩溃」，用 <code>dispatch_group</code> 等宿主提示 + 日志上传完成后再继续启动（避免崩溃—重启死循环里日志来不及上传）；正常启动与上传并行，5 秒后清计数。</p>
+<p><strong>为什么这么设计</strong>：只靠「上次崩溃过」会误伤偶发崩溃；连续计数才定位到「启动即崩」的死循环，而这类场景恰恰最需要把日志送出去再重启。</p>
+<h3 id="components-s6-4">6.4 上传策略位掩码</h3>
+<p>启动 / 回前台 / 出错三态可组合，命中时上传对应日志；额外输出用 configId 管理，配置 ID 与目录都校验唯一性、目录必须在沙盒内，上传成功的日志文件由组件删除。</p>
+<p><strong>为什么这么设计</strong>：三个时机不是互斥的，位掩码让「启动 + 出错」这类组合不用增加分支；目录必须在沙盒内是安全边界，防止配置被篡改成读外部路径。</p>
+<h3 id="components-s6-5">6.5 堆栈信息获取</h3>
+<p>崩溃和卡顿都要「拿栈」，但时机完全不同：崩溃时进程即将终止，只能同步写裸地址；卡顿时进程还活着，可以暂停主线程取完整栈、现场符号化，但必须控制采样开销。</p>
+<p><strong>崩溃时堆栈获取（两条路，取决于崩在哪一层）</strong>：</p>
+<ul>
+<li><strong>OC 异常走 <code>NSException</code>，直接拿现成栈</strong>：<code>NSSetUncaughtExceptionHandler</code> 的回调参数就是 <code>NSException</code>，它自带 <code>callStackSymbols</code>（字符串形式的符号栈，格式由 <code>backtrace_symbols()</code> 决定）和 <code>callStackReturnAddresses</code>（裸地址数组，<code>NSNumber</code> 包 <code>NSUInteger</code>）。<strong>这两个属性是在异常抛出的那一刻就抓好的</strong>，不是回调时才取，所以比事后回溯更贴近现场。回调运行在 OC 运行时里、不是信号上下文，可以正常调 Objective-C 方法——直接 <code>[exception callStackSymbols]</code> 拼字符串落盘即可，简单且多数时候自带符号；符号不全时再用 <code>callStackReturnAddresses</code> 配合 dSYM 补。</li>
+<li><strong>Swift trap / C 信号走 handler，只能拿裸地址</strong>：信号 / Mach handler 里<strong>不能符号化</strong>——<code>dladdr</code>、Objective-C 消息、<code>malloc</code> 都不在 async-signal-safe 清单里，所以这里用不了上一行的 <code>callStackSymbols</code>；</li>
+<li>做法是从 handler 的 <code>ucontext_t</code> 读 PC / LR / SP，沿帧指针链回溯若干帧（优化构建可能省略帧指针，完整展开依赖 unwind 表，handler 里未必可行，至少保住 PC 和头几帧）；</li>
+<li>同时记录各二进制镜像的 <strong>UUID + 加载基址（slide）</strong>，和裸地址一起用 <code>write</code> 同步落进崩溃日志文件；</li>
+<li>下次启动再用 dSYM 做离线符号化——地址到函数名的映射必须有「对应版本的 dSYM + 当时的 slide」才能还原，缺一不可。</li>
+</ul>
+<p><strong>卡顿时堆栈获取</strong>：</p>
+<ul>
+<li><strong>检测</strong>：主线程 RunLoop 加 Observer，盯 <code>kCFRunLoopBeforeSources</code> / <code>kCFRunLoopAfterWaiting</code> 两个状态；另起监控子线程用信号量等状态变化，超时（常见 2–3 秒，须小于系统 Watchdog 阈值）仍无变化即判定卡顿；</li>
+<li><strong>取栈</strong>：监控线程拿不到主线程栈，用 <code>pthread_kill</code> 给主线程发自定义信号，主线程的信号处理器里 <code>backtrace</code> 取地址，写完用信号量通知监控线程继续；也可用 <code>task_threads</code> + <code>thread_get_state</code> 取各线程上下文再逐个展开；</li>
+<li><strong>降噪</strong>：同一处卡顿会连续多次命中，所以把新栈与上次比对，相同就跳过，并按斐波那契数列拉长检查间隔（退火）；否则主线程真卡死时会反复写快照文件；</li>
+<li><strong>取最耗时的栈</strong>：超时那一刻的栈不一定是元凶（耗时操作可能已经结束）。用环形缓冲每 50ms 采样一次主线程栈、保留最近约 20 个，命中卡顿时从缓冲里挑重复出现次数最多的那段，而不是只看当前帧；</li>
+<li><strong>开销控制</strong>：采样本身有成本（公开方案实测约 3% CPU），只在调试 / 灰度开启，线上按配置开关。</li>
+</ul>
+<p><strong>为什么这么设计</strong>：崩溃取栈求「快且安全」——进程要死了，只写裸地址 + 镜像 UUID，符号化推迟到下次启动；卡顿取栈求「准且不扰民」——进程还活着，能拿完整栈并现场符号化，但要靠退火 + 环形缓冲 + 开关把采样开销和重复上报压下去。</p>
+<hr>
+<h2 id="components-s7">7. 基础工具库（组件体系的地基）</h2>
+<blockquote><p>这一层不是对外发布的 SDK，而是上面 8 个 SDK 共同依赖的基础库：环境配置、日志门面、安全取值、权限、图片与文件处理。面试被问到「这些 SDK 的公共底座怎么做的」时按本节回答。</p></blockquote>
+<p><strong>定位与依赖方向</strong>：</p>
+<ul>
+<li>基础库只依赖系统框架，不依赖任何业务组件；上层 SDK（网络、证书、存储、Hybrid）都依赖它，形成单向依赖，不会出现循环。</li>
+<li>需要上层能力时（例如多语言、本地存储），基础库只定义 <strong>协议</strong>（如「语言注入」「存储注入」），由宿主或上层组件实现后注入——基础库不认识具体实现，避免反向依赖。</li>
+</ul>
+<h3 id="components-s7-1">7.1 防崩溃的安全取值</h3>
+<p>金融 App 的服务端字段类型不稳定（同一个字段有时是数字、有时是字符串、有时是 null），直接强转或 KVC 赋值很容易崩。做法是提供一套<strong>带默认值的强类型取值</strong>：</p>
+<ul>
+<li><code>objectForKey</code> 把 <code>NSNull</code> 统一归一成 <code>nil</code>，业务侧不用到处判 <code>isKindOfClass</code>；</li>
+<li>数字、布尔、<code>CGPoint / CGSize / CGRect / UIEdgeInsets</code> 等都有「取不到就给默认值」的版本，字符串形式的数字（含 <code>"true" / "yes" / "y"</code> 这类）也能正确解析；</li>
+<li>数组提供越界安全取（<code>objectOrNilAtIndex</code>）与空值保护的 append / pop；</li>
+<li>模型基类统一走 KVC 赋值，并<strong>显式忽略未定义 key 与 nil 值</strong>——服务端多返回字段、少返回字段都不会崩。</li>
+</ul>
+<p><strong>一句话</strong>：把「类型不符 → 崩溃」变成「类型不符 → 取默认值」，这是金融 App 稳定性的第一道防线。</p>
+<h3 id="components-s7-2">7.2 环境配置与日志门面</h3>
+<ul>
+<li>环境枚举只有生产 / SIT / UAT 三档，<strong>只允许初始化一次</strong>（重复调用直接忽略），避免运行期被改环境；</li>
+<li>日志统一走一个门面：Swift 侧 <code>debugPrint</code>、OC 侧 <code>SBLog</code>，两者都读同一个环境配置，<strong>生产环境直接静默</strong>——不需要每个调用点自己判断 <code>#if DEBUG</code>；</li>
+<li>机型标识与营销机型名分开：底层拿 <code>uname</code> 的 machine 串，再查内置映射表转成可读机型名，映射表懒加载并缓存。</li>
+</ul>
+<h3 id="components-s7-3">7.3 权限统一入口</h3>
+<p>把相机、相册、定位（使用中 / 始终）、推送、麦克风、通讯录收敛到一个管理器：</p>
+<ul>
+<li>先查当前状态，<strong>只有「未决定」才真正弹系统授权</strong>，已决定直接回调结果——避免重复弹窗或状态误判；</li>
+<li>各系统框架的状态枚举统一映射成一套业务状态（授权 / 拒绝 / 受限 / 未决定 / 部分授权），相册的「Limited」单独保留，不粗暴当成已授权；</li>
+<li>所有回调统一切回主线程，业务侧不用关心系统回调在哪个队列。</li>
+</ul>
+<h3 id="components-s7-4">7.4 图片与文件处理</h3>
+<ul>
+<li><strong>图片压缩是两步</strong>：先按最长边降采样（<code>CGImageSourceCreateThumbnailAtIndex</code>，顺带修正 EXIF 方向），再以 0.1 为步长循环降质量，直到体积落到目标 MB 以下——只降质量不降尺寸，或只降尺寸不控体积，都达不到上传要求；</li>
+<li>压缩、降采样都提供 <code>async</code> 版本，内部丢到 detached task，避免大图压缩卡主线程；</li>
+<li><strong>文件选择统一封装成 <code>async throws</code></strong>：相册、相机、文件 App 三个入口，取消时抛统一错误而不是静默不回调；从文件 App 取文件要 <code>startAccessingSecurityScopedResource</code> 后再拷贝到临时目录，用完立即释放安全作用域——不这么做会拿到一个随时失效的 URL；</li>
+<li>文件 MIME 从系统 UTI 反推，不靠扩展名硬猜。</li>
+</ul>
+<h3 id="components-s7-5">7.5 其他常用工具</h3>
+<ul>
+<li><strong>版本号比较</strong>：按 <code>.</code> 分段转 int 逐段比，段数不同时长的为大，避免字符串比较把 <code>1.10</code> 判成小于 <code>1.9</code>；</li>
+<li><strong>编码探测</strong>：解码前先按 UTF-8 规则校验字节序列（首字节前缀 + 续字节 <code>10xxxxxx</code>），不合法再按 GBK 双字节规则校验，命中哪个用哪个解——比「先试 UTF-8 失败再试 GBK」更准，不会把 GBK 内容解成乱码；</li>
+<li><strong>畸形 URL 纠正</strong>：有些 H5 链接把 <code>?</code> 写在 <code>#</code> 后面，解析时把 fragment 里的 query 拆出来归位，保证路由和参数匹配正确；</li>
+<li><strong>URL 参数子集匹配</strong>：规则里配的参数只要都能在目标 URL 里对上就算命中，规则没配的参数忽略——用于路由 / 鉴权规则的匹配；</li>
+<li><strong>内存监控</strong>：App 内存取 <code>phys_footprint</code>（比 resident size 更接近真实占用），系统可用内存按「空闲页 + 非活跃页」估算；</li>
+<li><strong>命名空间式扩展</strong>：给系统类型（UIApplication / FileManager / String / UIImage / Data / UIColor / UIView / URLComponents / HTTPCookie / HTTPURLResponse 等）加能力时，统一挂在一个包装器上而不是直接给系统类加方法，避免与三方库或未来系统 API 冲突；</li>
+<li><strong>UI 便捷</strong>：多 Scene 下找 keyWindow、present 时沿 <code>presentedViewController</code> 链找到最上层控制器再弹、按边批量建约束、从 Nib 创建视图时自动去掉 Swift 命名空间前缀。</li>
+</ul>
+<hr>
+<h2 id="components-s8">8. 扫码组件：二维码识别与乱码排查</h2>
+<blockquote><p>这一节把散落在 §2 / §3 的扫码要点集中成独立章节，面试被问到「扫码组件 / 二维码 SDK」时按本节回答。已脱敏——不含客户名称、内部仓库名、业务接口与具体项目代号。</p></blockquote>
+<h3 id="components-s8-1">8.1 能力范围与采集链路</h3>
+<p><strong>对外能力</strong>：多码同屏识别、二维码物件识别、GBK / GB18030 内容解码、端侧自动变焦、弱光与发热降频、解码失败回调兜底。</p>
+<p><strong>采集链路（双输出）</strong>：</p>
+<ul>
+<li><code>AVCaptureMetadataOutput</code>（系统元数据输出）：常规码识别，descriptor 里能取到纠错后的原始字节；</li>
+<li><code>AVCaptureVideoDataOutput</code>（视频帧输出）：交给端侧识别库做二维码物件检测，给出候选码的四角点与类型；</li>
+<li>两条链路结果在组件内聚合，对外走统一 facade + 回调契约，不把系统 API 细节漏给业务侧。</li>
+</ul>
+<p><strong>定位</strong>：早期命名不提；面试按「扫码 SDK」讲，能力边界是二维码识别 + 物件识别 + 内容解码。</p>
+<h3 id="components-s8-2">8.2 乱码排查实录（核心难点）</h3>
+<p>按「现象 → 判断 → 难点 → 还原 → 解码」讲，这是一道能体现底层功力的题。</p>
+<ul>
+<li><strong>现象</strong>：同事反馈用扫码组件扫二维码出现乱码；拿同事给的码复现成功。用微信扫也提示无法识别，但下方「复制」按钮粘出来的文字是正确的。</li>
+<li><strong>判断</strong>：微信能复制出正确文字，说明码本身没问题，问题在解码——系统默认按 UTF-8 解码，遇到 GBK 内容会乱码或失败。</li>
+<li><strong>难点</strong>：要用别的编码重解，得先拿到文字的二进制数据；但系统接口只给<strong>纠错后的数据</strong>，拿不到原始内容字节。于是只能从纠错码流里按二维码编码规则把内容数据还原出来。</li>
+<li><strong>还原过程</strong>（见下方流程图）：生成共 9 步（纠错等级 → 最小版本 → 模式指示 → 字符长度 → 按模式编码 → 循环 → 结束符 → 对齐 → 填充），还原只需处理第 3–7 步；关键是<strong>从任意 bit 偏移读取任意长度数值</strong>（bit 而非 byte）。网上示例只支持 Byte 模式，我补齐了 Numeric / Alphanumeric / Byte 三种模式的解码——同事那张码恰好三种模式都包含。</li>
+</ul>
+<pre class="mermaid">flowchart TB
+    A["系统接口只给纠错后数据"] --&gt; B["按 QR 编码规则还原内容&lt;br/&gt;生成 9 步中只处理第 3–7 步"]
+    B --&gt; C["readBitsWithOffset&lt;br/&gt;从任意 bit 偏移读任意长度"]
+    C --&gt; D{"读 4 bit 模式指示"}
+    D --&gt;|Numeric| E1["数字压缩解码&lt;br/&gt;每 3 个数字 → 10 bit"]
+    D --&gt;|Alphanumeric| E2["45 字符表解码&lt;br/&gt;每 2 字符 → 11 bit"]
+    D --&gt;|Byte| E3["字节解码&lt;br/&gt;每字节 → 8 bit"]
+    E1 --&gt; F["读字符长度指示&lt;br/&gt;按模式还原内容段"]
+    E2 --&gt; F
+    E3 --&gt; F
+    F --&gt; G{"还有下一段？"}
+    G --&gt;|是，循环第 3–5 步| D
+    G --&gt;|否，遇结束符| H["拼出完整内容字节流"]
+    H --&gt; I{"UTF-8 字节规则校验"}
+    I --&gt;|合法| J["UTF-8 解码"]
+    I --&gt;|不合法| K["GBK / GB18030 解码"]
+    J --&gt; L["正确文字"]
+    K --&gt; L</pre>
+<ul>
+<li><strong>解码</strong>：还原出内容字节后用 <code>GB_18030_2000</code> 成功解出文字；组件化时先探测 GBK、命中则用 GBK 解码，否则走 UTF-8。</li>
+</ul>
+<p><strong>bit 读取的骨架（脱敏示例）</strong>：</p>
+<pre><code class="language-objc">// 从任意 bit 偏移读取任意长度的数值（二维码码字解析的基础）
+- (NSUInteger)readBitsWithOffset:(NSUInteger)offset length:(NSUInteger)length {
+    if (length == 0 || offset + length &gt; self.length * 8) { return 0; }
+    const uint8_t *bytes = self.bytes;
+    uint64_t result = 0;
+    for (NSUInteger i = 0; i &lt; length; i++) {
+        NSUInteger byteIndex = (offset + i) / 8;
+        NSUInteger bitIndex  = (offset + i) % 8;
+        uint8_t bit = (bytes[byteIndex] &gt;&gt; (7 - bitIndex)) &amp; 1;
+        result = (result &lt;&lt; 1) | bit;
+    }
+    return result;
+}</code></pre>
+<h3 id="components-s8-3">8.3 解码策略与失败兜底</h3>
+<ul>
+<li><strong>探测顺序</strong>：先按 UTF-8 字节规则校验（首字节前缀 + 续字节 <code>10xxxxxx</code>），不合法再按 GBK 双字节规则校验，命中哪个用哪个解——比「先试 UTF-8 失败再试 GBK」更准，不会把 GBK 内容解成乱码（与 §7.5 的编码探测是同一套思路）。</li>
+<li><strong>指定编码重解</strong>：保留字节流，按约定的 <code>CFStringEncoding</code>（GBK / GB18030）重新解码。</li>
+<li><strong>失败兜底</strong>：仍失败则通过 <code>decodeStringFailed</code> 回调把原始 model 抛给业务层处理，不静默丢结果、不返回半解码内容。</li>
+</ul>
+<h3 id="components-s8-4">8.4 采集体验与稳定性</h3>
+<ul>
+<li><strong>自动变焦</strong>：端侧给出候选码四角点 → 换算成预览层坐标 → 码过小或过大且位于画面中间时，连续命中两次后用 <code>rampToVideoZoomFactor</code> 平滑拉近；用户手动 pinch 缩放过就不再自动变焦，缩放后 1 秒内也暂停检测。</li>
+<li><strong>弱光判定</strong>：用 <code>CIAreaAverage</code> 取画面平均亮度，连续多次低于阈值才回调，避免单帧抖动误报。</li>
+<li><strong>发热 / 超时降频</strong>：设备发热或扫描超过一定时长就放宽检测间隔来降频省电。</li>
+<li><strong>多码聚合</strong>：0.2 秒窗口聚合结果，数量稳定后再显示可点选的位置按钮。</li>
+</ul>
+<h3 id="components-s8-5">8.5 高频追问与面试一句话</h3>
+<p><strong>Q：为什么系统解不出来、微信「复制」却能拿到正确文字？</strong> A：微信识别出的字符串同样按 UTF-8 解是乱的，但它保留了原始字节并尝试其它编码解码，「复制」走的就是这条重解链路。我们做的是同一件事——拿到原始字节后按 GBK / GB18030 重解。</p>
+<p><strong>Q：为什么要自己实现 bit 读取，不能按字节解吗？</strong> A：二维码的内容段不是按字节对齐的，模式指示符固定 4 bit，字符长度指示符按模式与版本分 8 / 9 / 10 / 11 / 12 / 13 / 14 / 16 bit 几档（见 §8.6），必须能在任意 bit 偏移读任意长度；按字节读会把模式位和长度位错位，内容段起点就找错了。</p>
+<p><strong>Q：网上示例为什么不够用？</strong> A：网上示例基本只覆盖 Byte 模式；真实码里会出现 Numeric（数字压缩编码）和 Alphanumeric（45 字符集两字符压一字节），不补齐这两种模式，混合模式的码就还原不对。</p>
+<p><strong>面试一句话</strong>：「扫码乱码的根因是编码而非码本身——系统默认按 UTF-8，且只给纠错后数据；我按 QR 编码规则从比特流还原内容，补齐 Numeric / Alphanumeric / Byte 三种模式和 bit 级读取，再按 GBK / GB18030 探测解码，失败走回调兜底；采集侧用元数据 + 视频帧双输出做多码、物件识别、自动变焦和弱光 / 发热降频。」</p>
+<h3 id="components-s8-6">8.6 编码规则依据（面试被追问规则时查）</h3>
+<p>规则来源：<a href="https://www.thonky.com/qr-code-tutorial/data-encoding">Thonky QR Code Tutorial · Data Encoding</a>（QR 数据编码的标准流程，本节还原过程即按其逆序实现）。</p>
+<ul>
+<li><strong>完整编码 9 步</strong>：选纠错等级（L 7% / M 15% / Q 25% / H 30%）→ 定最小版本（v1 21×21，每版 +4，至 v40 177×177）→ 加模式指示符 → 加字符长度指示符 → 按模式编码 → 循环 → 加结束符 → 对齐字节 → 填充字节。</li>
+<li><strong>模式指示符（4 bit）</strong>：Numeric <code>0001</code> / Alphanumeric <code>0010</code> / Byte <code>0100</code> / Kanji <code>1000</code> / ECI <code>0111</code>。</li>
+<li><strong>字符长度指示符位数</strong>（按版本分档，这是 bit 读取必须不定长的原因）：</li>
+</ul>
+<table><thead><tr><th>版本</th><th>Numeric</th><th>Alphanumeric</th><th>Byte</th><th>Kanji</th></tr></thead><tbody><tr><td>1–9</td><td>10 bit</td><td>9 bit</td><td>8 bit</td><td>8 bit</td></tr><tr><td>10–26</td><td>12 bit</td><td>11 bit</td><td>16 bit</td><td>10 bit</td></tr><tr><td>27–40</td><td>14 bit</td><td>13 bit</td><td>16 bit</td><td>12 bit</td></tr></tbody></table>
+<ul>
+<li><strong>每段编码位数</strong>：Numeric 每 3 个数字 → 10 bit（不足 3 个分别 7 / 4 bit）；Alphanumeric 每 2 字符 → 11 bit（单个 6 bit）；Byte 每字节 8 bit；Kanji 每字 13 bit。</li>
+<li><strong>结束与填充</strong>：结束符最多 4 个 <code>0</code>（剩余不足 4 位时只补所需位数）→ 补 <code>0</code> 对齐到 8 bit 边界 → 仍不足则交替填充 <code>11101100</code>(0xEC) / <code>00010001</code>(0x11) 直到填满容量。还原时这些尾部填充要在结束符处截断，不能当内容解。</li>
+<li><strong>上限参考</strong>：40-L 最大容量 Numeric 7089 / Alphanumeric 4296 / Byte 2953 / Kanji 1817 字符；纠正级别越高容量越小。</li>
+</ul>
+<blockquote><p><strong>面试纪律</strong>：能讲清「4 bit 模式 + 分档长度指示 + 按模式编码 + 结束符截断」即可，具体表格数字记不住就说是按 QR 规范查表，不要现场编。</p></blockquote>
+<hr>
+<h2 id="components-s9">相关</h2>
+<ul>
+<li>面试题库 D3：<a href="../../jobs/面试题库-中英双语.md">面试题库-中英双语.md</a></li>
+<li>简历条目速查：<a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a></li>
+</ul></section>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'loose'});}</script>
+</body>
+</html>

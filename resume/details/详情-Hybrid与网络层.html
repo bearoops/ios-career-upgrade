@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hybrid 与网络层 · 详情速查</title>
+<style>
+:root{--ink:#1a1a1a;--ink2:#4a4a4a;--line:#e3e3e3;--brand:#0d4a7a;--accent:#0f7a6f;--bg:#fff;--chip:#f4f6f8;--side:#f7f9fb;}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.65;background:#eef1f4}
+.layout{display:flex;max-width:1400px;margin:18px auto;background:var(--bg);border-radius:8px;box-shadow:0 2px 18px rgba(0,0,0,.08);overflow:hidden}
+aside{width:300px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:18px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h2{font-size:14px;margin:0 0 10px;color:var(--brand)}
+aside .back{display:block;margin-bottom:12px;font-size:12px;color:var(--accent)}
+aside input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:12px;margin-bottom:12px}
+details{margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;font-size:12.5px;color:#102f46}
+.toc-group{display:flex;flex-direction:column;margin-top:5px;padding-left:8px;border-left:2px solid #dce7ee}
+aside a{display:block;padding:2px 0;color:#34576d;text-decoration:none;font-size:12px}
+aside a.sub{padding-left:12px;color:#5a7180;font-size:11.5px}
+aside a:hover{color:var(--accent);text-decoration:underline}
+main{padding:28px 36px 60px;min-width:0;flex:1}
+main>section{margin-bottom:52px;border-top:2px solid var(--brand);padding-top:10px}
+main h1{font-size:20px;color:var(--brand);margin:6px 0 16px}
+main h2{font-size:16px;margin:26px 0 8px;padding-left:9px;border-left:4px solid var(--accent);color:#102f46;scroll-margin-top:12px}
+main h3{font-size:14px;margin:20px 0 6px;color:#17435f;scroll-margin-top:12px}
+main h4{font-size:13px;margin:16px 0 5px;color:#17435f}
+p{margin:6px 0}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11.8px;background:var(--chip);padding:1px 4px;border-radius:3px;color:#17435f}
+pre{background:#0f1e2a;color:#dbe7ef;padding:12px 14px;border-radius:8px;overflow:auto;font-size:11.8px;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+pre.mermaid{background:var(--chip);color:#34576d;border:1px dashed #b9c9d6;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:12.3px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--chip);color:#102f46}
+blockquote{margin:10px 0;padding:8px 12px;background:#f5faf9;border-left:3px solid var(--accent);color:#334}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9}
+a:hover{color:var(--accent)}
+@media print{body{background:#fff}.layout{display:block;box-shadow:none;margin:0}aside{display:none}main{padding:0}pre.mermaid{display:none}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+<h2>Hybrid 与网络层</h2>
+<a class="back" href="../详情速查.html">← 详情速查总目录</a>
+<a class="back" href="../简历-李招雄-iOS工程师.html">← 返回中文简历</a>
+<a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
+<input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
+<details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html" style="color:var(--accent);font-weight:600">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
+<details open><summary><a href="#doc-hybrid">Hybrid 与网络层</a></summary><div class="toc-group"><a class="" href="#hybrid-s1">1. Hybrid 容器与 JSBridge</a><a class="" href="#hybrid-s2">2. 离线包多版本管理</a><a class="" href="#hybrid-s3">3. 高频追问与答案</a><a class="" href="#hybrid-s4">4. 预加载、预渲染与四态开关</a><a class="" href="#hybrid-s5">5. 白屏检测与 H5 性能数据</a><a class="sub" href="#hybrid-s5-1">5.1 离线包里 JS 怎么拆：单包 vs 按功能分包</a><a class="" href="#hybrid-s6">6. WebView 请求鉴权注入</a><a class="" href="#hybrid-s7">7. JS SDK 客户端设计（H5 侧）</a><a class="" href="#hybrid-s8">8. H5 跨端路由与可观测性</a><a class="" href="#hybrid-s9">相关</a></div></details>
+</aside>
+<main>
+<section class="doc" id="doc-hybrid"><h1>Hybrid 与网络层</h1><blockquote><p>说明：本文件从过往金融 / 人寿类 App 工作经历中提炼<strong>面试可讲的技术要点</strong>，已脱敏——不含客户名称、内部仓库名、内部文档路径与业务接口细节。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用。</p></blockquote>
+<hr>
+<h2 id="hybrid-s1">1. Hybrid 容器与 JSBridge</h2>
+<p><strong>架构</strong>：Native 壳承载 WebView，H5 页面通过约定桥接调用原生能力；原生侧统一接收、校验、执行并回调。</p>
+<p><strong>桥接原理</strong>：</p>
+<ul>
+<li>H5 调用约定的全局桥对象，传 <code>target / action / callbackId / data</code>；</li>
+<li>Native 侧通过 <code>WKScriptMessageHandler</code> 接收消息，先做 JSAPI 鉴权，再按 <code>target/action</code> 反射分发到已注册能力；</li>
+<li>回调统一 <code>{code, msg, result, data}</code>，按 callbackId 回到 JS 侧 Promise。</li>
+</ul>
+<p><strong>安全设计</strong>：</p>
+<ul>
+<li><strong>细粒度鉴权</strong>：离线鉴权包按 group / module / page 三级授权 action，在线页按 domain / path 授权；鉴权包更新后自动刷新，未授权直接回错误码；</li>
+<li>日志对 <code>password / token / idCard / secret</code> 等敏感键替换为 <code>***</code>，长值截断，避免敏感数据落日志；</li>
+<li>敏感能力（文件上传、通讯录、MFA 等）再叠加权限校验与用户授权；</li>
+</ul>
+<blockquote><p>边界：离线包下载安全（密钥交换、双层解密、验签）属于<strong>离线包链路</strong>，不是 JSBridge 能力，详见 §2。</p></blockquote>
+<p><strong>能力范围</strong>：25+ 项——App 信息、登出、字体缩放、多语言、权限、通讯录、离线包信息、PDF 打开、原生跳转、分享、弹窗、MFA、文件上传、日志等。</p>
+<p><strong>跨端协作</strong>：与 Android / 前端 / 后端共同制定通用 JSAPI 契约，目标是<strong>通用、易用、易扩展</strong>，避免各端各写一套。</p>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>一次调用怎么走完</strong>：H5 调约定全局桥对象，传 <code>target / action / callbackId / data</code> → <code>WKScriptMessageHandler</code> 收到后做参数校验与鉴权 → 按 target 取缓存实例（没有则按类名创建）→ 用 <code>target/action:</code> 反射调用原生方法 → 回调统一 <code>{code, msg, result, data}</code> 按 callbackId 回到 JS。</li>
+<li><strong>为什么用 callbackId 而不是直接回函数</strong>：JS 传过来的函数不能跨进程持有，所以用 callbackId 做映射；同时能防重复回调和重放——callbackId 用一次即失效。反射调用层按方法返回类型处理 void / BOOL / 数值 / 对象，避免签名不匹配导致崩溃。</li>
+<li><strong>鉴权怎么做</strong>：离线包里有专门的鉴权模块，解析出 group 级、module 级、page 级三档 action 白名单，在线页按 domain / path 匹配；包更新后通过消息中心刷新鉴权数据。在线降级等兜底场景有明确放行规则，不会因鉴权包缺失把业务全卡死。未授权返回专用错误码，不回显内部信息。</li>
+<li><strong>日志脱敏怎么做</strong>：打印调用参数前先按敏感键名列表脱敏，并对长文本截断；这样排查调用链时不会把 token / 证件号写进日志。</li>
+<li><strong>宿主侧能力怎么注册（人寿 App）</strong>：业务 App 用 Swift 的 <code>@objc</code> 方法逐个暴露能力，统一把入参解析成强类型 Request，再调用同步或异步处理；成功/失败统一回 <code>{code, msg, result, data}</code>。像「用户取消上传」这类预期分支按业务码返回，不当异常抛。新增能力只加一个方法，不动桥内核。</li>
+<li><strong>集成方自定义 JSAPI 的扩展点</strong>：分发层按 H5 传来的 <code>targetName</code> 做 <code>NSClassFromString</code> 找类、按 <code>actionName:</code> 拼 selector，所以宿主只要提供 <code>NSObject</code> 子类并用 <code>@objc(固定运行时名)</code> 暴露方法（签名 <code>(_ dict: [String: Any])</code>）就能加 API，SDK 内核不用动。类会按 targetName 缓存在分发层，selector 不存在回「接口不存在」错误码；<strong>鉴权在分发前由 SDK 统一执行</strong>，自定义能力同样受白名单约束，不因为是宿主写的就绕过权限边界。脱敏示例见 <a href="详情-项目难点与解法.html#doc-difficulty">项目难点与解法.md</a> §1。</li>
+</ul>
+<hr>
+<h2 id="hybrid-s2">2. 离线包多版本管理</h2>
+<ul>
+<li>H5 资源打包成离线包，Native 拦截 WebView 请求，命中本地资源直接返回，未命中才走网络；</li>
+<li>版本按 <strong>group / module</strong> 管理，本地保留 <strong>cur（生效）/ new（待装）/ old（回滚备份）</strong> 三级目录，另有 cur / new 两份版本信息；</li>
+<li><strong>灰度下发</strong>：服务端按用户比例 / 白名单分配版本；</li>
+<li><strong>原子切换</strong>：new 验签通过并落盘后，按 <code>cur → old</code>、<code>new → cur</code> 重命名并保存版本信息，旧包保留，无需重新下载；</li>
+<li><strong>回滚</strong>：服务端下发 <code>rollbackType = 1</code> 时，版本判定由「本地 ≥ 服务端」改成「精确相等」，让本地更高的版本也能被拉回目标版本；</li>
+<li>附加处理：版本兼容（包版本 vs Native API 版本）、完整性校验（签名 / 哈希）；<strong>弱网断点续传尚未实现</strong>，规划方案见 <a href="详情-项目难点与解法.html#doc-difficulty">项目难点与解法.md</a> §2.5。</li>
+</ul>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>请求拦截怎么命中本地资源</strong>：自定义 <code>WKURLSchemeHandler</code> 或 <code>URLProtocol</code> 拦截 WebView 请求，把 URL 归一化后按「域名 + 路径」去当前生效的 cur 版本目录里找资源；命中直接返回本地 data 和对应 MIME，未命中才 <code>continue</code> 走网络。</li>
+<li><strong>版本信息里有什么</strong>：cur / new 两份，按 <code>groupId / moduleId</code> 记 <code>version</code> / <code>rollbackType</code> / <code>pkgType</code>；包元数据还有 <code>latestVersion</code>、<code>moduleLevel</code>（1 公共资源 / 97 配置 / 98 在线配置 / 99 离线配置 / 100 业务包）、增量或全量、<code>fallbackUrl</code>。首启从主 Bundle 及其他 Bundle 的 <code>offline_config.json</code> 解压出内置基线，避免全新安装白屏。完整机制见 <a href="详情-项目难点与解法.html#doc-difficulty">项目难点与解法.md</a> §2。</li>
+<li><strong>切换怎么做到原子</strong>：下载、解密、验签全部通过后才把内容放进 new 目录；切换时先删上一个 old，再把 cur 重命名为 old、new 重命名为 cur，最后保存版本信息并通知业务刷新。任一步失败，cur 仍是上一个完整版本。</li>
+<li><strong>灰度下发怎么做</strong>：服务端按用户 ID 哈希取模或白名单分配目标版本，客户端仍按版本规则判定是否需要更新；同一 group 的公共模块版本不齐时整体不可用，避免「新业务包配旧公共包」。</li>
+<li><strong>回滚为什么不是简单切指针</strong>：普通包用「本地版本 ≥ 服务端最新版本」判定；服务端回退版本时若仍用 <code>&gt;=</code>，本地高版本会被误判为最新、永远不更新。<code>rollbackType = 1</code> 时改为精确相等，本地高版本也会被判定为需要更新，从而真正退回目标版本。</li>
+<li><strong>弱网下载与断点续传（现状 / 规划）</strong>：当前下载失败走重下，没有实现断点续传。规划方案是先用 <code>HEAD</code> 探测 <code>Accept-Ranges</code> 与 <code>ETag</code>，续传时带 <code>Range: bytes=&lt;offset&gt;-</code> + <code>If-Range</code>，用 <code>.part</code> 文件加 sidecar 元数据记进度；<code>206</code> 追加、<code>200</code> 表示资源已变从头下、<code>416</code> 表示 offset 越界清体重下。下载完成后仍按原有解密 + 验签链路，通过才进入 new 目录，避免半成品被激活。完整流程与测试点见 <a href="详情-项目难点与解法.html#doc-difficulty">项目难点与解法.md</a> §2.5。</li>
+<li><strong>下载安全怎么保证（密钥交换 → 双层解密 → 验签）</strong>：拉元信息时把本地 AES 密钥用服务端公钥按 RSA-OAEP 加密上传，同时带当前公钥版本与支持的版本列表；服务端为新包返回<strong>包级加密密钥、签名和公钥版本</strong>。下载完 zip 后，先用本地 AES 密钥以 CTR 模式解出包级密钥（数据前段是 IV），再用包级密钥同样方式解出 zip 内容；随后按包携带的公钥版本取本地公钥，用 RSA-PKCS1v15/SHA-256 验证解密后字节的签名。验签通过才把明文 zip 落盘并进入解压；失败则标记解密失败、删除密文文件，走重下。密钥与验签全在原生完成，不经过 JS 桥。</li>
+</ul>
+<hr>
+<h2 id="hybrid-s3">3. 高频追问与答案</h2>
+<p><strong>Q：JSBridge 怎么保证安全？</strong> A：白名单限制可调用接口、参数严格校验转义、敏感能力单独授权、回调防重放。离线包加解密是另一条链路，不走 JS 桥，见下一条问答。</p>
+<p><strong>Q：离线包的加解密链路怎么走？</strong> A：这是离线包下载安全机制：元信息请求把本地 AES 密钥用 RSA-OAEP 加密上传，并带当前公钥版本与支持的版本列表；服务端返回新公钥列表后由原生侧更新，同时为每个包下发包级密钥、签名与公钥版本。下载完先用本地密钥解出包级密钥、再解出 zip 内容，最后按公钥版本做 RSA-PKCS1v15/SHA-256 验签；验签通过才落明文并解压，失败删除密文走重下。JS 侧不参与密钥与包体解密。</p>
+<p><strong>Q：离线包秒级回滚的原理？</strong> A：本地保留 old 备份，切换靠目录 rename（cur → old、new → cur）+ 版本信息落盘，不需要下载。关键是 <code>rollbackType</code>：回退场景下版本判定从「本地 ≥ 服务端」改成「精确相等」，否则本地已装更高版本时客户端根本不会去拉服务端调低后的版本。</p>
+<hr>
+<h2 id="hybrid-s4">4. 预加载、预渲染与四态开关</h2>
+<ul>
+<li>场景：WebView 初始化和页面渲染是首屏热点，单纯「提前建一个 WebView」不够，还要能根据页面配置决定用不用。</li>
+<li>做法：启动阶段按 host 匹配预加载器，提前创建在线 / 离线 WebView 并加载；打开页面时复用已预热实例，取出后立刻再预热下一个；另有预渲染缓存，命中即取、取出即删；总开关四态（关 / 开 / 强制全关 / 强制全开）与页面子开关共同裁决。</li>
+</ul>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>预加载和预渲染怎么选</strong>：预加载是提前创建 WebView 并完成页面加载，解决初始化耗时；预渲染是提前把页面渲染好放缓存，解决首帧耗时。两者都是「一次性消费」——取走后缓存即失效，并马上补预热下一个，避免同一实例被重复使用导致状态污染。</li>
+<li><strong>四态开关怎么裁决</strong>：强制全开 / 强制全关直接短路，忽略页面子开关；普通开 / 关下，页面子开关有明确值就听子开关，未设置才继承总开关；未初始化默认「关」，未知枚举值按安全侧不预加载。运行期改总开关只影响下一次「是否复用」，不影响已产出的预热产物——所以它能紧急止血，但不是撤销预热。</li>
+<li><strong>为什么按 host 匹配</strong>：同一域名下的多个页面共享一个预热实例最经济；跨域名复用会带错登录态和缓存，所以按 host 找预加载器，而不是全局共用一个。</li>
+</ul>
+<hr>
+<h2 id="hybrid-s5">5. 白屏检测与 H5 性能数据</h2>
+<ul>
+<li>场景：H5 加载完成回调不等于画面正确，白屏需要主动识别；线上性能数据要能落盘、上报和导出排障。</li>
+<li>做法：对 WebView 指定区域截快照，缩小后逐像素统计近似白色占比，超过阈值判定白屏，结果三态（正常 / 白屏 / 待决）；H5 性能数据按日期写本地 JSON，串行队列追加，保留 7 天，可按日导出分享，同时回调业务做埋点上报。</li>
+</ul>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>白屏怎么判</strong>：用系统快照能力只截检测区域，先缩到 20% 再遍历像素，降低主线程成本；RGB 三通道都接近 255 记为白点，占比超过 98% 才判白屏。已有页面标题或已判定过的结果直接复用，避免每次都截图。</li>
+<li><strong>为什么是三态</strong>：刚发起加载时可能是「待决」，不适合立刻判白屏；业务可以延迟再检，减少误报。判定为白屏后可触发重载或降级错误页。</li>
+<li><strong>性能数据落盘怎么做</strong>：同一天多次上报追加到同一个 JSON 文件，用串行队列 + 文件句柄在末尾插入，避免整文件反复重写；文件损坏时回退重建；App 生命周期内只做一次 7 天过期清理。导出时拷到临时文件再分享，避免暴露沙箱路径。</li>
+</ul>
+<h3 id="hybrid-s5-1">5.1 离线包里 JS 怎么拆：单包 vs 按功能分包</h3>
+<p><strong>前提先摆正</strong>：命中离线包后<strong>不走 HTTP</strong>。<code>WKURLSchemeHandler</code> / <code>URLProtocol</code> 拦下 WebView 的资源请求，Native 按「域名 + 路径」去当前生效版本目录找文件，直接返回本地 data 和 MIME——没有 DNS / TCP / TLS / 状态码，也没有 <code>Range</code>、<code>If-Range</code> 这些 HTTP 语义。所以「请求数多会不会慢」在离线包场景下不是主要矛盾；打开一个 JS 的成本只有三块：<strong>本地路径查找 + 文件读取、JS 解析与编译、执行</strong>。其中解析编译是移动端大头，且跟代码体积近似线性相关。</p>
+<p><strong>Vue 的拆包是构建期决定的，不是框架自动按功能模块拆</strong>：</p>
+<table><thead><tr><th>产物</th><th>来源</th></tr></thead><tbody><tr><td>入口 chunk <code>index-xxx.js</code></td><td>启动必需代码</td></tr><tr><td>vendor chunk</td><td><code>vue</code> / <code>vue-router</code> 等稳定依赖，由 <code>manualChunks</code> / <code>splitChunks</code> 拆出</td></tr><tr><td>异步 chunk</td><td>路由 <code>() =&gt; import('./views/Trade.vue')</code> 或 <code>defineAsyncComponent</code> 才生成</td></tr><tr><td>runtime chunk</td><td>webpack 的运行时清单，Vue CLI 默认会拆</td></tr></tbody></table>
+<p>普通静态 <code>import</code> 的代码仍然会被打进同一个 chunk。</p>
+<p><strong>单包还是分包</strong>（以打开交易详情为例）：</p>
+<table><thead><tr><th>方案</th><th>打开交易详情的实际成本</th></tr></thead><tbody><tr><td>一个大 <code>index.js</code></td><td>读 1 个文件，但<strong>解析 + 编译所有功能</strong>的代码</td></tr><tr><td><code>index.js</code> + <code>trade.js</code></td><td>读 2 个文件（本地读很便宜），只解析入口 + 交易详情的代码</td></tr></tbody></table>
+<p>结论：<strong>按功能分包更好</strong>，多出来的一次本地文件读取远小于省下来的解析开销，低端安卓机上差距更明显。</p>
+<p><strong>三个必须成立的前提</strong>：</p>
+<ol>
+<li><code>trade.js</code> 必须是<strong>真异步加载</strong>——如果 HTML 里写的是 <code>&lt;script src="trade.js"&gt;</code>，不管打开哪个页面它都会被加载，拆分白做；</li>
+<li><strong>别把所有 chunk 都 preload</strong>——Vite 会自动给异步 chunk 注入 <code>modulepreload</code>，把 <code>account.js</code>、<code>stock.js</code> 全 preload 回来等于变回单包，只是文件多了几个；</li>
+<li>多一次<strong>异步边界</strong>——<code>import()</code> 会引入一个调度间隔，首屏可能比「代码全在入口里」晚一个 tick，但离线场景下这个代价很小，换来的解析收益更大。</li>
+</ol>
+<p><strong>单包反而更合适的场景</strong>：页面功能单一、几乎所有 JS 每次打开都要用；或者拆得太细（每个组件一个 chunk），导致 manifest 的 hash 清单和 <code>cur / new / old</code> 版本一致性管理成本超过收益。</p>
+<p><strong>建议粒度</strong>：按<strong>路由 / 业务域</strong>拆——<code>index.js</code>（入口 + 路由）、<code>trade.js</code>（交易详情）、<code>account.js</code>（账户）——不要按组件碎切。</p>
+<p><strong>面试一句话</strong>：「离线包打开阶段没有 HTTP 开销，成本主要在 JS 解析执行，而解析成本跟体积线性相关。所以按路由把交易详情拆成 <code>trade.js</code>，打开时只加载入口和交易模块，比包含所有功能的大 <code>index.js</code> 更快；前提是不能把其他 chunk 同步写在 HTML 或全量 preload，否则拆分没有意义。粒度按路由而不是按组件，避免离线包版本清单过碎。」</p>
+<hr>
+<h2 id="hybrid-s6">6. WebView 请求鉴权注入</h2>
+<ul>
+<li>场景：H5 里的业务 Ajax 需要带登录态，但静态资源请求不该被拦截；登录态过期时要能无感刷新且不丢请求。</li>
+<li>做法：通过自定义 scheme 拦截页面请求，按扩展名区分资源与 Ajax；只对需要登录的 Ajax 注入 token / Cookie；识别 401 后触发刷新 token，刷新期间的同类请求排队，成功后统一重放；任务取消时从队列移除，避免重复回调。</li>
+</ul>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>为什么只拦 Ajax</strong>：js / css / 图片等资源请求带 token 没有意义，还会放大拦截失败面；按扩展名先分流，只有业务请求才进入鉴权链。</li>
+<li><strong>token 刷新队列怎么做</strong>：多个并发请求同时拿到 401 时，只发一次刷新；其余请求按 clientId 缓存等待，刷新成功后用新 token 重放；刷新失败则回原始业务响应或走兜底。队列在任务停止时清理，防止已取消请求被回调两次。</li>
+<li><strong>Cookie 与 Authorization 怎么合并</strong>：从 WebView 的 CookieStore 取当前 Cookie，按 name 去重（后写覆盖旧值）；需要时把 token 写成 Authorization，是否加 Bearer 由页面解析出的标记决定。这样 Native 注入与 H5 自身 Cookie 不会互相覆盖。</li>
+</ul>
+<hr>
+<h2 id="hybrid-s7">7. JS SDK 客户端设计（H5 侧）</h2>
+<ul>
+<li>场景：H5 侧不能假设 Native 注入一定就绪，也不能把 callback 函数直接传给 Native；SDK 要提供稳定的 Promise 风格 API。</li>
+<li>做法：SDK 用单例 + Proxy 防止未初始化调用；调用走约定全局桥对象，传 <code>target / action / callbackId / data</code>；callbackId 由随机串 + 自增计数生成，callback 存在本地表里；用 <code>Promise.race</code> 在回调与超时之间裁决；等待 Native 注入时用队列 + 有限轮询（20 次 × 50ms），超时清空回调并报错。</li>
+</ul>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>一次调用的完整链路</strong>：<code>call({action, data, timeOut})</code> → 组默认 target 与参数 → 序列化特殊字符、把函数参数转成 callback 名 → 注册 callback 与可选超时 → 触发 beforeCall hook → 等桥就绪后 <code>call(JSON.stringify(params))</code> → Native 回调 <code>callbackToJs(callbackId, json)</code> → 解析数据、触发 afterCall hook、resolve Promise 并删除 callback。无回调的 API 直接返回成功占位，不挂起调用方。</li>
+<li><strong>为什么轮询而不是一次性判断</strong>：H5 脚本可能先于 Native 注入执行，直接调会失败；把等待者放进队列，轮询到桥对象出现后统一放行，调用方无感知。轮询上限 20 次，超时后清空 callback 表，避免悬挂 Promise 与重复回调。</li>
+<li><strong>函数参数怎么处理</strong>：JS 函数不能跨 WebView/Native 边界传递，SDK 把函数换成 callback 名存进本地表，由 Native 回调时再取回执行；对引号、反斜杠等特殊字符做编码，回调解析时反向解码。这样 API 仍可写成「传个回调」，底层却只传字符串。</li>
+<li><strong>hooks 解决什么问题</strong>：beforeCall / afterCall / nativeNotice / timeout / error / cancelCallback 六个钩子，让业务可统一做埋点、日志、超时告警和取消清理，不必在每个 API 调用点重复写。</li>
+<li><strong>事件订阅怎么分域</strong>：支持本页事件、Web 自定义事件、Native 消息中心事件三类；消息中心事件要先向 Native 注册订阅，生命周期与保留事件名不允许业务占用，避免误触发系统事件。</li>
+</ul>
+<hr>
+<h2 id="hybrid-s8">8. H5 跨端路由与可观测性</h2>
+<ul>
+<li>场景：同一套 H5 既要能在浏览器里跑，也要能在 Native 容器里开新页；线上排障需要日志、错误、性能三类数据能回传。</li>
+<li>做法：用路由插件包装 <code>vue-router.push</code>，按 <code>meta.isNative</code> 和 online/offline 偏好决定是站内跳转还是 Native 开新页，并支持防重复点击；可观测性上注入悬浮调试面板（日志 / 网络），全局捕获 Vue、Promise、资源加载、脚本错误，性能数据通过桥批量上报。</li>
+</ul>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>路由怎么决定跳转方式</strong>：开发环境或在线场景优先走在线 URL（hash 路由 + query 编码），离线场景把页面标识拼成离线包内的 pageName 交给 Native；页面 meta 可强制走原生跳转并带页面参数，插件提供 onlyJump 防抖，避免连点开出多个容器。</li>
+<li><strong>调试面板怎么做到不侵入业务</strong>：以悬浮按钮注入，支持拖拽、日志/网络分栏、<code>console.log</code> 转发到面板、全局错误高亮；关闭面板时解除滚动锁，业务代码不需要改。适合现场排查 JSBridge 调用与 H5 渲染问题。</li>
+<li><strong>错误采集怎么覆盖</strong>：Vue errorHandler 取组件路径与堆栈，unhandledrejection 处理未捕获 Promise，window.onerror 处理脚本错误（跨域 <code>Script error.</code> 直接忽略），资源错误通过捕获阶段识别 script/link/img；统一格式后上报。</li>
+<li><strong>上报通道怎么选</strong>：埋点数据可走图片信标（URL 拼 encoded data）或走 Native 桥写日志；桥不可用时先进本地队列，等桥就绪后逐条 flush。性能数据按批次通过桥上报，避免每条数据一次调用。</li>
+</ul>
+<hr>
+<h2 id="hybrid-s9">相关</h2>
+<ul>
+<li>面试题库 C1 / C3 / C4 / D1 / D2：<a href="../../jobs/面试题库-中英双语.md">面试题库-中英双语.md</a></li>
+<li>简历条目速查：<a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a></li>
+</ul></section>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'loose'});}</script>
+</body>
+</html>

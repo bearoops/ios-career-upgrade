@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>项目难点与解法 · 详情速查</title>
+<style>
+:root{--ink:#1a1a1a;--ink2:#4a4a4a;--line:#e3e3e3;--brand:#0d4a7a;--accent:#0f7a6f;--bg:#fff;--chip:#f4f6f8;--side:#f7f9fb;}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.65;background:#eef1f4}
+.layout{display:flex;max-width:1400px;margin:18px auto;background:var(--bg);border-radius:8px;box-shadow:0 2px 18px rgba(0,0,0,.08);overflow:hidden}
+aside{width:300px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:18px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h2{font-size:14px;margin:0 0 10px;color:var(--brand)}
+aside .back{display:block;margin-bottom:12px;font-size:12px;color:var(--accent)}
+aside input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:12px;margin-bottom:12px}
+details{margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;font-size:12.5px;color:#102f46}
+.toc-group{display:flex;flex-direction:column;margin-top:5px;padding-left:8px;border-left:2px solid #dce7ee}
+aside a{display:block;padding:2px 0;color:#34576d;text-decoration:none;font-size:12px}
+aside a.sub{padding-left:12px;color:#5a7180;font-size:11.5px}
+aside a:hover{color:var(--accent);text-decoration:underline}
+main{padding:28px 36px 60px;min-width:0;flex:1}
+main>section{margin-bottom:52px;border-top:2px solid var(--brand);padding-top:10px}
+main h1{font-size:20px;color:var(--brand);margin:6px 0 16px}
+main h2{font-size:16px;margin:26px 0 8px;padding-left:9px;border-left:4px solid var(--accent);color:#102f46;scroll-margin-top:12px}
+main h3{font-size:14px;margin:20px 0 6px;color:#17435f;scroll-margin-top:12px}
+main h4{font-size:13px;margin:16px 0 5px;color:#17435f}
+p{margin:6px 0}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11.8px;background:var(--chip);padding:1px 4px;border-radius:3px;color:#17435f}
+pre{background:#0f1e2a;color:#dbe7ef;padding:12px 14px;border-radius:8px;overflow:auto;font-size:11.8px;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+pre.mermaid{background:var(--chip);color:#34576d;border:1px dashed #b9c9d6;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:12.3px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--chip);color:#102f46}
+blockquote{margin:10px 0;padding:8px 12px;background:#f5faf9;border-left:3px solid var(--accent);color:#334}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9}
+a:hover{color:var(--accent)}
+@media print{body{background:#fff}.layout{display:block;box-shadow:none;margin:0}aside{display:none}main{padding:0}pre.mermaid{display:none}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+<h2>项目难点与解法</h2>
+<a class="back" href="../详情速查.html">← 详情速查总目录</a>
+<a class="back" href="../简历-李招雄-iOS工程师.html">← 返回中文简历</a>
+<a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
+<input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
+<details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html" style="color:var(--accent);font-weight:600">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
+<details open><summary><a href="#doc-difficulty">项目难点与解法</a></summary><div class="toc-group"><a class="" href="#difficulty-s1">怎么用这一节</a><a class="" href="#difficulty-s2">1. 三端 JSAPI 契约统一（金融 Hybrid 项目）</a><a class="" href="#difficulty-s3">2. 离线包多版本并存、灰度与秒级回滚</a><a class="sub" href="#difficulty-s3-1">2.1 多版本并存到底存了什么</a><a class="sub" href="#difficulty-s3-2">2.2 切换是原子的，不是改个变量</a><a class="sub" href="#difficulty-s3-3">2.3 版本判定里藏着一个回滚开关</a><a class="sub" href="#difficulty-s3-4">2.4 灰度与弱网</a><a class="sub" href="#difficulty-s3-5">2.5 断点续传：业界成熟方案（规划，当前未实现）</a><a class="sub" href="#difficulty-s3-6">2.6 离线页面打开：单包还是按功能分包</a><a class="" href="#difficulty-s4">3. 接口全链路加密 100% 覆盖</a><a class="" href="#difficulty-s5">4. 多个 SDK 共用基础库的依赖治理与稳定性</a><a class="" href="#difficulty-s6">5. SSE 流式 AI 客户端的可靠性（开源 Demo）</a><a class="" href="#difficulty-s7">6. BearHttpServer 并发模型从 NSLock 到 actor</a><a class="" href="#difficulty-s8">7. 弱网即时通讯与行情推送（早期项目）</a><a class="" href="#difficulty-s9">相关</a></div></details>
+</aside>
+<main>
+<section class="doc" id="doc-difficulty"><h1>项目难点与解法</h1><blockquote><p>说明：从简历各项目里提炼<strong>面试可直接讲的难点</strong>，已脱敏——不含客户名称、项目代号、内部仓库名、内部配置名与业务接口细节；只保留技术取舍与可公开的能力描述。 规模数字一律用「多个 / 多项 / 大量」表述，避免反向定位到具体项目；开源项目的测试数量属于公开信息，可以保留。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用；每个难点都给出对应的展开文档。</p></blockquote>
+<hr>
+<h2 id="difficulty-s1">怎么用这一节</h2>
+<p>面试官问「讲一个你遇到的难点」时，不要挑最炫的，挑<strong>有约束、有取舍、有验证</strong>的。下面 7 个按项目来源组织，统一结构：<strong>难在哪 → 为什么难 → 怎么解 → 怎么验证 → 面试一句话</strong>。</p>
+<p><strong>选择建议</strong>：一次回答挑 2–3 个不同维度的，别全是 UI 细节。推荐组合是「契约类（第 1 个）+ 安全类（第 3 个）+ 稳定性类（第 4 个）」，被追问流式或并发时再用第 5、6 个。</p>
+<hr>
+<h2 id="difficulty-s2">1. 三端 JSAPI 契约统一（金融 Hybrid 项目）</h2>
+<p><strong>难在哪</strong>：Hybrid SDK 从 0 到 1，Android / iOS / 前端 / 后端同时参与，最终要支撑多项桥接能力。各端如果各自定义字段名和回调格式，同一个能力会走出三种行为，H5 得写兼容分支，长期维护成本失控。</p>
+<p><strong>为什么难</strong>：这不是桥接代码本身的技术难点，而是<strong>契约难点</strong>——接口要通用（覆盖多业务）、易用（H5 调用成本低）、易扩展（新增能力不动桥内核），同时 H5 不可信，参数校验和权限边界必须留在原生侧。</p>
+<p><strong>怎么解</strong>：</p>
+<ul>
+<li>统一入参 <code>target / action / callbackId / data</code>，统一回包 <code>{code, msg, result, data}</code>；</li>
+<li><code>callbackId</code> 一次即失效，既做 Promise 映射，也防重复回调与重放；</li>
+<li>离线包按 group / module / page 三级授权 action，在线页按 domain / path 授权，敏感能力再叠加权限与用户授权；</li>
+<li><strong>支持集成方自定义 JSAPI</strong>：分发层按 H5 传来的 <code>targetName</code> 做 <code>NSClassFromString</code>，按 <code>actionName:</code> 生成 selector 调用，所以宿主 App 只要暴露一个符合约定的 ObjC 类就能加能力，SDK 内核不用改。</li>
+</ul>
+<p><strong>这里为什么难</strong>：扩展点和权限边界要同时成立——宿主能加能力，但 H5 不可信；Swift 类要暴露给 ObjC 运行时、还要让 H5 传的 <code>target</code> 字符串对得上；selector 不存在或签名不匹配得安全失败，不能把桥打崩。</p>
+<p><strong>集成方自定义怎么做</strong>（脱敏示例，对应宿主侧自定义 target 的实现）：</p>
+<pre><code class="language-swift">// 宿主 App 里加一个类即可，不需要改 SDK
+@objc(CustomTarget) @objcMembers
+final class CustomTarget: NSObject {
+    func setFontScale(_ dict: [String: Any]) {
+        let body = HybridScriptMessageBody(dict: dict)
+        guard let scale = body.data["fontScale"] as? String else { return }
+        HybridConfig.shared.fontScale = scale
+    }
+
+    func getClipboardContent(_ dict: [String: Any]) {
+        let content = UIPasteboard.general.string ?? ""
+        HybridCallback.success(result: ["content": content], data: dict)
+    }
+
+    func getStatusBar(_ dict: [String: Any]) {
+        let body = HybridScriptMessageBody(dict: dict)
+        guard let style = body.viewController?.preferredStatusBarStyle else {
+            HybridCallback.failure(message: "", data: dict)
+            return
+        }
+        let textColor = style == .lightContent ? "white" : "black"
+        HybridCallback.success(result: ["textColor": textColor], data: dict)
+    }
+}</code></pre>
+<p><strong>四条约定</strong>：</p>
+<ol>
+<li>类必须继承 <code>NSObject</code>，方法用 <code>@objcMembers</code> 或显式 <code>@objc</code> 暴露，签名 <code>(_ dict: [String: Any])</code>——分发层会在 action 后面拼一个冒号去找 selector；</li>
+<li><code>@objc(CustomTarget)</code> 要写死运行时类名，否则 Swift 模块名修饰后 H5 传的 <code>target</code> 对不上；H5 侧按 <code>target = "CustomTarget"</code>、<code>action = "setFontScale"</code> 调用；</li>
+<li>分发层先查实例缓存，没有就 <code>NSClassFromString</code> 创建并缓存；selector 不存在则回「接口不存在」错误码，不同签名按返回类型安全调用；</li>
+<li><strong>鉴权在分发前由 SDK 统一执行</strong>，自定义能力同样受白名单约束，不因为写在宿主侧就绕过权限边界。</li>
+</ol>
+<p><strong>怎么验证</strong>：SDK 内置能力之外，宿主新增几个 target 方法即可被 H5 调通，不动桥内核；整套方案通过安全评审。</p>
+<p><strong>边界提醒</strong>：离线包下载加解密（密钥交换、双层解密、验签）是<strong>离线包链路</strong>，与 JSAPI 契约无关，见第 2 个难点；这里只谈桥接契约、调用安全与扩展机制。</p>
+<p><strong>面试一句话</strong>：「难点是契约而不是桥接代码。统一入参回包 + 一次性 callbackId + 三级鉴权把『各端各写一套』变成『一套契约多端实现』；扩展上用 <code>NSClassFromString</code> + selector 分发，宿主自己暴露 <code>@objc</code> 类就能加 API，鉴权仍然收敛在 SDK。」</p>
+<p><strong>展开见</strong>：<a href="详情-Hybrid与网络层.html#doc-hybrid">Hybrid与网络层.md</a> §1、§3。</p>
+<hr>
+<h2 id="difficulty-s3">2. 离线包多版本并存、灰度与秒级回滚</h2>
+<p><strong>本文的「切换」</strong>：把某个 <code>groupId / moduleId</code> 的<strong>当前生效版本</strong>从 cur 目录换成刚下载并验签通过的 new 目录，原 cur 保留为 old 作为回滚点。切换的是<strong>模块版本</strong>，不是整包重装、也不是只改一个开关值。</p>
+<p><strong>难在哪</strong>：H5 上线后出问题必须立刻止血，但重新下载一个包根本来不及；弱网下大包容易断；同一个 group 下有多个 module（公共资源、配置、鉴权、业务包）各自独立升级，还要处理包版本与 Native API 版本的兼容。</p>
+<p><strong>为什么难</strong>：回滚不能依赖网络；下载、解密、验签任何一步失败，都不能污染当前已生效的版本；而且「新业务包 + 旧公共包」这种混搭必须被识别出来，不能让页面跑到一半才崩。</p>
+<h3 id="difficulty-s3-1">2.1 多版本并存到底存了什么</h3>
+<p><strong>难在哪</strong>：版本状态不是「一个当前值」，而是<strong>目录 + 元数据两条线、cur / new / old 三个位置、group / module 多个粒度</strong>。少记一处、错位一次，就会切错版本或者回滚失败。</p>
+<table><thead><tr><th>类别</th><th>内容</th><th>作用</th></tr></thead><tbody><tr><td>两份版本信息</td><td><strong>cur</strong>（已安装）与 <strong>new</strong>（待安装）：<code>groupId</code> / <code>moduleId</code> / <code>version</code> / <code>rollbackType</code> / <code>pkgType</code></td><td>版本判定与切换的依据，和文件目录分开存</td></tr><tr><td>三级目录</td><td><strong>cur</strong> 当前生效 / <strong>new</strong> 待安装 / <strong>old</strong> 回滚备份，按 <code>groupId / moduleId</code> 分目录</td><td>一个模块一次切换，不整包重装</td></tr><tr><td>包元数据</td><td><code>latestVersion</code>、<code>moduleLevel</code>、<code>packageType</code>（增量 / 全量）、<code>fallbackUrl</code>、<code>degradation</code></td><td>决定要不要更新、走哪条下载链路、失败怎么降级</td></tr><tr><td>内置基线</td><td>应用内置的<strong>配置清单（JSON）与基线资源包</strong></td><td>首次启动先解压出基线包，保证离线可用</td></tr></tbody></table>
+<p><code>moduleLevel</code> 把模块分层：1 = 公共资源、97 = 配置包、98 = 在线配置、99 = 离线配置、100 = 业务包。同一 group 里的公共模块要一起满足版本条件才算可用——这就是「新业务包配旧公共包」的防线。</p>
+<h3 id="difficulty-s3-2">2.2 切换是原子的，不是改个变量</h3>
+<p><strong>难在哪</strong>：当某个 module 要从当前生效版本（cur）切到新下载版本（new）时，WebView 很可能正在读 cur 里的资源；而一个 group 下有公共资源、配置、鉴权、业务包多个 module，各自独立下载、独立到达。目标是「用户无感地换掉一整套正在被读取的文件」，不是改一个变量那么简单。</p>
+<p><strong>为什么难</strong>：</p>
+<ol>
+<li><strong>不能让页面读到半新半旧</strong>：逐文件覆盖会让某几帧读到新文件、另几帧读到旧文件，页面直接错乱；必须是目录级的整体替换。</li>
+<li><strong>中间状态必须可恢复</strong>：删 old → <code>cur→old</code> → <code>new→cur</code> → 保存版本信息这几步之间如果 App 被杀，重启后会面对「目录是新的、版本信息还是旧的」这类不一致，不能靠猜。</li>
+<li><strong>多 module 不能各切各的</strong>：交易业务包先到位、公共资源包还没到，就切过去会得到「新业务包 + 旧公共包」的混搭，问题会在页面渲染时才暴露。</li>
+<li><strong>通知时机也有坑</strong>：切完文件立刻通知页面刷新，但如果版本信息还没落盘，页面按旧版本信息去查资源就会查不到；通知太晚又会停留在旧页面。</li>
+</ol>
+<p><strong>怎么解</strong>：</p>
+<ul>
+<li><strong>new 先就位</strong>：下载、解密、验签全部通过后才把内容放进 new 目录，半成品不参与切换；</li>
+<li><strong>目录 rename，不逐文件覆盖</strong>：删 old → <code>cur → old</code> → <code>new → cur</code> → 保存已安装版本信息 → 清掉 new 版本信息记录 → 通知刷新。<code>new</code> 目录在重命名成 <code>cur</code> 后已经不存在，不需要也不能再删除 new 目录——需求文档里的 <code>deleteNew</code> 指的是删除<strong>待安装版本信息</strong>这条记录；</li>
+<li><strong>串行 + 成组</strong>：文件操作走串行队列，同一 group 的模块用 dispatch group 等齐了一起切，避免交错；</li>
+<li><strong>版本信息最后落盘</strong>：文件就位后才把 cur 版本信息写进去，重启时以目录与版本信息是否一致作为自检依据，不一致就标脏重下，而不是赌哪个是对的；</li>
+<li><strong>通知放最后</strong>：全部模块完成并通过消息中心发出刷新通知，业务侧不需要重启 App，也不要在文件就位前收到通知。</li>
+</ul>
+<pre class="mermaid">flowchart TB
+    A["下载 → 解密 → 验签通过&lt;br/&gt;落到 new 目录"] --&gt; B{"new 存在且版本不同？"}
+    B --&gt;|否| C["保持 cur，不切换"]
+    B --&gt;|是| D["删 old → cur 改名 old"]
+    D --&gt; E["new 改名 cur"]
+    E --&gt; F["保存已安装版本信息"]
+    F --&gt; G["清掉 new 版本信息 → 通知页面刷新"]
+    G --&gt; H["重启自检：目录与版本信息一致？"]
+    H --&gt;|否| I["标脏重下，不猜"]</pre>
+<p><strong>怎么验证</strong>：切过程中断网、杀进程、重启，cur 始终是上一个完整版本；检查同一 group 的模块版本一致后才发刷新通知；不再出现「新业务包 + 旧公共包」的混搭。</p>
+<p><strong>面试一句话</strong>：「难的不是那几行 rename，是切换期间 WebView 还在读文件、进程可能死在中间、多个模块到达时间不一致。做法是 new 完整验签后才进切换、目录级 rename 而不是逐文件覆盖、串行成组切换、版本信息最后落盘并作为重启自检依据，最后才通知页面刷新。」</p>
+<h3 id="difficulty-s3-3">2.3 版本判定里藏着一个回滚开关</h3>
+<p><strong>难在哪</strong>：「版本号单调增大」这个直觉会骗人——服务端一旦把版本往回调，本地更高的版本会被判定为「已是最新」，回滚请求根本不会发出。</p>
+<p><strong>为什么难</strong>：判定规则要同时兼容「正常升级」和「回退」两种方向，而这两者对「本地版本更高」这件事的期望正好相反。</p>
+<ul>
+<li>普通包：<code>本地版本 &gt;= 服务端 latestVersion</code> 就认为是最新；</li>
+<li><strong>回滚包</strong>（<code>rollbackType = 1</code>）：要求<strong>精确相等</strong>。</li>
+</ul>
+<p>这个差别很关键：服务端把版本往回调时，客户端本地版本号可能已经比目标版本高，如果还用 <code>&gt;=</code> 判断，就永远不会拉回滚版本。改成 <code>==</code> 之后，「装了更高版本」也会被判定为需要更新，从而真正退回去。这是回滚能生效的核心一笔，不是简单地「切回旧包」。</p>
+<h3 id="difficulty-s3-4">2.4 灰度与弱网</h3>
+<p><strong>难在哪</strong>：灰度期间线上同时跑着多个版本；下载失败、验签失败、版本不兼容都得在不影响当前版本的前提下处理。目前断点续传还没做，弱网中断只能重下——这是已知短板，不是方案选择。</p>
+<ul>
+<li>灰度按用户 ID 哈希取模或白名单分配目标版本，服务端只决定「该不该更新」，客户端仍按上面的版本规则判定；</li>
+<li>下载完成后解密、验签，通过才从临时区进入 new；断点续传<strong>目前尚未实现</strong>，规划方案见 §2.5；</li>
+<li>增量包基于已有版本做差量，全量包直接覆盖；<code>fallbackUrl</code> 用于本地包不可用时的在线兜底。</li>
+</ul>
+<p><strong>四个边界</strong>：</p>
+<ol>
+<li><strong>半成品不激活</strong>：验签通过才进 new 目录，失败删除密文走重下；</li>
+<li><strong>老版本不能删</strong>：old 至少保留一个回退点，下一轮切换才删上一个 old；</li>
+<li><strong>多 module 一致性</strong>：公共模块版本不齐就整体不可用，避免混搭；</li>
+<li><strong>内置兜底</strong>：首启先解压内置包，避免全新安装时白屏。</li>
+</ol>
+<h3 id="difficulty-s3-5">2.5 断点续传：业界成熟方案（规划，当前未实现）</h3>
+<blockquote><p><strong>现状说明</strong>：下载链路<strong>尚未实现断点续传</strong>。以下是基于 HTTP Range 的成熟方案，面试按「我知道方案，但当前版本还没落地」讲，不要说成已经做了。</p></blockquote>
+<p><strong>难在哪</strong>：弱网中断是常态，但「接着上次的位置继续下」这件事本身不安全——中断期间服务端可能换了包，硬续会把旧文件前半段和新文件后半段拼成一个永远验签失败的产物。而且 App 可能在下载中被杀，进度和文件必须能一起恢复。</p>
+<p><strong>为什么难</strong>：续传的核心是<strong>先确认资源没变，再续</strong>，还要保证 <code>.part</code> 文件与 offset 元数据始终一致；两者错一位，恢复出来的就是坏包，比从头下更糟。</p>
+<pre class="mermaid">flowchart TB
+    A["HEAD 请求&lt;br/&gt;拿 Accept-Ranges / Content-Length / ETag"] --&gt; B{"服务端支持 Range？"}
+    B --&gt;|否| C["整包下载&lt;br/&gt;不提供断点能力"]
+    B --&gt;|是| D["读本地 part 文件与 sidecar&lt;br/&gt;得到 offset 与 ETag"]
+    D --&gt; E["Range: bytes=offset 起&lt;br/&gt;If-Range: ETag"]
+    E --&gt; F{"响应状态"}
+    F --&gt;|206| G["从 offset 追加写入 part 文件"]
+    F --&gt;|200| H["资源已变&lt;br/&gt;清空 part 从头下"]
+    F --&gt;|416| I["offset 越界&lt;br/&gt;清空 part 重下"]
+    G --&gt; J{"下载完成？"}
+    J --&gt;|否| E
+    J --&gt;|是| K["整包验签&lt;br/&gt;通过才进 new 目录"]</pre>
+<p><strong>怎么解（关键实现点）</strong>：</p>
+<ol>
+<li><strong>先探测能力</strong>：用 <code>HEAD</code> 看 <code>Accept-Ranges: bytes</code>，取 <code>Content-Length</code> 与 <code>ETag</code>（或 <code>Last-Modified</code>）。服务端不支持就整包下载，UI 上不暴露暂停/续传入口。</li>
+<li><strong>条件续传</strong>：请求带 <code>Range: bytes=&lt;offset&gt;-</code> 和 <code>If-Range: &lt;ETag&gt;</code>（ETag 与 Last-Modified 二选一，不能同时用）。<code>206</code> 追加写；<code>200</code> 说明资源变了，清空重下；<code>416</code> 说明 offset 越界，同样清空重下。</li>
+</ol>
+<pre><code class="language-swift">var request = URLRequest(url: url)
+request.setValue("bytes=\(offset)-", forHTTPHeaderField: "Range")
+if let etag { request.setValue(etag, forHTTPHeaderField: "If-Range") }</code></pre>
+<ol>
+<li><strong>进度落盘</strong>：<code>.part</code> 临时文件 + 一份 sidecar 元数据（URL、ETag、offset、总长度、目标版本、哈希）。元数据要原子写，且每次写入后保证 <code>offset == part 文件长度</code>；两者不一致就清体重下，不能猜。</li>
+<li><strong>完成校验</strong>：下载完按服务端签名 / 哈希校验整包，通过才进入 new 目录；可选把每片哈希写进清单，防止拼接错位。校验失败删除 part，绝不进入 new。</li>
+<li><strong>进程被杀后恢复</strong>：iOS 用 background <code>URLSession</code> 并在 AppDelegate 里处理 <code>handleEventsForBackgroundURLSession</code>；重启后从 <code>.part</code> + sidecar 恢复进度，而不是从头下。</li>
+<li><strong>并发与单飞</strong>：同一 URL 的下载请求合并成一次（共享 Task 或代理），避免重复拉；默认单连接顺序写，只有服务端支持多 Range 且实测有带宽收益时才并发分片。</li>
+<li><strong>降级</strong>：CDN 不支持 Range、ETag 不稳定、服务端动态生成包时，老实退回整包下载并记录原因——假装续传比不续传更糟。</li>
+</ol>
+<p><strong>边界</strong>：续传只解决「传输」这一段，<strong>不改变解密、验签和原子切换</strong>；part 文件必须待在临时区，不能被任何版本查询当成 cur。</p>
+<p><strong>怎么验证</strong>：切换靠目录 rename + 版本信息落盘，不需要下载；回滚由 <code>rollbackType</code> 驱动，能用服务端下发的目标版本真退回去。断点续传尚未落地，方案落地后至少覆盖四个测试：<code>206 / 200 / 416</code> 三分支、ETag 变化从头下、part 与 sidecar 不一致时清体重下、后台下载被杀后能恢复。</p>
+<p><strong>面试一句话</strong>：「多版本并存不是多存几个 zip，而是 cur / new / old 三级目录加两份版本信息。切换用 rename 做原子替换、失败不影响 cur；回滚的关键是把版本判定从 <code>&gt;=</code> 改成按 <code>rollbackType</code> 精确相等。断点续传目前还没做，方案是 HEAD 探测 + <code>Range</code> / <code>If-Range</code> 条件续传，先确认资源没变再按 offset 追加，校验通过才进 new。」</p>
+<h3 id="difficulty-s3-6">2.6 离线页面打开：单包还是按功能分包</h3>
+<p><strong>难在哪</strong>：H5 资源打包进离线包后，常见直觉是「请求越少越快」，于是倾向把所有 JS 打成一个 <code>index.js</code>。但打开交易详情时，账户、行情、设置这些模块的代码根本用不到，却被一起解析执行——首屏被无关代码拖慢。</p>
+<p><strong>为什么难</strong>：难在<strong>不能用 Web 的经验直接套</strong>——</p>
+<ol>
+<li>命中离线包后<strong>根本不走 HTTP</strong>：Native 拦截 WebView 的资源请求，按「域名 + 路径」在本地版本目录找文件，直接返回 data 和 MIME。没有 DNS / TCP / TLS / 状态码，所以「请求数多」在离线场景里不是主要矛盾。</li>
+<li>打开 JS 的成本变成三块：<strong>本地路径查找 + 文件读取、JS 解析与编译、执行</strong>。其中解析编译是移动端大头，且跟代码体积近似线性相关——这才是该优化的对象。</li>
+<li>拆包不是 Vue 自动完成的，是构建期由 import 方式决定的：入口 chunk、vendor（<code>manualChunks</code>）、异步 chunk（动态 <code>import()</code> / <code>defineAsyncComponent</code>）、runtime。普通静态 <code>import</code> 仍打进同一个 chunk。</li>
+<li>拆了也可能白拆：同步 <code>&lt;script src&gt;</code> 会让所有 JS 都被加载；Vite 自动注入的 <code>modulepreload</code> 把异步 chunk 全 preload 回来，等于变回单包只是文件多了几个。</li>
+</ol>
+<p><strong>怎么解</strong>：按<strong>路由 / 业务域</strong>拆，打开交易详情只加载 <code>index.js</code> + <code>trade.js</code>。多出来的一次本地文件读取远小于省下来的解析开销，低端安卓机上差距更明显。</p>
+<table><thead><tr><th>方案</th><th>打开交易详情的实际成本</th></tr></thead><tbody><tr><td>一个大 <code>index.js</code></td><td>读 1 个文件，但解析 + 编译<strong>所有功能</strong>的代码</td></tr><tr><td><code>index.js</code> + <code>trade.js</code></td><td>读 2 个文件（本地读很便宜），只解析入口 + 交易详情</td></tr></tbody></table>
+<p><strong>三个必须成立的前提</strong>：<code>trade.js</code> 是真异步 <code>import()</code> 而不是同步 script；不全量 preload；接受 <code>import()</code> 引入的一个异步 tick（离线场景下这个代价很小）。</p>
+<p><strong>边界与取舍</strong>：功能单一、几乎所有 JS 每次都要用的页面，单包反而更省事；也不要按组件碎切——chunk 越细，manifest 的 hash 清单和 <code>cur / new / old</code> 版本一致性管理成本越高，可能超过解析收益。</p>
+<p><strong>怎么验证</strong>：在目标机型上量 TTI / TBT，而不是只看构建体积或请求数；同时检查产物里 <code>trade.js</code> 是否被同步引用、是否被 preload 全量拉回。</p>
+<p><strong>面试一句话</strong>：「离线包打开不走 HTTP，成本主要在 JS 解析执行，而解析成本跟体积线性相关。所以按路由把交易详情拆成 <code>trade.js</code>，打开时只加载入口和交易模块，比包含所有功能的大 <code>index.js</code> 更快；前提是不能同步 script 或全量 preload。粒度按路由而不是按组件，否则离线包版本清单会过碎。」</p>
+<p><strong>展开见</strong>：<a href="详情-Hybrid与网络层.html#doc-hybrid">Hybrid与网络层.md</a> §5.1（产物构成、拆包对照表、三个前提的完整说明）。</p>
+<hr>
+<h2 id="difficulty-s4">3. 接口全链路加密 100% 覆盖</h2>
+<p><strong>难在哪</strong>：大量业务接口，靠业务侧「记得调加密入口」一定会漏；证书轮换期新旧证书要并存；启动瞬间并发请求会打出换钥风暴；初始化顺序错了只表现为运行期偶发校验失败，极难定位。</p>
+<p><strong>为什么难</strong>：安全是<strong>工程结果</strong>，不是编码约定——只要有一处裸调 <code>URLSession</code>，「100%」就是假的。</p>
+<p><strong>怎么解</strong>：</p>
+<ul>
+<li>加解密收敛到统一网络层入口，业务侧只声明 Request / Response 模型，接触不到明文收发；</li>
+<li>CI / 单测扫描所有 API 定义，断言都经过加密入口，新增接口漏接直接构建失败；</li>
+<li>证书按域名建库、同域名多证书并存，轮换期自动兼容；</li>
+<li>换钥用共享 Task 单飞，并发只发一次；会话密钥每请求随机生成；</li>
+<li>证书组件必须先于网络组件初始化，顺序错直接启动即崩；信任评估无可用锚点直接判失败，fail-closed。</li>
+</ul>
+<p><strong>怎么验证</strong>：「100%」由 CI 扫描守住；生产用公钥模式 + 备用锚点，证书轮换不必等全量用户更新本地文件。</p>
+<p><strong>面试一句话</strong>：「把 100% 覆盖做成架构强制 + CI 校验，而不是口头规范；真正容易出事的是证书轮换、换钥并发和初始化顺序这些边界。」</p>
+<p><strong>展开见</strong>：<a href="详情-组件库与SDK.html#doc-components">组件库与SDK.md</a> §5；注意网络层加密会话密钥用 RSA-PKCS1，通用加解密用 RSA-OAEP，别混。</p>
+<hr>
+<h2 id="difficulty-s5">4. 多个 SDK 共用基础库的依赖治理与稳定性</h2>
+<p><strong>难在哪</strong>：基础库被多个 SDK 共用，既不能依赖业务组件形成循环，又要提供多语言、存储这类上层能力；同时金融接口同一个字段可能返回数字、字符串或 null，业务侧直接强转就崩。</p>
+<p><strong>为什么难</strong>：<strong>复用与解耦要同时成立</strong>。基础库拿不到上层实现，但又要能用上层能力；脏数据从服务端进来，崩溃点却散布在每个业务页面。</p>
+<p><strong>怎么解</strong>：</p>
+<ul>
+<li>基础库只依赖系统框架，需要上层能力时只定义协议（语言注入、存储注入），由宿主实现后注入，依赖方向单向；</li>
+<li>安全取值把 <code>NSNull</code> 统一归一成 <code>nil</code>，数字、结构体取不到就退默认值，模型基类 KVC 显式忽略未定义 key 与 nil 值；</li>
+<li>权限收敛到统一入口，只对「未决定」状态弹系统授权；</li>
+<li>图片两步压缩：先降采样修方向，再逐档降质量到目标体积。</li>
+</ul>
+<p><strong>怎么验证</strong>：类型不符从「崩溃」变成「降级取默认」；依赖图无循环，各 SDK 可按需集成、按版本独立发布。</p>
+<p><strong>面试一句话</strong>：「难点是复用和解耦同时成立——用协议注入把依赖方向倒过来；稳定性则靠统一安全取值把脏数据挡在业务代码之前。」</p>
+<p><strong>展开见</strong>：<a href="详情-组件库与SDK.html#doc-components">组件库与SDK.md</a> §7。</p>
+<hr>
+<h2 id="difficulty-s6">5. SSE 流式 AI 客户端的可靠性（开源 Demo）</h2>
+<p><strong>难在哪</strong>：SSE 不是按整行整齐到达的——有半行 chunk、CRLF / CR-only、BOM、心跳、多行 <code>data</code>、<code>[DONE]</code>；错误类型不同，处理方式也不同；切后台和冷启动要续传，而不是把已经上屏的内容重新生成一遍。</p>
+<p><strong>为什么难</strong>：流式错误不能简单重试。401 / 400 / 内容审核是确定性失败，重试没有意义；而重来一遍会把已有内容重复上屏。</p>
+<p><strong>怎么解</strong>：</p>
+<ul>
+<li>手动分帧覆盖各种边界；IO 用 <code>dart:io HttpClient</code>、Web 用 <code>package:http</code>，通过条件导入共用一套解析器；</li>
+<li>按错误类型分流：网络 / 429 / 5xx / 超时才重试，退避带 ±20% jitter；401 / 400 / 审核直接失败；</li>
+<li>重试把已收到的 partial 作为 assistant 历史回传，而不是丢弃重来；</li>
+<li>切后台把 partial + sessionId + 重试次数落盘，回前台用 partial 续传，冷启动询问是否恢复；</li>
+<li>没见到 <code>[DONE]</code> 或 15 秒无 delta 判为流不完整，触发重试。</li>
+</ul>
+<p><strong>怎么验证</strong>：160+ 个测试通过、<code>flutter analyze</code> 0 issue、Web 构建与 Pages 发布通过；500 条消息的长列表只构建不到 60 个 widget。</p>
+<p><strong>面试一句话</strong>：「流式的难点是边界和续传：分帧要抗半行和心跳，重试要按错误类型分流，恢复要把 partial 变成历史，而不是重新生成。」</p>
+<p><strong>展开见</strong>：<a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> §1（含 SSE 解析、断流重试、切后台恢复的源码定位）。</p>
+<hr>
+<h2 id="difficulty-s7">6. BearHttpServer 并发模型从 NSLock 到 actor</h2>
+<p><strong>难在哪</strong>：HTTP 服务器里连接状态、在途请求、资源计数都是共享可变状态。手动 <code>NSLock</code> 容易死锁或忘记解锁；优雅关闭还要先停止接入、释放空闲连接，再等在途请求完成。</p>
+<p><strong>为什么难</strong>：锁的正确性依赖人；一旦漏加或嵌套顺序不一致，问题只在并发压力下偶发，复现和定位都很贵。</p>
+<p><strong>怎么解</strong>：用 <code>actor</code> + <code>async/await</code> 把共享状态的访问串行化，从语言层消除数据竞争；流式请求 / 响应带背压；设置最大连接数、空闲超时、handler 超时 504；关闭按「停接入 → 放空闲 → 等在途」三阶段执行。</p>
+<p><strong>取舍</strong>：actor 把共享状态串行化，吞吐上限受单个 actor 约束，所以只把真正共享的状态放进去，耗时的 I/O 留在 actor 外——不是把所有代码都塞进 actor 就叫并发治理。</p>
+<p><strong>怎么验证</strong>：Swift Testing 累计 92 个用例；CI 跑 <code>swift test</code> 与 <code>xcodebuild</code>。</p>
+<p><strong>面试一句话</strong>：「把锁的正确性交给语言层，actor 消除死锁和忘解锁；可靠性再用超时和资源上限兜住，优雅关闭分三阶段不丢在途请求。」</p>
+<p><strong>展开见</strong>：<a href="详情-iOS架构与工程实践.html#doc-arch">iOS架构与工程实践.md</a> §4；<a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> §2。</p>
+<hr>
+<h2 id="difficulty-s8">7. 弱网即时通讯与行情推送（早期项目）</h2>
+<p><strong>难在哪</strong>：即时通讯在弱网下会重复、乱序、丢消息；行情从轮询改成 Socket 推送后，冷启动容易先出现空白屏，或重复发起全量请求。</p>
+<p><strong>为什么难</strong>：连接断开是常态，不能把「重连成功」当成数据正确的保证——还要补回断线期间发生的事，并且不能重复计数。</p>
+<p><strong>怎么解</strong>：IM 侧用心跳保活、断线重连、消息去重排序、离线补偿和草稿保留；行情侧冷启动先读本地快照顶住首屏，再由 Socket 增量推送刷新，不重复全量拉取。</p>
+<p><strong>取舍</strong>：心跳频率要在「掉线发现速度」和「电量 / 流量」之间折中；本地快照换来首屏，但代价是短暂展示旧数据，所以必须有增量推送尽快追平。</p>
+<p><strong>怎么验证</strong>：弱网下可用、失败可恢复；首屏不再空白，且没有重复全量请求。</p>
+<p><strong>面试一句话</strong>：「弱网场景核心是状态补偿：断线后用重连 + 去重 + 离线补偿恢复顺序，首屏用本地快照顶住空白，再用增量推送追平。」</p>
+<p><strong>展开见</strong>：<a href="详情-早期项目经历.html#doc-early">早期项目经历.md</a> §1、§2。</p>
+<hr>
+<h2 id="difficulty-s9">相关</h2>
+<ul>
+<li>总索引：<a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a></li>
+<li>契约与离线包：<a href="详情-Hybrid与网络层.html#doc-hybrid">Hybrid与网络层.md</a> §1–§3</li>
+<li>安全与基础库：<a href="详情-组件库与SDK.html#doc-components">组件库与SDK.md</a> §5、§7</li>
+<li>并发与工程化：<a href="详情-iOS架构与工程实践.html#doc-arch">iOS架构与工程实践.md</a> §4；<a href="详情-工程化与AI工作流.html#doc-eng">工程化与AI工作流.md</a> §4</li>
+<li>早期项目：<a href="详情-早期项目经历.html#doc-early">早期项目经历.md</a> §1、§2</li>
+</ul></section>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'loose'});}</script>
+</body>
+</html>
