@@ -37,7 +37,6 @@ blockquote{margin:10px 0;padding:8px 12px;background:#f5faf9;border-left:3px sol
 hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9}
 a:hover{color:var(--accent)}
-.hit{background:#fff2a8}
 @media print{body{background:#fff}.layout{display:block;box-shadow:none;margin:0}aside{display:none}main{padding:0}pre.mermaid{display:none}}
 </style>
 </head>
@@ -54,7 +53,7 @@ a:hover{color:var(--accent)}
 <details open><summary><a href="#doc-arch">iOS 架构与工程实践</a></summary><div class="toc-group"><a class="" href="#arch-s1">1. 协议化 TDD（最高频、最容易被追问）</a><a class="sub" href="#arch-s1-1">定义（面试怎么讲）</a><a class="sub" href="#arch-s1-2">真实佐证（可现场打开代码）</a><a class="sub" href="#arch-s1-3">一句话答案</a><a class="sub" href="#arch-s1-4">详情（面试官追问时这样展开）</a><a class="sub" href="#arch-s1-5">高频追问</a><a class="" href="#arch-s2">2. MVVM 与分层架构</a><a class="sub" href="#arch-s2-1">人寿 App 的网络层（APIService + 三层抽象）</a><a class="" href="#arch-s3">3. 模块化：Framework / XCFramework / XCFramework 打包</a><a class="" href="#arch-s4">4. Swift Concurrency：actor / async-await</a><a class="" href="#arch-s5">5. UI 与性能：Core Animation / Auto Layout / Modifier / 预加载预渲染</a><a class="" href="#arch-s6">6. 网络与数据：URLSession / NWListener / HTTP/1.1 / CoreData</a><a class="" href="#arch-s7">7. 工程化：CocoaPods / 私有 Pod / Git Hooks / SwiftPM / CI / SwiftLint</a><a class="" href="#arch-s8">8. 其他技术栈（知道即可，不主动展开）</a><a class="" href="#arch-s9">9. 人寿 App 登录认证与 SSO</a><a class="sub" href="#arch-s9-1">9.1 掩码输入控件与脱敏标识符</a><a class="" href="#arch-s10">10. 人寿 App SwiftUI 设计系统</a><a class="" href="#arch-s11">相关</a></div></details>
 <details open><summary><a href="#doc-render">正常渲染与离屏渲染</a></summary><div class="toc-group"><a class="" href="#render-s1">1. 页面渲染流程：App 只描述，Render Server 才画</a><a class="" href="#render-s2">2. 图层树到底是什么</a><a class="sub" href="#render-s2-1">2.1 其实是三棵树</a><a class="sub" href="#render-s2-2">2.2 为什么设计成树</a><a class="sub" href="#render-s2-3">2.3 它是延迟提交的</a><a class="sub" href="#render-s2-4">2.4 与 UIView 树的关系</a><a class="sub" href="#render-s2-5">2.5 父 View 的多个 layer 怎么和子 View 配合</a><a class="" href="#render-s3">3. 离屏渲染是什么，为什么贵、为什么仍要这么设计</a><a class="sub" href="#render-s3-1">3.1 为什么明知费时还要这么设计</a><a class="sub" href="#render-s3-2">3.2 为什么在 iPhone 上格外贵（TBDR）</a><a class="sub" href="#render-s3-3">3.3 术语辨析：两种「渲染」不是一回事</a><a class="sub" href="#render-s3-4">3.4 预生成位图与图层树的关系</a><a class="" href="#render-s4">4. 哪些写法会触发</a><a class="" href="#render-s5">5. 怎么发现</a><a class="" href="#render-s6">6. 圆角：三种方案与代码</a><a class="sub" href="#render-s6-1">方案一：纯色背景直接用 cornerRadius（最省）</a><a class="sub" href="#render-s6-2">方案二：预生成圆角位图并缓存（列表里最有效）</a><a class="sub" href="#render-s6-3">方案三：CAShapeLayer 当独立形状图层（不是 mask）</a><a class="" href="#render-s7">7. 阴影：给 shadowPath</a><a class="" href="#render-s8">8. 圆角 + 阴影同时存在：分两个 layer</a><a class="" href="#render-s9">9. shouldRasterize 的正确用法</a><a class="sub" href="#render-s9-1">9.1 缓存什么时候失效</a><a class="sub" href="#render-s9-2">9.2 三种处理方式</a><a class="sub" href="#render-s9-3">9.3 用工具验证</a><a class="" href="#render-s10">10. 遮罩</a><a class="" href="#render-s11">11. SwiftUI 侧</a><a class="" href="#render-s12">12. 边界与四个常见误区</a><a class="" href="#render-s13">13. 面试讲述模板</a><a class="" href="#render-s14">相关</a></div></details>
 <details open><summary><a href="#doc-eng">工程化与 AI 工作流</a></summary><div class="toc-group"><a class="" href="#eng-s1">1. SDD / spec → plan → code 工作流</a><a class="" href="#eng-s2">2. OpenSpec 与规范驱动</a><a class="" href="#eng-s3">3. 自动化测试</a><a class="" href="#eng-s4">4. 变异测试：验证断言是否真的有效</a><a class="" href="#eng-s5">5. Git Hooks 门禁与一键发布</a><a class="" href="#eng-s6">6. 高频追问与答案</a><a class="" href="#eng-s7">相关</a></div></details>
-<details open><summary><a href="#doc-early">早期项目经历</a></summary><div class="toc-group"><a class="" href="#early-s1">1. 即时通讯与弱网可用性</a><a class="" href="#early-s2">2. 行情 / 数据推送</a><a class="" href="#early-s3">3. 原生–Web 桥接与基础能力复用</a><a class="" href="#early-s4">4. 实名验证与多级缓存</a><a class="" href="#early-s5">5. 小程序交付</a><a class="" href="#early-s6">6. 高频追问与答案</a><a class="" href="#early-s7">相关</a></div></details>
+<details open><summary><a href="#doc-early">早期项目经历</a></summary><div class="toc-group"><a class="" href="#early-s1">1. 即时通讯与弱网可用性</a><a class="" href="#early-s2">2. 行情 / 数据推送</a><a class="" href="#early-s3">3. 原生–Web 桥接与基础能力复用</a><a class="" href="#early-s4">4. 实名验证与多级缓存</a><a class="" href="#early-s5">5. 小程序交付</a><a class="" href="#early-s6">6. 健康类 App：曲线图表与蓝牙设备连接</a><a class="" href="#early-s7">7. 高频追问与答案</a><a class="" href="#early-s8">相关</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-difficulty"><h1>项目难点与解法</h1><blockquote><p>说明：从简历各项目里提炼<strong>面试可直接讲的难点</strong>，已脱敏——不含客户名称、项目代号、内部仓库名、内部配置名与业务接口细节；只保留技术取舍与可公开的能力描述。 规模数字一律用「多个 / 多项 / 大量」表述，避免反向定位到具体项目；开源项目的测试数量属于公开信息，可以保留。 配合 <a href="简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用；每个难点都给出对应的展开文档。</p></blockquote>
@@ -608,7 +607,7 @@ if let etag { request.setValue(etag, forHTTPHeaderField: "If-Range") }</code></p
 <li><strong>测试先行</strong>——先写断言（期望行为），再写实现让它通过。</li>
 </ol>
 <h3 id="arch-s1-2">真实佐证（可现场打开代码）</h3>
-<p>在 <a href="../../demo-flutter/">demo-flutter</a> 的流式 AI Demo 里：</p>
+<p>在 <a href="../../demo-flutter">demo-flutter</a> 的流式 AI Demo 里：</p>
 <ul>
 <li>协议：<code>lib/sse_client.dart</code> 的 <code>abstract class SseChatClient</code>，只声明 <code>Stream&lt;String&gt; streamChat(...)</code>；</li>
 <li>生产实现：<code>LlmSseClient</code>（IO / Web 各一份）、<code>RetryingSseClient</code>（装饰器）；</li>
@@ -633,7 +632,7 @@ if let etag { request.setValue(etag, forHTTPHeaderField: "If-Range") }</code></p
 <ul>
 <li><strong>MVVM</strong>：Model（数据/业务）— View（UI）— ViewModel（状态与逻辑）。View 只依赖 ViewModel 输出的状态，不直接操作 Model。</li>
 <li><strong>分层</strong>：<code>Repo / Request / Response</code> 三层——Repo 负责数据聚合与来源选择（本地/网络），Request 描述请求参数，Response 描述返回结构；上层统一错误码与提示映射。</li>
-<li><strong>真实佐证</strong>：<a href="../../demo-flutter/">demo-flutter</a> 的 <code>ApiConfigStore</code>（数据层）与 UI 分离；<code>error_boundary.dart</code> 的 <code>FailureClassifier</code> 是独立的错误映射层。人寿 App 的 <code>APIService + BaseAPIRepo/Request/Response</code> 覆盖了 20+ 业务接口。</li>
+<li><strong>真实佐证</strong>：<a href="../../demo-flutter">demo-flutter</a> 的 <code>ApiConfigStore</code>（数据层）与 UI 分离；<code>error_boundary.dart</code> 的 <code>FailureClassifier</code> 是独立的错误映射层。人寿 App 的 <code>APIService + BaseAPIRepo/Request/Response</code> 覆盖了 20+ 业务接口。</li>
 </ul>
 <p><strong>面试一句话</strong>：「MVVM 解决 UI 与业务逻辑解耦，Repo/Request/Response 分层让数据来源与错误映射可统一治理——AI 客户端里我把错误分类抽成独立层，就是同样的思路。」</p>
 <p><strong>详情（面试官追问时这样展开）</strong>：</p>
@@ -667,7 +666,7 @@ if let etag { request.setValue(etag, forHTTPHeaderField: "If-Range") }</code></p
 <li><strong>XCFramework</strong>：Apple 推出的多平台/多架构统一分发格式，一个包同时支持 iOS 设备、模拟器、macOS 等，避免分别维护 <code>.framework</code>；</li>
 <li><strong>SWIFTPM</strong>：Swift Package Manager，声明式依赖与构建，比 CocoaPods 更轻、与 Swift 生态原生集成。</li>
 </ul>
-<p><strong>真实佐证</strong>：<a href="../../BearHttpServer/">BearHttpServer</a> 同时提供 SwiftPM 集成与 Xcode framework 构建（CI 里两条 job：SwiftPM build/test + xcodebuild framework build），可选模块 <code>BearHttpServerRouting</code> 按需集成。</p>
+<p><strong>真实佐证</strong>：<a href="../../BearHttpServer">BearHttpServer</a> 同时提供 SwiftPM 集成与 Xcode framework 构建（CI 里两条 job：SwiftPM build/test + xcodebuild framework build），可选模块 <code>BearHttpServerRouting</code> 按需集成。</p>
 <p><strong>面试一句话</strong>：「Framework 是复用单元，XCFramework 解决多架构分发，SwiftPM 管依赖；我开源项目里同时提供 SwiftPM 与 framework 两种接入方式，可选路由模块按需引入。」</p>
 <p><strong>详情（面试官追问时这样展开）</strong>：</p>
 <ul>
@@ -682,7 +681,7 @@ if let etag { request.setValue(etag, forHTTPHeaderField: "If-Range") }</code></p
 <li><strong>async/await</strong>：线性可读的异步代码，结构化并发能让取消向子任务传播；</li>
 <li>与 NSLock 的区别：actor 编译期检查、不会忘解锁/死锁；NSLock 手动管理易错。</li>
 </ul>
-<p><strong>真实佐证</strong>：<a href="../../BearHttpServer/">BearHttpServer</a> 用 <code>actor</code> 管理连接状态与空闲超时（<code>IdleTimeoutGuard</code>、<code>HandlerResponseOnce</code>、<code>HTTPDateFormatter</code>），完成过 NSLock → actor 重构。</p>
+<p><strong>真实佐证</strong>：<a href="../../BearHttpServer">BearHttpServer</a> 用 <code>actor</code> 管理连接状态与空闲超时（<code>IdleTimeoutGuard</code>、<code>HandlerResponseOnce</code>、<code>HTTPDateFormatter</code>），完成过 NSLock → actor 重构。</p>
 <p><strong>面试一句话</strong>：见 <a href="../jobs/面试题库-中英双语.md">面试题库 B1</a> 与 <a href="简历条目-详细内容速查.md">BearHttpServer 相关条目</a>。</p>
 <p><strong>详情（面试官追问时这样展开）</strong>：</p>
 <ul>
@@ -714,7 +713,7 @@ if let etag { request.setValue(etag, forHTTPHeaderField: "If-Range") }</code></p
 <ul>
 <li><strong>URLSession</strong>：系统网络栈，适合常规 HTTPS 请求，复用代理与证书策略；</li>
 <li><strong>Network.framework / NWListener</strong>：更细的连接控制与 TLS 配置，适合自己实现协议的服务端场景；</li>
-<li><strong>HTTP/1.1 实现</strong>：<a href="../../BearHttpServer/">BearHttpServer</a> 从零实现——keep-alive、Content-Length、chunked 编解码、<code>Expect: 100-continue</code>、HEAD 无 body；</li>
+<li><strong>HTTP/1.1 实现</strong>：<a href="../../BearHttpServer">BearHttpServer</a> 从零实现——keep-alive、Content-Length、chunked 编解码、<code>Expect: 100-continue</code>、HEAD 无 body；</li>
 <li><strong>SQLite / CoreData 多线程与迁移</strong>：读写队列分离 / WAL 模式，CoreData 用 <code>viewContext</code> 主线程读 + <code>performBackgroundTask</code> 后台写，通过 <code>objectID</code> 跨上下文；轻量迁移处理加字段，复杂变更用 MappingModel。</li>
 </ul>
 <p><strong>面试一句话</strong>：见 <a href="../jobs/面试题库-中英双语.md">面试题库 B4</a> 与本文档 §2「人寿 App 的网络层」。</p>
@@ -732,8 +731,8 @@ if let etag { request.setValue(etag, forHTTPHeaderField: "If-Range") }</code></p
 <ul>
 <li><strong>CocoaPods / 私有 Pod</strong>：组件通过私有 Spec 仓库分发，业务侧声明依赖版本即可接入；</li>
 <li><strong>Git Hooks</strong>：<code>pre-commit</code> / <code>commit-msg</code> 做提交门禁；</li>
-<li><strong>SwiftPM / GitHub Actions CI</strong>：依赖管理与自动化验证，<a href="../../BearHttpServer/">BearHttpServer</a> 的 CI 跑 <code>swift test</code> + <code>xcodebuild</code>；</li>
-<li><strong>Swift Testing</strong>：Apple 的新测试框架，<code>@Test</code> + <code>#expect</code>，替代 XCTest；<a href="../../BearHttpServer/">BearHttpServer</a> 有 92 个用例；</li>
+<li><strong>SwiftPM / GitHub Actions CI</strong>：依赖管理与自动化验证，<a href="../../BearHttpServer">BearHttpServer</a> 的 CI 跑 <code>swift test</code> + <code>xcodebuild</code>；</li>
+<li><strong>Swift Testing</strong>：Apple 的新测试框架，<code>@Test</code> + <code>#expect</code>，替代 XCTest；<a href="../../BearHttpServer">BearHttpServer</a> 有 92 个用例；</li>
 <li><strong>SwiftLint</strong>：静态代码规范检查，纳入 CI 门禁。</li>
 </ul>
 <p><strong>面试一句话</strong>：「组件化靠语义化版本 + 门禁 + 一键发布，质量靠单测 + CI + 规范检查——AI 辅助产出也必须过同一套门禁，不因其来自 AI 就降低标准。」</p>
@@ -1509,12 +1508,153 @@ ComplexRowView().drawingGroup()</code></pre>
 <li><strong>独立交付意味着什么</strong>：从需求对齐、页面实现到联调提审自己闭环，不依赖后端单独排期；蓝牙能力复用上面那套自定义协议，社区模块做内容流与互动，个人中心做账号与设置。小程序的约束是包体积和启动速度，资源按需分包、首屏只加载必要页面。</li>
 </ul>
 <hr>
-<h2 id="early-s6">6. 高频追问与答案</h2>
+<h2 id="early-s6">6. 健康类 App：曲线图表与蓝牙设备连接</h2>
+<p><strong>场景</strong>：健康类 App 的发现频道、轻断食与个人中心，要展示多组随时间变化的指标曲线，并与穿戴设备通过 BLE 连接取数。</p>
+<p><strong>做法（图表）</strong>：</p>
+<ul>
+<li><strong>数据抽稀</strong>：按可见区间和屏幕像素密度抽稀，避免「一个数据点一个视图」；</li>
+<li><strong>复用绘制层</strong>：一条曲线对应一个 <code>CAShapeLayer</code>，更新时只重算变化区间的 <code>path</code>，不整图重建；</li>
+<li><strong>坐标与刻度独立算</strong>：横轴时间范围、纵轴量程变化只更新变换和刻度，不重建数据源；</li>
+<li><strong>动画走系统能力</strong>：用 <code>CABasicAnimation</code> 改 <code>path</code> / <code>strokeEnd</code>，不逐帧手动刷新；</li>
+<li><strong>手势只改可视区间</strong>：缩放 / 平移改的是区间参数，触发一次重绘，不搬动视图。</li>
+</ul>
+<p><strong>示例代码（抽稀 + 复用绘制层）</strong>：</p>
+<pre><code class="language-swift">import UIKit
+
+/// 按像素列抽稀：每个桶保留最小 / 最大两个点，压掉数据量但不丢尖峰
+func thinned(_ points: [CGPoint], pixelWidth: CGFloat) -&gt; [CGPoint] {
+    guard pixelWidth &gt; 0, points.count &gt; Int(pixelWidth) else { return points }
+    let bucketSize = max(1, Int(ceil(Double(points.count) / Double(pixelWidth))))
+    var result: [CGPoint] = []
+    result.reserveCapacity(Int(pixelWidth) * 2)
+
+    for start in stride(from: 0, to: points.count, by: bucketSize) {
+        let slice = points[start..&lt;min(start + bucketSize, points.count)]
+        guard let low = slice.min(by: { $0.y &lt; $1.y }),
+              let high = slice.max(by: { $0.y &lt; $1.y }) else { continue }
+        // 同一像素列内按 x 排序，保证连线不回折
+        for point in [low, high].sorted(by: { $0.x &lt; $1.x }) {
+            result.append(point)
+        }
+    }
+    return result
+}
+
+/// 只更新这条曲线的 path，图层数量不随数据量增长
+func updatePath(_ layer: CAShapeLayer, points: [CGPoint]) {
+    guard points.count &gt; 1 else { layer.path = nil; return }
+    let path = UIBezierPath()
+    path.move(to: points[0])
+    for point in points.dropFirst() { path.addLine(to: point) }
+    layer.path = path.cgPath
+}</code></pre>
+<blockquote><p>实际项目里 <code>points</code> 已经在坐标变换后传入；追加数据时只重算尾部区间，历史 path 不动。</p></blockquote>
+<p><strong>做法（蓝牙）</strong>：</p>
+<ul>
+<li><code>CBCentralManager</code> 扫描时按 Service UUID / 广播里的厂商标识过滤，避免把无关设备列出来；</li>
+<li>连接后 <code>discoverServices</code> / <code>discoverCharacteristics</code>，按约定 UUID 找到数据与配置特征，订阅 <code>notify</code>；</li>
+<li>数据按帧解析（帧头 / 长度 / 校验 / 载荷），按序号重组，异常帧丢弃并请求重发；</li>
+<li>断连按状态机重连，区分「用户主动断开」和「意外断开」，后者才自动重试；</li>
+<li>App 进后台用 State Preservation &amp; Restoration（<code>CBCentralManagerOptionRestoreIdentifierKey</code> + <code>willRestoreState</code>）保留连接状态；</li>
+<li>蓝牙权限被拒时给明确引导，不静默失败。</li>
+</ul>
+<p><strong>示例代码（BLE 连接与订阅）</strong>：</p>
+<pre><code class="language-swift">import CoreBluetooth
+
+final class HealthBLECentral: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
+    private var central: CBCentralManager!
+    private var peripheral: CBPeripheral?
+    private var intentionalDisconnect = false
+    private let serviceUUID = CBUUID(string: "180D")
+    private let notifyUUID = CBUUID(string: "2A37")
+
+    func start() {
+        central = CBCentralManager(
+            delegate: self,
+            queue: .main,
+            options: [CBCentralManagerOptionRestoreIdentifierKey: "health.ble.central"]
+        )
+    }
+
+    func centralManagerDidUpdateState(_ central: CBCentralManager) {
+        guard central.state == .poweredOn else { return }
+        // 只扫目标服务，避免把周围无关设备列出来
+        central.scanForPeripherals(withServices: [serviceUUID])
+    }
+
+    func centralManager(_ central: CBCentralManager,
+                        didDiscover peripheral: CBPeripheral,
+                        advertisementData: [String: Any],
+                        rssi RSSI: NSNumber) {
+        self.peripheral = peripheral
+        central.stopScan()
+        central.connect(peripheral)
+    }
+
+    func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
+        peripheral.delegate = self
+        peripheral.discoverServices([serviceUUID])
+    }
+
+    func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
+        guard let service = peripheral.services?.first(where: { $0.uuid == serviceUUID }) else { return }
+        peripheral.discoverCharacteristics([notifyUUID], for: service)
+    }
+
+    func peripheral(_ peripheral: CBPeripheral,
+                    didDiscoverCharacteristicsFor service: CBService,
+                    error: Error?) {
+        guard let characteristic = service.characteristics?.first(where: { $0.uuid == notifyUUID }),
+              characteristic.properties.contains(.notify) else { return }
+        peripheral.setNotifyValue(true, for: characteristic)
+    }
+
+    func peripheral(_ peripheral: CBPeripheral,
+                    didUpdateValueFor characteristic: CBCharacteristic,
+                    error: Error?) {
+        guard let data = characteristic.value else { return }
+        parse(data)
+    }
+
+    func centralManager(_ central: CBCentralManager,
+                        didDisconnectPeripheral peripheral: CBPeripheral,
+                        error: Error?) {
+        guard !intentionalDisconnect else { return }
+        // 意外断开：进入重连状态机，退避后重试
+    }
+
+    func centralManager(_ central: CBCentralManager, willRestoreState dict: [String: Any]) {
+        guard let restored = dict[CBCentralManagerRestoredStatePeripheralsKey] as? [CBPeripheral],
+              let connected = restored.first(where: { $0.state == .connected }) else { return }
+        self.peripheral = connected
+        connected.delegate = self
+    }
+
+    private func parse(_ data: Data) {
+        // 按协议拆帧：帧头 / 长度 / 校验 / 载荷；校验失败丢弃并请求重发
+    }
+}</code></pre>
+<blockquote><p>示例只演示「扫描过滤 → 连接 → 发现服务/特征 → 订阅 → 收数据」主链路；重连退避、帧重组和 OTA 要按实际硬件协议补。</p></blockquote>
+<p><strong>面试一句话</strong>：图表是「抽稀 + 复用绘制层 + 增量刷新」，蓝牙是「过滤扫描 + 特征订阅 + 帧解析 + 重连状态机」，两者都不靠堆视图或轮询。</p>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>图表点数太多怎么处理</strong>：先按屏幕像素密度定采样上限——一个像素列最多保留一个极值点（最大 / 最小），这样既压掉数据量又不丢尖峰；再只对可见区间抽稀，缩放后重新采样，而不是一次性把全量数据画完。</li>
+<li><strong>为什么不用一个点一个 View</strong>：视图数量会随数据量线性膨胀，布局和合成都变慢；<code>CAShapeLayer</code> 一条曲线一个层，点数只影响 path 计算，不影响图层数量。</li>
+<li><strong>增量刷新怎么做</strong>：新数据到达时只重算变化区间的 path，历史区间不动；如果只是追加尾部，直接把新点接到 path 末尾，避免整条曲线重绘。</li>
+<li><strong>蓝牙为什么要先过滤再连接</strong>：周围设备可能很多，全量连接既慢又容易连错；用 Service UUID 或广播厂商标识先筛出目标设备，再让用户选择或自动连接。</li>
+<li><strong>特征 ID 怎么确定</strong>：按硬件协议约定的 Service / Characteristic UUID 查找，不靠遍历顺序猜；订阅前确认特征支持 <code>notify</code>，否则读不到持续数据。</li>
+<li><strong>断连重连怎么做</strong>：维护连接状态机（未连接 / 扫描中 / 连接中 / 已连接 / 重连中），意外断开才进入重连并做退避；用户主动断开不自动重连，避免「关了还自己连回来」。</li>
+<li><strong>后台连接怎么保持</strong>：声明蓝牙后台模式，用系统状态恢复机制在 App 被系统回收后恢复 central 状态；恢复时重新绑定已连接的外设，不重新走一遍扫描。</li>
+</ul>
+<hr>
+<h2 id="early-s7">7. 高频追问与答案</h2>
 <p><strong>Q：消息去重怎么做？</strong> A：服务端给每条消息唯一 ID，客户端用本地集合去重；重连后按 ID 合并增量，避免重复渲染。</p>
 <p><strong>Q：为什么首屏要先读本地快照？</strong> A：网络请求有延迟，直接等数据会白屏。快照让首屏立即有内容，再用增量推送校正到最新，用户体验和性能都更好。</p>
 <p><strong>Q：蓝牙 OTA 升级的难点？</strong> A：扫描过滤找目标设备、特征 ID 的确定与订阅、升级包的可靠传输与断点处理——需要和硬件端约定完整协议。</p>
+<p><strong>Q：图表数据点很多，怎么保证流畅？</strong> A：按像素密度抽稀（一个像素列保留极值点），只画可见区间；一条曲线一个 <code>CAShapeLayer</code>，更新只重算变化区间的 path，不为每个点建视图。</p>
+<p><strong>Q：蓝牙连接不稳定怎么处理？</strong> A：扫描阶段先按 Service UUID / 厂商标识过滤；连接后按状态机管理，只有意外断开才退避重连，用户主动断开不自动连回；后台用状态恢复机制保住连接。</p>
 <hr>
-<h2 id="early-s7">相关</h2>
+<h2 id="early-s8">相关</h2>
 <ul>
 <li>面试题库 A3 / B4 / B3：<a href="../jobs/面试题库-中英双语.md">面试题库-中英双语.md</a></li>
 <li>简历条目速查：<a href="简历条目-详细内容速查.md">简历条目-详细内容速查.md</a></li>

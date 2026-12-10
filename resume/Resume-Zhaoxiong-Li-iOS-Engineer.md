@@ -61,7 +61,7 @@
 
 **Mar 2020 – Aug 2021 ｜ Shenzhen**
 
-- Built Discover, fasting and profile modules for Huawei Health with chart drawing, animations, localization and Bluetooth connectivity.
+- Built Discover, fasting and profile modules for Huawei Health; independently delivered multi-series charts (pixel-density thinning, reusable shape layers, incremental path updates), animations and localization; implemented BLE scan filtering, characteristic subscription, frame parsing and reconnect handling with CoreBluetooth.
 - Revamped WeLink messaging (1:1 / group chats, forward, recall, quoted replies) with read receipts, unread badges and message statistics; handled reconnect, offline compensation and dedup, plus multi-threaded database access and schema migration.
 
 ### Rongyi Technology — iOS Engineer
