@@ -45,6 +45,7 @@
 - **Crypto 怎么落地**：AES 对称加密用系统的 `CCCryptorCreateWithMode` 创建加密器，按块 `CCCryptorUpdate` + `CCCryptorFinal` 分段处理，输出缓冲预留一个 AES 块大小；密钥用 `SecRandomCopyBytes` 随机生成、存 Keychain、不硬编码。RSA 侧每个操作前先用 `SecKeyIsAlgorithmSupported` 校验算法与用途，再走 `SecKeyCreateEncryptedData / SecKeyCreateDecryptedData / SecKeyCreateSignature / SecKeyVerifySignature`；加密用 OAEP（`kSecKeyAlgorithmRSAEncryptionOAEPSHA256`），签名用 PKCS1v15（`kSecKeyAlgorithmRSASignatureMessagePKCS1v15SHA256`）。PEM 证书解析用正则去掉头尾标记后做 Base64 解码，DER 则直接读字节；算法常量全用系统常量，避免自造实现。
 - **AntiCapture 怎么落地**：监听截屏通知做事后告警，敏感页在 `applicationWillResignActive` 时盖一层安全遮罩（SwiftUI 用 `UIViewRepresentable` 桥接），回前台再移除；要说清边界——防不住越狱/外接录屏，定位是抬高门槛 + 满足合规，不是绝对防护。
 - **QRCode 的 GBK 解码怎么做**：系统默认按 UTF-8 解码二维码字节流，遇到 GBK 内容会得到乱码或失败；做法是保留扫描出的原始字节，按约定的 `CFStringEncoding`（GBK / GB18030）重新解码，仍失败则通过 `decodeStringFailed` 回调把原始 model 抛给业务兜底；多码同屏识别靠一次扫描返回多个结果，物件识别用元数据里的坐标/类型区分。
+- **乱码根因与内容还原（排查实录）**：同事反馈扫码乱码、微信也提示无法识别但「复制」出来文字正确，判断是编码问题；难点在于系统接口只给**纠错后的数据**，需按二维码编码规则（模式指示 → 字符长度 → 按模式编码 → 结束符 / 对齐 / 填充）自行从比特流还原内容数据——关键是「从任意 bit 偏移读取任意长度数值」（`readBitsWithOffset:length:`）；网上示例只支持 Byte 模式，我补齐了 Numeric / Alphanumeric / Byte 三种模式的解码；还原后用 `GB_18030_2000` 成功解码，组件化时先探测 GBK、命中则用 GBK 解码，否则走 UTF-8。
 - **扫码的自动变焦与弱光 / 发热降频怎么做**：双输出——系统元数据输出负责常规码识别，视频帧输出交给端侧识别库做二维码物件检测；原生 descriptor 里能取到纠错后的原始字节再按编码解码。自动变焦是端侧给出候选码四角点 → 换算成预览层坐标 → 码过小或过大且位于画面中间时，连续命中两次后用 `rampToVideoZoomFactor` 平滑拉近；用户手动 pinch 缩放过就不再自动变焦，缩放后 1 秒内也暂停检测。弱光用 `CIAreaAverage` 取画面平均亮度，连续多次低于阈值才回调，避免单帧抖动误报；设备发热或扫描超过一定时长就放宽检测间隔来降频省电。多码场景用 0.2 秒窗口聚合结果，数量稳定后再显示可点选的位置按钮。
 - **Agreement 滚动到底校验怎么做**：用 PDFKit 渲染协议，监听 scrollView 的 contentOffset，到底部（末尾一页可见且滚动到阈值）才允许「确认已阅读」按钮可点；原生确认动作通过 JS 桥接暴露给 H5，H5 页面也能触发原生校验。
 - **手写签名怎么做**：自定义 View 用 `CGMutablePathRef` 记录笔迹，`touchesMoved` 时取上一个点与当前点的中点，用二次贝塞尔（`addQuadCurveToPoint`）把折线抹平，`drawRect` 里描边渲染。导出图片时先取笔迹 boundingBox 与画布求交，支持两种尺寸口径——整块画布尺寸，或笔迹尺寸向外扩一个线宽；用 `UIGraphicsImageRenderer` 把 layer 渲染出来。重签即重建路径；还做了无障碍：滑入 / 滑出画布边界时用 `UIAccessibilityAnnouncementNotification` 播报提示。
@@ -200,6 +201,119 @@ A：系统默认的字符串解码按 UTF-8，遇到 GBK 编码的二维码内�
 - **内存监控**：App 内存取 `phys_footprint`（比 resident size 更接近真实占用），系统可用内存按「空闲页 + 非活跃页」估算；
 - **命名空间式扩展**：给系统类型（UIApplication / FileManager / String / UIImage / Data / UIColor / UIView / URLComponents / HTTPCookie / HTTPURLResponse 等）加能力时，统一挂在一个包装器上而不是直接给系统类加方法，避免与三方库或未来系统 API 冲突；
 - **UI 便捷**：多 Scene 下找 keyWindow、present 时沿 `presentedViewController` 链找到最上层控制器再弹、按边批量建约束、从 Nib 创建视图时自动去掉 Swift 命名空间前缀。
+
+---
+
+## 8. 扫码组件：二维码识别与乱码排查
+
+> 这一节把散落在 §2 / §3 的扫码要点集中成独立章节，面试被问到「扫码组件 / 二维码 SDK」时按本节回答。已脱敏——不含客户名称、内部仓库名、业务接口与具体项目代号。
+
+### 8.1 能力范围与采集链路
+
+**对外能力**：多码同屏识别、二维码物件识别、GBK / GB18030 内容解码、端侧自动变焦、弱光与发热降频、解码失败回调兜底。
+
+**采集链路（双输出）**：
+
+- `AVCaptureMetadataOutput`（系统元数据输出）：常规码识别，descriptor 里能取到纠错后的原始字节；
+- `AVCaptureVideoDataOutput`（视频帧输出）：交给端侧识别库做二维码物件检测，给出候选码的四角点与类型；
+- 两条链路结果在组件内聚合，对外走统一 facade + 回调契约，不把系统 API 细节漏给业务侧。
+
+**定位**：早期命名不提；面试按「扫码 SDK」讲，能力边界是二维码识别 + 物件识别 + 内容解码。
+
+### 8.2 乱码排查实录（核心难点）
+
+按「现象 → 判断 → 难点 → 还原 → 解码」讲，这是一道能体现底层功力的题。
+
+- **现象**：同事反馈用扫码组件扫二维码出现乱码；拿同事给的码复现成功。用微信扫也提示无法识别，但下方「复制」按钮粘出来的文字是正确的。
+- **判断**：微信能复制出正确文字，说明码本身没问题，问题在解码——系统默认按 UTF-8 解码，遇到 GBK 内容会乱码或失败。
+- **难点**：要用别的编码重解，得先拿到文字的二进制数据；但系统接口只给**纠错后的数据**，拿不到原始内容字节。于是只能从纠错码流里按二维码编码规则把内容数据还原出来。
+- **还原过程**（见下方流程图）：生成共 9 步（纠错等级 → 最小版本 → 模式指示 → 字符长度 → 按模式编码 → 循环 → 结束符 → 对齐 → 填充），还原只需处理第 3–7 步；关键是**从任意 bit 偏移读取任意长度数值**（bit 而非 byte）。网上示例只支持 Byte 模式，我补齐了 Numeric / Alphanumeric / Byte 三种模式的解码——同事那张码恰好三种模式都包含。
+
+```mermaid
+flowchart TB
+    A["系统接口只给纠错后数据"] --> B["按 QR 编码规则还原内容<br/>生成 9 步中只处理第 3–7 步"]
+    B --> C["readBitsWithOffset<br/>从任意 bit 偏移读任意长度"]
+    C --> D{"读 4 bit 模式指示"}
+    D -->|Numeric| E1["数字压缩解码<br/>每 3 个数字 → 10 bit"]
+    D -->|Alphanumeric| E2["45 字符表解码<br/>每 2 字符 → 11 bit"]
+    D -->|Byte| E3["字节解码<br/>每字节 → 8 bit"]
+    E1 --> F["读字符长度指示<br/>按模式还原内容段"]
+    E2 --> F
+    E3 --> F
+    F --> G{"还有下一段？"}
+    G -->|是，循环第 3–5 步| D
+    G -->|否，遇结束符| H["拼出完整内容字节流"]
+    H --> I{"UTF-8 字节规则校验"}
+    I -->|合法| J["UTF-8 解码"]
+    I -->|不合法| K["GBK / GB18030 解码"]
+    J --> L["正确文字"]
+    K --> L
+```
+- **解码**：还原出内容字节后用 `GB_18030_2000` 成功解出文字；组件化时先探测 GBK、命中则用 GBK 解码，否则走 UTF-8。
+
+**bit 读取的骨架（脱敏示例）**：
+
+```objc
+// 从任意 bit 偏移读取任意长度的数值（二维码码字解析的基础）
+- (NSUInteger)readBitsWithOffset:(NSUInteger)offset length:(NSUInteger)length {
+    if (length == 0 || offset + length > self.length * 8) { return 0; }
+    const uint8_t *bytes = self.bytes;
+    uint64_t result = 0;
+    for (NSUInteger i = 0; i < length; i++) {
+        NSUInteger byteIndex = (offset + i) / 8;
+        NSUInteger bitIndex  = (offset + i) % 8;
+        uint8_t bit = (bytes[byteIndex] >> (7 - bitIndex)) & 1;
+        result = (result << 1) | bit;
+    }
+    return result;
+}
+```
+
+### 8.3 解码策略与失败兜底
+
+- **探测顺序**：先按 UTF-8 字节规则校验（首字节前缀 + 续字节 `10xxxxxx`），不合法再按 GBK 双字节规则校验，命中哪个用哪个解——比「先试 UTF-8 失败再试 GBK」更准，不会把 GBK 内容解成乱码（与 §7.5 的编码探测是同一套思路）。
+- **指定编码重解**：保留字节流，按约定的 `CFStringEncoding`（GBK / GB18030）重新解码。
+- **失败兜底**：仍失败则通过 `decodeStringFailed` 回调把原始 model 抛给业务层处理，不静默丢结果、不返回半解码内容。
+
+### 8.4 采集体验与稳定性
+
+- **自动变焦**：端侧给出候选码四角点 → 换算成预览层坐标 → 码过小或过大且位于画面中间时，连续命中两次后用 `rampToVideoZoomFactor` 平滑拉近；用户手动 pinch 缩放过就不再自动变焦，缩放后 1 秒内也暂停检测。
+- **弱光判定**：用 `CIAreaAverage` 取画面平均亮度，连续多次低于阈值才回调，避免单帧抖动误报。
+- **发热 / 超时降频**：设备发热或扫描超过一定时长就放宽检测间隔来降频省电。
+- **多码聚合**：0.2 秒窗口聚合结果，数量稳定后再显示可点选的位置按钮。
+
+### 8.5 高频追问与面试一句话
+
+**Q：为什么系统解不出来、微信「复制」却能拿到正确文字？**
+A：微信识别出的字符串同样按 UTF-8 解是乱的，但它保留了原始字节并尝试其它编码解码，「复制」走的就是这条重解链路。我们做的是同一件事——拿到原始字节后按 GBK / GB18030 重解。
+
+**Q：为什么要自己实现 bit 读取，不能按字节解吗？**
+A：二维码的内容段不是按字节对齐的，模式指示符固定 4 bit，字符长度指示符按模式与版本分 8 / 9 / 10 / 11 / 12 / 13 / 14 / 16 bit 几档（见 §8.6），必须能在任意 bit 偏移读任意长度；按字节读会把模式位和长度位错位，内容段起点就找错了。
+
+**Q：网上示例为什么不够用？**
+A：网上示例基本只覆盖 Byte 模式；真实码里会出现 Numeric（数字压缩编码）和 Alphanumeric（45 字符集两字符压一字节），不补齐这两种模式，混合模式的码就还原不对。
+
+**面试一句话**：「扫码乱码的根因是编码而非码本身——系统默认按 UTF-8，且只给纠错后数据；我按 QR 编码规则从比特流还原内容，补齐 Numeric / Alphanumeric / Byte 三种模式和 bit 级读取，再按 GBK / GB18030 探测解码，失败走回调兜底；采集侧用元数据 + 视频帧双输出做多码、物件识别、自动变焦和弱光 / 发热降频。」
+
+### 8.6 编码规则依据（面试被追问规则时查）
+
+规则来源：[Thonky QR Code Tutorial · Data Encoding](https://www.thonky.com/qr-code-tutorial/data-encoding)（QR 数据编码的标准流程，本节还原过程即按其逆序实现）。
+
+- **完整编码 9 步**：选纠错等级（L 7% / M 15% / Q 25% / H 30%）→ 定最小版本（v1 21×21，每版 +4，至 v40 177×177）→ 加模式指示符 → 加字符长度指示符 → 按模式编码 → 循环 → 加结束符 → 对齐字节 → 填充字节。
+- **模式指示符（4 bit）**：Numeric `0001` / Alphanumeric `0010` / Byte `0100` / Kanji `1000` / ECI `0111`。
+- **字符长度指示符位数**（按版本分档，这是 bit 读取必须不定长的原因）：
+
+  | 版本 | Numeric | Alphanumeric | Byte | Kanji |
+  |---|---|---|---|---|
+  | 1–9 | 10 bit | 9 bit | 8 bit | 8 bit |
+  | 10–26 | 12 bit | 11 bit | 16 bit | 10 bit |
+  | 27–40 | 14 bit | 13 bit | 16 bit | 12 bit |
+
+- **每段编码位数**：Numeric 每 3 个数字 → 10 bit（不足 3 个分别 7 / 4 bit）；Alphanumeric 每 2 字符 → 11 bit（单个 6 bit）；Byte 每字节 8 bit；Kanji 每字 13 bit。
+- **结束与填充**：结束符最多 4 个 `0`（剩余不足 4 位时只补所需位数）→ 补 `0` 对齐到 8 bit 边界 → 仍不足则交替填充 `11101100`(0xEC) / `00010001`(0x11) 直到填满容量。还原时这些尾部填充要在结束符处截断，不能当内容解。
+- **上限参考**：40-L 最大容量 Numeric 7089 / Alphanumeric 4296 / Byte 2953 / Kanji 1817 字符；纠正级别越高容量越小。
+
+> 面试纪律：能讲清「4 bit 模式 + 分档长度指示 + 按模式编码 + 结束符截断」即可，具体表格数字记不住就说是按 QR 规范查表，不要现场编。
 
 ---
 

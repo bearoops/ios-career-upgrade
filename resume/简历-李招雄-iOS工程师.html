@@ -59,7 +59,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <li><strong>架构与判断层</strong>：从 0 到 1 的 Hybrid 容器与 8 个 SDK 设计；MVVM / Repo-Request-Response 分层、<strong>协议化 TDD</strong>（协议 + 测试替身注入）、Swift Concurrency（actor / async-await）并发状态治理；模块化（Framework / XCFramework / SwiftPM）、性能取舍（首屏快照、懒加载预加载）。<a class="jump" href="详情速查.html#arch-s1">详情</a></li>
 <li><strong>AI 协作质量门禁</strong>：<code>spec → plan → code</code> 工作流——<strong>AI 只负责改写与补全，内容与判断由我提供</strong>，每条产出都逐条改到能讲清取舍；<strong>变异测试验证断言有效性</strong>、P0/P1/P2 上线就绪审查；Git Hooks + CI + 自动化测试框架（覆盖率 60%）。<a class="jump" href="详情速查.html#eng-s4">详情</a></li>
 <li><strong>跨端与基础</strong>：Flutter 3.50 / Dart 3.14、SwiftUI / UIKit、Hybrid 容器与 JSBridge（25+ 能力）、离线包多版本与秒级回滚；Objective-C / JS / TS / Python 协作；SQLite / CoreData、URLSession / Network.framework。<a class="jump" href="详情速查.html#hybrid-s1">详情</a></li>
-<li><strong>多媒体</strong>：PDFKit、AVFoundation、二维码识别（多码 / GBK 解码）。</li>
+<li><strong>多媒体</strong>：PDFKit、AVFoundation；二维码识别 SDK（多码同屏 / 物件识别）；<strong>扫码乱码排查</strong>：系统仅返回纠错后数据，自行按 bit 从比特流还原内容（补齐 Numeric / Alphanumeric / Byte 三种模式解码），再按 GBK / GB18030 探测解码、否则 UTF-8，失败走回调兜底。<a class="jump" href="详情速查.html#components-s8">详情</a></li>
 </ul>
 <h2>工作经历</h2>
 <h3>港中银前端架构项目 · iOS / 负责人 / 前端架构师 / 主程</h3>
