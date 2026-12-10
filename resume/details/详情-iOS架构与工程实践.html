@@ -218,6 +218,88 @@ a:hover{color:var(--accent)}
 </ul>
 <p><strong>面试一句话</strong>：「Framework 是打包形式，静态 / 动态是链接方式。静态库链接进可执行文件、启动快但多 target 会重复；动态库运行时加载、可共享但增加 dyld 开销且必须 Embed &amp; Sign。选型看使用范围和分发方式，XCFramework 只是多平台容器，不改变链接方式。」</p>
 
+<h4>静态库依赖传递：A 依赖 base 时 App 需要什么</h4>
+<p><strong>先纠正一个常见误解</strong>：打包静态 <code>A.framework</code> 时，<strong>不会把 <code>base</code> 的内容复制进 A</strong>。静态库产物是 ar 归档，Xcode 只把 A 自己的 <code>.o</code> 打进去，对 <code>base</code> 的引用会留成<strong>未定义符号</strong>；<code>base</code> 仍然是一个独立的链接依赖。</p>
+<p>只有两种情况会把 <code>base</code> 的代码并进 A：</p>
+<ul>
+<li>A 是<strong>动态库</strong>，且内部静态链接了 <code>base</code>；</li>
+<li>手工用 <code>libtool -static</code> 合并归档，或最终链接时用 <code>-force_load</code> 强制装入。</li>
+</ul>
+<p>普通静态 framework 不属于这两种。</p>
+<p><strong>只加 <code>base.h</code> 会发生什么</strong>：</p>
+<table><thead><tr><th>阶段</th><th>结果</th></tr></thead><tbody>
+<tr><td>编译</td><td>可能过——只要 A 的公开头文件没有暴露 <code>base</code> 类型</td></tr>
+<tr><td>链接</td><td><strong>失败</strong>：<code>Undefined symbols for architecture arm64</code>，缺的是 <code>base</code> 里的实现</td></tr>
+<tr><td>运行</td><td>即使侥幸链接过，App 调用 base API 也会缺实现</td></tr>
+</tbody></table>
+<p><strong>App 到底需要什么</strong>：</p>
+<table><thead><tr><th>场景</th><th>需要 base 头文件</th><th>需要 base 二进制</th></tr></thead><tbody>
+<tr><td>A 的公开 API 不暴露 base 类型，A 未合并 base</td><td>不需要</td><td><strong>需要</strong>（链接）</td></tr>
+<tr><td>A 的公开 API 暴露了 base 类型（如 <code>BaseView *</code>）</td><td><strong>需要</strong></td><td><strong>需要</strong></td></tr>
+<tr><td>A 是动态库，内部静态链接了 base</td><td>视 API 是否暴露</td><td>不需要（base 已在 A 内）</td></tr>
+<tr><td>A 静态库用 <code>libtool</code> 合并了 base</td><td>视 API 是否暴露</td><td>不需要，但<strong>不能再链 base</strong>，否则 duplicate symbol</td></tr>
+</tbody></table>
+<p><strong>正确做法</strong>：</p>
+<ol>
+<li>App 同时链接 <code>A.framework</code> 和 <code>base.framework</code>；</li>
+<li>只有 App 直接调用 base API，或 A 的公开头文件里出现 base 类型时，才需要把 base 的头文件 / module 暴露给 App；</li>
+<li>想让 App 不感知 base：把 A 做成动态库并在内部静态链接 base，或用 <code>libtool</code> 合并归档——后者要确保 App 不再单独链接 base。</li>
+</ol>
+<pre><code class="language-bash"># 合并两个静态库（谨慎：合并后 App 不能再单独链接 base）
+libtool -static -o AWithBase.a A.a base.a</code></pre>
+<p><strong>一句话</strong>：静态库之间不会自动合并依赖。<code>base.h</code> 只解决「编译时认识类型」，链接时仍然需要 <code>base</code> 的二进制；要么让 App 链接 base，要么把 base 真正并进 A，二者不能混。</p>
+
+<h4>四种组合：base 与 A 的动静态组合</h4>
+<p>先看总表（假设 A 的公开 API 不暴露 base 类型；如果暴露，四种组合都要额外给 App 提供 base 头文件）：</p>
+<table><thead><tr><th>A</th><th>base</th><th>base 代码最终在哪</th><th>App 链接 base？</th><th>App 嵌入 base？</th><th>运行时</th></tr></thead><tbody>
+<tr><td>静态</td><td>静态</td><td>App 可执行文件（链接器从 base 归档抽取）</td><td><strong>是</strong></td><td>否</td><td>无 dyld，随 App 启动</td></tr>
+<tr><td>动态</td><td>静态</td><td><strong>A 的 dylib 内部</strong>（构建 A 时链进去）</td><td>否</td><td>否（只嵌 A）</td><td>dyld 只加载 A</td></tr>
+<tr><td>静态</td><td>动态</td><td>base 的 dylib</td><td><strong>是</strong></td><td><strong>是</strong></td><td>dyld 加载 base</td></tr>
+<tr><td>动态</td><td>动态</td><td>各自的 dylib</td><td><strong>是</strong></td><td><strong>是（A 和 base 都嵌）</strong></td><td>dyld 加载 A 和 base</td></tr>
+</tbody></table>
+<p><strong>组合 1：A 静态 + base 静态</strong></p>
+<ul>
+<li>A 的归档里只有 A 的 <code>.o</code>，对 base 的引用是未定义符号；</li>
+<li>App 链接时同时给 <code>A.framework</code> 和 <code>base.framework</code>，链接器按需从 base 归档抽 <code>.o</code>；</li>
+<li>如果 App 自己也用 base，链接的是同一份归档，不会重复；</li>
+<li>如果 A 事先用 <code>libtool</code> 合并了 base，App <strong>不能再链 base</strong>，否则 duplicate symbol。</li>
+</ul>
+<p><strong>组合 2：A 动态 + base 静态</strong></p>
+<ul>
+<li>构建 A 时，base 的 <code>.o</code> 被链接进 A 的 Mach-O，base 代码成为 A 的一部分；</li>
+<li>App 只需要嵌入并签名 A，<strong>不需要 base 的二进制</strong>；</li>
+<li>但 base 的符号在 A 里是否可见，取决于导出设置；如果 App 也要直接调 base API，要么 A 通过 umbrella header / modulemap 把 base 重新导出，要么 App 再链一份 base——后者会出现两份 base 代码，ObjC 类会报 <code>Class ... is implemented in both ...</code>；</li>
+<li>头文件仍然按「A 的公开 API 是否暴露 base 类型」决定。</li>
+</ul>
+<p><strong>组合 3：A 静态 + base 动态</strong></p>
+<ul>
+<li>A 的归档对 base 的引用是未定义符号，最终由 App 链接时解析；</li>
+<li>App 必须同时链接并<strong>嵌入 base.framework</strong>，否则启动时 dyld 找不到镜像；</li>
+<li>base 需要独立签名；A 的代码则进 App 可执行文件，不单独签；</li>
+<li>如果 App 不直接用 base，只是 A 内部依赖，也仍然要嵌 base——因为 A 是静态的，没有自己的 dylib 去带依赖。</li>
+</ul>
+<p><strong>组合 4：A 动态 + base 动态</strong></p>
+<ul>
+<li>A 的 dylib 里有 <code>LC_LOAD_DYLIB</code> 指向 base，运行时由 dyld 解析；</li>
+<li>App 必须同时嵌入并签名 A 和 base，且两者的 <code>@rpath</code> 要能对上；</li>
+<li>base 的版本要满足 A 的兼容要求，升级 base 时要做回归；</li>
+<li>如果 App 又静态链了一份 base，同样会出现两份实现，不要混。</li>
+</ul>
+<p><strong>最容易踩的坑</strong>：</p>
+<ul>
+<li>A 动态 + base 静态，App 又链 base 静态 → 两份 base，重复类/重复符号；</li>
+<li>A 静态合并了 base，App 又链 base → duplicate symbol；</li>
+<li>A 静态 + base 动态，App 忘了嵌 base → <code>dyld: Library not loaded</code>；</li>
+<li>A 动态 + base 动态，只嵌 A 没嵌 base → 同样 dyld 找不到；</li>
+<li>把「头文件能编译」当成「二进制已满足」，链接/运行才暴露问题。</li>
+</ul>
+<p><strong>选型建议</strong>：</p>
+<ul>
+<li>想让业务方只感知 A：A 动态 + base 静态，base 不导出；</li>
+<li>App 也要用 base：base 动态，A/base 都嵌；或 base 静态但由 App 统一链接，A 不合并；</li>
+<li>无论哪种，<strong>同一份 base 只保留一份实现</strong>。</li>
+</ul>
+
 <h3 id="arch-s3-2">3.2 发布包防逆向：剥离局部符号</h3>
 <p><strong>先分清剥什么</strong>：</p>
 <table><thead><tr><th>符号类型</th><th>例子</th><th>发布包怎么处理</th></tr></thead><tbody>
