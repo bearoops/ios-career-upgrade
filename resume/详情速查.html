@@ -49,7 +49,7 @@ a:hover{color:var(--accent)}
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary><a href="#doc-difficulty">项目难点与解法</a></summary><div class="toc-group"><a class="" href="#difficulty-s1">怎么用这一节</a><a class="" href="#difficulty-s2">1. 三端 JSAPI 契约统一（金融 Hybrid 项目）</a><a class="" href="#difficulty-s3">2. 离线包多版本并存、灰度与秒级回滚</a><a class="sub" href="#difficulty-s3-1">2.1 多版本并存到底存了什么</a><a class="sub" href="#difficulty-s3-2">2.2 切换是原子的，不是改个变量</a><a class="sub" href="#difficulty-s3-3">2.3 版本判定里藏着一个回滚开关</a><a class="sub" href="#difficulty-s3-4">2.4 灰度与弱网</a><a class="sub" href="#difficulty-s3-5">2.5 断点续传：业界成熟方案（规划，当前未实现）</a><a class="sub" href="#difficulty-s3-6">2.6 离线页面打开：单包还是按功能分包</a><a class="" href="#difficulty-s4">3. 接口全链路加密 100% 覆盖</a><a class="" href="#difficulty-s5">4. 多个 SDK 共用基础库的依赖治理与稳定性</a><a class="" href="#difficulty-s6">5. SSE 流式 AI 客户端的可靠性（开源 Demo）</a><a class="" href="#difficulty-s7">6. BearHttpServer 并发模型从 NSLock 到 actor</a><a class="" href="#difficulty-s8">7. 弱网即时通讯与行情推送（早期项目）</a><a class="" href="#difficulty-s9">相关</a></div></details>
 <details open><summary><a href="#doc-hybrid">Hybrid 与网络层</a></summary><div class="toc-group"><a class="" href="#hybrid-s1">1. Hybrid 容器与 JSBridge</a><a class="" href="#hybrid-s2">2. 离线包多版本管理</a><a class="" href="#hybrid-s3">3. 高频追问与答案</a><a class="" href="#hybrid-s4">4. 预加载、预渲染与四态开关</a><a class="" href="#hybrid-s5">5. 白屏检测与 H5 性能数据</a><a class="sub" href="#hybrid-s5-1">5.1 离线包里 JS 怎么拆：单包 vs 按功能分包</a><a class="" href="#hybrid-s6">6. WebView 请求鉴权注入</a><a class="" href="#hybrid-s7">7. JS SDK 客户端设计（H5 侧）</a><a class="" href="#hybrid-s8">8. H5 跨端路由与可观测性</a><a class="" href="#hybrid-s9">相关</a></div></details>
-<details open><summary><a href="#doc-components">组件库与 SDK</a></summary><div class="toc-group"><a class="" href="#components-s1">1. 总体背景</a><a class="" href="#components-s2">2. 八个 SDK 的技术要点</a><a class="" href="#components-s3">3. 高频追问与答案</a><a class="" href="#components-s4">4. 面试讲述模板（STAR）</a><a class="" href="#components-s5">5. 网络与证书组件：接口全链路安全</a><a class="sub" href="#components-s5-1">5.1 证书组件</a><a class="sub" href="#components-s5-2">5.2 SSL Pinning（信任评估）</a><a class="sub" href="#components-s5-3">5.3 加密网络层</a><a class="sub" href="#components-s5-4">5.4 初始化顺序与开关粒度</a><a class="sub" href="#components-s5-5">5.5 「100% 接口加解密覆盖」怎么做到无遗漏</a><a class="" href="#components-s6">6. 补充组件：日志</a><a class="sub" href="#components-s6-1">6.1 日志组件</a><a class="" href="#components-s7">7. 基础工具库（组件体系的地基）</a><a class="sub" href="#components-s7-1">7.1 防崩溃的安全取值</a><a class="sub" href="#components-s7-2">7.2 环境配置与日志门面</a><a class="sub" href="#components-s7-3">7.3 权限统一入口</a><a class="sub" href="#components-s7-4">7.4 图片与文件处理</a><a class="sub" href="#components-s7-5">7.5 其他常用工具</a><a class="" href="#components-s8">8. 扫码组件：二维码识别与乱码排查</a><a class="sub" href="#components-s8-1">8.1 能力范围与采集链路</a><a class="sub" href="#components-s8-2">8.2 乱码排查实录（核心难点）</a><a class="sub" href="#components-s8-3">8.3 解码策略与失败兜底</a><a class="sub" href="#components-s8-4">8.4 采集体验与稳定性</a><a class="sub" href="#components-s8-5">8.5 高频追问与面试一句话</a><a class="sub" href="#components-s8-6">8.6 编码规则依据</a><a class="" href="#components-s9">相关</a></div></details>
+<details open><summary><a href="#doc-components">组件库与 SDK</a></summary><div class="toc-group"><a class="" href="#components-s1">1. 总体背景</a><a class="" href="#components-s2">2. 八个 SDK 的技术要点</a><a class="" href="#components-s3">3. 高频追问与答案</a><a class="" href="#components-s4">4. 面试讲述模板（STAR）</a><a class="" href="#components-s5">5. 网络与证书组件：接口全链路安全</a><a class="sub" href="#components-s5-1">5.1 证书组件</a><a class="sub" href="#components-s5-2">5.2 SSL Pinning（信任评估）</a><a class="sub" href="#components-s5-3">5.3 加密网络层</a><a class="sub" href="#components-s5-4">5.4 初始化顺序与开关粒度</a><a class="sub" href="#components-s5-5">5.5 「100% 接口加解密覆盖」怎么做到无遗漏</a><a class="" href="#components-s6">6. 日志组件</a><a class="sub" href="#components-s6-1">6.1 mmap 文件写入</a><a class="sub" href="#components-s6-2">6.2 崩溃捕获</a><a class="sub" href="#components-s6-3">6.3 连续启动崩溃识别</a><a class="sub" href="#components-s6-4">6.4 上传策略位掩码</a><a class="" href="#components-s7">7. 基础工具库（组件体系的地基）</a><a class="sub" href="#components-s7-1">7.1 防崩溃的安全取值</a><a class="sub" href="#components-s7-2">7.2 环境配置与日志门面</a><a class="sub" href="#components-s7-3">7.3 权限统一入口</a><a class="sub" href="#components-s7-4">7.4 图片与文件处理</a><a class="sub" href="#components-s7-5">7.5 其他常用工具</a><a class="" href="#components-s8">8. 扫码组件：二维码识别与乱码排查</a><a class="sub" href="#components-s8-1">8.1 能力范围与采集链路</a><a class="sub" href="#components-s8-2">8.2 乱码排查实录（核心难点）</a><a class="sub" href="#components-s8-3">8.3 解码策略与失败兜底</a><a class="sub" href="#components-s8-4">8.4 采集体验与稳定性</a><a class="sub" href="#components-s8-5">8.5 高频追问与面试一句话</a><a class="sub" href="#components-s8-6">8.6 编码规则依据</a><a class="" href="#components-s9">相关</a></div></details>
 <details open><summary><a href="#doc-arch">iOS 架构与工程实践</a></summary><div class="toc-group"><a class="" href="#arch-s1">1. 协议化 TDD（最高频、最容易被追问）</a><a class="sub" href="#arch-s1-1">定义（面试怎么讲）</a><a class="sub" href="#arch-s1-2">真实佐证（可现场打开代码）</a><a class="sub" href="#arch-s1-3">一句话答案</a><a class="sub" href="#arch-s1-4">详情（面试官追问时这样展开）</a><a class="sub" href="#arch-s1-5">高频追问</a><a class="" href="#arch-s2">2. MVVM 与分层架构</a><a class="sub" href="#arch-s2-1">人寿 App 的网络层（APIService + 三层抽象）</a><a class="" href="#arch-s3">3. 模块化：Framework / XCFramework / XCFramework 打包</a><a class="" href="#arch-s4">4. Swift Concurrency：actor / async-await</a><a class="" href="#arch-s5">5. UI 与性能：Core Animation / Auto Layout / Modifier / 预加载预渲染</a><a class="" href="#arch-s6">6. 网络与数据：URLSession / NWListener / HTTP/1.1 / CoreData</a><a class="" href="#arch-s7">7. 工程化：CocoaPods / 私有 Pod / Git Hooks / SwiftPM / CI / SwiftLint</a><a class="" href="#arch-s8">8. 其他技术栈（知道即可，不主动展开）</a><a class="" href="#arch-s9">9. 人寿 App 登录认证与 SSO</a><a class="sub" href="#arch-s9-1">9.1 掩码输入控件与脱敏标识符</a><a class="" href="#arch-s10">10. 人寿 App SwiftUI 设计系统</a><a class="" href="#arch-s11">相关</a></div></details>
 <details open><summary><a href="#doc-render">正常渲染与离屏渲染</a></summary><div class="toc-group"><a class="" href="#render-s1">1. 页面渲染流程：App 只描述，Render Server 才画</a><a class="" href="#render-s2">2. 图层树到底是什么</a><a class="sub" href="#render-s2-1">2.1 其实是三棵树</a><a class="sub" href="#render-s2-2">2.2 为什么设计成树</a><a class="sub" href="#render-s2-3">2.3 它是延迟提交的</a><a class="sub" href="#render-s2-4">2.4 与 UIView 树的关系</a><a class="sub" href="#render-s2-5">2.5 父 View 的多个 layer 怎么和子 View 配合</a><a class="" href="#render-s3">3. 离屏渲染是什么，为什么贵、为什么仍要这么设计</a><a class="sub" href="#render-s3-1">3.1 为什么明知费时还要这么设计</a><a class="sub" href="#render-s3-2">3.2 为什么在 iPhone 上格外贵（TBDR）</a><a class="sub" href="#render-s3-3">3.3 术语辨析：两种「渲染」不是一回事</a><a class="sub" href="#render-s3-4">3.4 预生成位图与图层树的关系</a><a class="" href="#render-s4">4. 哪些写法会触发</a><a class="" href="#render-s5">5. 怎么发现</a><a class="" href="#render-s6">6. 圆角：三种方案与代码</a><a class="sub" href="#render-s6-1">方案一：纯色背景直接用 cornerRadius（最省）</a><a class="sub" href="#render-s6-2">方案二：预生成圆角位图并缓存（列表里最有效）</a><a class="sub" href="#render-s6-3">方案三：CAShapeLayer 当独立形状图层（不是 mask）</a><a class="" href="#render-s7">7. 阴影：给 shadowPath</a><a class="" href="#render-s8">8. 圆角 + 阴影同时存在：分两个 layer</a><a class="" href="#render-s9">9. shouldRasterize 的正确用法</a><a class="sub" href="#render-s9-1">9.1 缓存什么时候失效</a><a class="sub" href="#render-s9-2">9.2 三种处理方式</a><a class="sub" href="#render-s9-3">9.3 用工具验证</a><a class="" href="#render-s10">10. 遮罩</a><a class="" href="#render-s11">11. SwiftUI 侧</a><a class="" href="#render-s12">12. 边界与四个常见误区</a><a class="" href="#render-s13">13. 面试讲述模板</a><a class="" href="#render-s14">相关</a></div></details>
 <details open><summary><a href="#doc-eng">工程化与 AI 工作流</a></summary><div class="toc-group"><a class="" href="#eng-s1">1. SDD / spec → plan → code 工作流</a><a class="" href="#eng-s2">2. OpenSpec 与规范驱动</a><a class="" href="#eng-s3">3. 自动化测试</a><a class="" href="#eng-s4">4. 变异测试：验证断言是否真的有效</a><a class="" href="#eng-s5">5. Git Hooks 门禁与一键发布</a><a class="" href="#eng-s6">6. 高频追问与答案</a><a class="" href="#eng-s7">相关</a></div></details>
@@ -232,7 +232,7 @@ if let etag { request.setValue(etag, forHTTPHeaderField: "If-Range") }</code></p
 </ul>
 <p><strong>怎么验证</strong>：「100%」由 CI 扫描守住；生产用公钥模式 + 备用锚点，证书轮换不必等全量用户更新本地文件。</p>
 <p><strong>面试一句话</strong>：「把 100% 覆盖做成架构强制 + CI 校验，而不是口头规范；真正容易出事的是证书轮换、换钥并发和初始化顺序这些边界。」</p>
-<p><strong>展开见</strong>：<a href="#doc-components">组件库与SDK.md</a> §5；注意网络层加密会话密钥用 RSA-PKCS1，Crypto 组件通用加解密才用 RSA-OAEP，别混。</p>
+<p><strong>展开见</strong>：<a href="#doc-components">组件库与SDK.md</a> §5；注意网络层加密会话密钥用 RSA-PKCS1，通用加解密用 RSA-OAEP，别混。</p>
 <hr>
 <h2 id="difficulty-s5">4. 多个 SDK 共用基础库的依赖治理与稳定性</h2>
 <p><strong>难在哪</strong>：基础库被多个 SDK 共用，既不能依赖业务组件形成循环，又要提供多语言、存储这类上层能力；同时金融接口同一个字段可能返回数字、字符串或 null，业务侧直接强转就崩。</p>
@@ -431,7 +431,7 @@ if let etag { request.setValue(etag, forHTTPHeaderField: "If-Range") }</code></p
 <section class="doc" id="doc-components"><h1>组件库与 SDK</h1><blockquote><p>说明：本文件是从过往工作经历中提炼的<strong>面试可讲技术要点</strong>，已做脱敏——不含客户名称、内部仓库名、内部文档路径与具体业务接口。 用途：配合 <a href="简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用；面试官问到「8 个 SDK」时按本文件回答。 原始资料不随本仓库分发，源码与内部文档不在本仓库内。</p></blockquote>
 <hr>
 <h2 id="components-s1">1. 总体背景</h2>
-<p>面向多条金融业务线的共性需求（加密、防截屏、扫码、协议、PDF 预览、手写签名、网络、证书），从 0 到 1 设计并交付 <strong>8 个独立 Framework SDK</strong>，按需集成、按版本发布，支撑同一 App 体系下各业务线统一接入与并行迭代。</p>
+<p>面向多条金融业务线的共性需求（日志、防截屏、扫码、协议、PDF 预览、手写签名、网络、证书），从 0 到 1 设计并交付 <strong>8 个独立 Framework SDK</strong>，按需集成、按版本发布，支撑同一 App 体系下各业务线统一接入与并行迭代。</p>
 <p><strong>关键决策</strong>：</p>
 <ul>
 <li>对外暴露稳定协议 / facade，内部实现可替换——业务侧依赖协议而非具体类；</li>
@@ -448,11 +448,11 @@ if let etag { request.setValue(etag, forHTTPHeaderField: "If-Range") }</code></p
 </ul>
 <hr>
 <h2 id="components-s2">2. 八个 SDK 的技术要点</h2>
-<table><thead><tr><th>SDK</th><th>能力</th><th>关键接口 / 算法（面试可讲）</th></tr></thead><tbody><tr><td>Crypto</td><td>对称 + 非对称加解密、签名验签</td><td>AES-128 对称加密；RSA-OAEP 加密（<code>kSecKeyAlgorithmRSAEncryptionOAEPSHA256</code>）；RSA-PKCS1v15 签名验签（<code>kSecKeyAlgorithmRSASignatureMessagePKCS1v15SHA256</code>）</td></tr><tr><td>AntiCapture</td><td>敏感页面防截屏 / 防录屏</td><td>监听截屏通知 + 安全遮罩覆盖；SwiftUI 侧用 <code>UIViewRepresentable</code> 桥接</td></tr><tr><td>QRCode</td><td>二维码识别（<strong>已脱敏表述</strong>）</td><td>多码同时识别、二维码物件识别、GBK 内容解码——通过指定 <code>CFStringEncoding</code> 重新解码原始字节，解码失败走回调兜底</td></tr><tr><td>Agreement</td><td>PDF 协议预览 + 滚动到底校验 + JS 桥接</td><td>滚动到最后一页触发确认；原生能力通过桥接暴露给 H5</td></tr><tr><td>PDF 预览</td><td>PDFKit 封装的预览组件</td><td>支持本地与在线 URL；翻页回调判断最后一页</td></tr><tr><td>手写签名</td><td>笔迹采集 + 签名图片生成</td><td>自定义 View 采集笔画，导出 UIImage</td></tr><tr><td>Networking</td><td>统一网络层</td><td>统一请求入口 + 回调契约，供多业务复用</td></tr><tr><td>Certificate</td><td>证书处理与密钥交换</td><td>证书校验、RSA 密钥交换；批量证书包下载后 gzip 解压 + tar 解包，再加载证书项</td></tr></tbody></table>
+<table><thead><tr><th>SDK</th><th>能力</th><th>关键接口 / 算法（面试可讲）</th></tr></thead><tbody><tr><td>日志（Logger）</td><td>文件日志 + 崩溃捕获 + 上传策略</td><td>mmap 按页批量落盘（<code>msync(MS_ASYNC)</code>）；崩溃抓栈写沙盒 + <code>kill(SIGKILL)</code> 防重复捕获；连续启动崩溃用 <code>dispatch_group</code> 等上传完再启动；上传策略位掩码</td></tr><tr><td>AntiCapture</td><td>敏感页面防截屏 / 防录屏</td><td>监听截屏通知 + 安全遮罩覆盖；SwiftUI 侧用 <code>UIViewRepresentable</code> 桥接</td></tr><tr><td>QRCode</td><td>二维码识别（<strong>已脱敏表述</strong>）</td><td>多码同时识别、二维码物件识别、GBK 内容解码——通过指定 <code>CFStringEncoding</code> 重新解码原始字节，解码失败走回调兜底</td></tr><tr><td>Agreement</td><td>PDF 协议预览 + 滚动到底校验 + JS 桥接</td><td>滚动到最后一页触发确认；原生能力通过桥接暴露给 H5</td></tr><tr><td>PDF 预览</td><td>PDFKit 封装的预览组件</td><td>支持本地与在线 URL；翻页回调判断最后一页</td></tr><tr><td>手写签名</td><td>笔迹采集 + 签名图片生成</td><td>自定义 View 采集笔画，导出 UIImage</td></tr><tr><td>Networking</td><td>统一网络层</td><td>统一请求入口 + 回调契约，供多业务复用</td></tr><tr><td>Certificate</td><td>证书处理与密钥交换</td><td>证书校验、RSA 密钥交换；批量证书包下载后 gzip 解压 + tar 解包，再加载证书项</td></tr></tbody></table>
 <blockquote><p><strong>注意</strong>：简历早期版本写「银行卡 OCR」，现已更正为<strong>扫码 SDK</strong>（二维码识别 + 物件识别 + GBK 解码）。面试按扫码能力讲。</p></blockquote>
 <p><strong>详情（面试官追问时这样展开）</strong>：</p>
 <ul>
-<li><strong>Crypto 怎么落地</strong>：AES 对称加密用系统的 <code>CCCryptorCreateWithMode</code> 创建加密器，按块 <code>CCCryptorUpdate</code> + <code>CCCryptorFinal</code> 分段处理，输出缓冲预留一个 AES 块大小；密钥用 <code>SecRandomCopyBytes</code> 随机生成、存 Keychain、不硬编码。RSA 侧每个操作前先用 <code>SecKeyIsAlgorithmSupported</code> 校验算法与用途，再走 <code>SecKeyCreateEncryptedData / SecKeyCreateDecryptedData / SecKeyCreateSignature / SecKeyVerifySignature</code>；加密用 OAEP（<code>kSecKeyAlgorithmRSAEncryptionOAEPSHA256</code>），签名用 PKCS1v15（<code>kSecKeyAlgorithmRSASignatureMessagePKCS1v15SHA256</code>）。PEM 证书解析用正则去掉头尾标记后做 Base64 解码，DER 则直接读字节；算法常量全用系统常量，避免自造实现。</li>
+<li><strong>加解密怎么落地</strong>：AES 对称加密用系统的 <code>CCCryptorCreateWithMode</code> 创建加密器，按块 <code>CCCryptorUpdate</code> + <code>CCCryptorFinal</code> 分段处理，输出缓冲预留一个 AES 块大小；密钥用 <code>SecRandomCopyBytes</code> 随机生成、存 Keychain、不硬编码。RSA 侧每个操作前先用 <code>SecKeyIsAlgorithmSupported</code> 校验算法与用途，再走 <code>SecKeyCreateEncryptedData / SecKeyCreateDecryptedData / SecKeyCreateSignature / SecKeyVerifySignature</code>；加密用 OAEP（<code>kSecKeyAlgorithmRSAEncryptionOAEPSHA256</code>），签名用 PKCS1v15（<code>kSecKeyAlgorithmRSASignatureMessagePKCS1v15SHA256</code>）。PEM 证书解析用正则去掉头尾标记后做 Base64 解码，DER 则直接读字节；算法常量全用系统常量，避免自造实现。</li>
 <li><strong>AntiCapture 怎么落地</strong>：监听截屏通知做事后告警，敏感页在 <code>applicationWillResignActive</code> 时盖一层安全遮罩（SwiftUI 用 <code>UIViewRepresentable</code> 桥接），回前台再移除；要说清边界——防不住越狱/外接录屏，定位是抬高门槛 + 满足合规，不是绝对防护。</li>
 <li><strong>QRCode 的 GBK 解码怎么做</strong>：系统默认按 UTF-8 解码二维码字节流，遇到 GBK 内容会得到乱码或失败；做法是保留扫描出的原始字节，按约定的 <code>CFStringEncoding</code>（GBK / GB18030）重新解码，仍失败则通过 <code>decodeStringFailed</code> 回调把原始 model 抛给业务兜底；多码同屏识别靠一次扫描返回多个结果，物件识别用元数据里的坐标/类型区分。</li>
 <li><strong>乱码根因与内容还原（排查实录）</strong>：同事反馈扫码乱码、微信也提示无法识别但「复制」出来文字正确，判断是编码问题；难点在于系统接口只给<strong>纠错后的数据</strong>，需按二维码编码规则（模式指示 → 字符长度 → 按模式编码 → 结束符 / 对齐 / 填充）自行从比特流还原内容数据——关键是「从任意 bit 偏移读取任意长度数值」（<code>readBitsWithOffset:length:</code>）；网上示例只支持 Byte 模式，我补齐了 Numeric / Alphanumeric / Byte 三种模式的解码；还原后用 <code>GB_18030_2000</code> 成功解码，组件化时先探测 GBK、命中则用 GBK 解码，否则走 UTF-8。</li>
@@ -464,7 +464,7 @@ if let etag { request.setValue(etag, forHTTPHeaderField: "If-Range") }</code></p
 <hr>
 <h2 id="components-s3">3. 高频追问与答案</h2>
 <p><strong>Q：怎么保证 8 个 SDK 升级时业务不用改代码？</strong> A：三个手段——稳定协议抽象（业务只依赖协议）、SemVer 控制升级节奏、新能力用可选参数/扩展方法并保留旧接口做废弃过渡。再配 Git Hooks 门禁和一键发布脚本，发布成本也降下来。</p>
-<p><strong>Q：Crypto SDK 里加密为什么用 OAEP、签名用 PKCS1v15？</strong> A：PKCS#1 v1.5 填充存在已知的 chosen-ciphertext 攻击风险，加密用更安全的 OAEP；PKCS1v15 在签名场景没有 OAEP 要防的解密 oracle 问题，且实现广泛、确定性，所以签名用它。</p>
+<p><strong>Q：加密为什么用 OAEP、签名用 PKCS1v15？</strong> A：PKCS#1 v1.5 填充存在已知的 chosen-ciphertext 攻击风险，加密用更安全的 OAEP；PKCS1v15 在签名场景没有 OAEP 要防的解密 oracle 问题，且实现广泛、确定性，所以签名用它。</p>
 <p><strong>Q：GBK 解码为什么要单独处理？</strong> A：系统默认的字符串解码按 UTF-8，遇到 GBK 编码的二维码内容会解码失败。我们保留原始字节，允许指定 <code>CFStringEncoding</code>（GBK / GB18030）重新解码，失败时通过回调把原始 model 抛给业务层处理。</p>
 <hr>
 <h2 id="components-s4">4. 面试讲述模板（STAR）</h2>
@@ -476,7 +476,7 @@ if let etag { request.setValue(etag, forHTTPHeaderField: "If-Range") }</code></p
 </ul>
 <hr>
 <h2 id="components-s5">5. 网络与证书组件：接口全链路安全</h2>
-<p>（这是 Networking / Crypto / Certificate 组件的内容，属于业务 API 网络层，不属于 Hybrid 桥接；Hybrid 侧的加解密只用于离线包下载安全。）</p>
+<p>（这是 Networking / Certificate 组件的内容，属于业务 API 网络层，不属于 Hybrid 桥接；Hybrid 侧的加解密只用于离线包下载安全。）</p>
 <p><strong>链路</strong>：证书处理 → 密钥交换 → 请求 Body 加解密。</p>
 <h3 id="components-s5-1">5.1 证书组件</h3>
 <p><strong>能力</strong>：统一管理内置与远程下发的 SSL 证书（DER 格式 <code>.cer</code>），提供证书解析、按域名增量下载、批量打包下载（<code>tar.gz</code>）、以及服务端信任校验的锚点来源。</p>
@@ -508,7 +508,7 @@ if let etag { request.setValue(etag, forHTTPHeaderField: "If-Range") }</code></p
 <li><strong>换钥单飞</strong>：换钥用共享 Task 做去重——并发请求同时发现没有服务端公钥时，只有一个真正发请求，其余 await 同一个 Task，避免启动瞬间打出一串换钥请求。</li>
 <li><strong>请求加密</strong>：用服务端公钥以 PKCS1 加密本次的会话密钥，用会话密钥以 AES-128 加密 JSON body，再按固定字段顺序拼签名串做 SHA-256 后 RSA 签名；字段顺序固定是为了前后端算出的签名串完全一致。业务侧只声明 Request/Response 模型，完全接触不到明文收发那一段。</li>
 </ul>
-<blockquote><p>注意区分：网络层加密会话密钥用的是 <strong>RSA-PKCS1</strong>；Crypto 组件的通用加解密才用 <strong>RSA-OAEP</strong>。两者不是同一处代码，被追问时别说混。</p></blockquote>
+<blockquote><p>注意区分：网络层加密会话密钥用的是 <strong>RSA-PKCS1</strong>；通用加解密场景才用 <strong>RSA-OAEP</strong>。两者不是同一处代码，被追问时别说混。</p></blockquote>
 <ul>
 <li><strong>响应解密</strong>：先验签（用服务端公钥验 SHA-256 摘要签名），验签通过才用 App 私钥解出会话密钥、再 AES 解业务数据；验签不过直接判失败，不返回半解密内容。</li>
 <li><strong>并发模型</strong>：换钥、加密、请求构建收敛到同一个 actor 上串行执行，避免共享密钥状态被并发改写。</li>
@@ -532,17 +532,21 @@ if let etag { request.setValue(etag, forHTTPHeaderField: "If-Range") }</code></p
 <li><strong>CI 全链路覆盖校验怎么做</strong>：写一个扫描测试遍历所有 API 定义，断言每个接口都走统一网络层封装（比如都经过统一加密入口、没有裸调 URLSession），新增接口漏接就直接构建失败——「100%」是被测试守住的工程结果，不是靠人自觉。</li>
 </ul>
 <hr>
-<h2 id="components-s6">6. 补充组件：日志</h2>
-<blockquote><p>日志组件也是同一套组件体系里的成员，面试被追到「组件库还做过什么」时按本节回答。已脱敏，不含内部仓库名与标识符。</p></blockquote>
-<h3 id="components-s6-1">6.1 日志组件</h3>
+<h2 id="components-s6">6. 日志组件</h2>
+<blockquote><p>日志组件是 8 个 SDK 之一，面试被问到日志能力时按本节回答。正文已脱敏，不含客户名称、内部仓库名与业务标识符。</p></blockquote>
 <p><strong>输出分路</strong>：控制台 + 文件 + 额外的自定义文件输出，多路可同时开；按级别掩码与来源（App / SDK / Web / JSSDK）过滤。</p>
-<p><strong>关键设计（面试官追问时展开）</strong>：</p>
-<ul>
-<li><strong>mmap 文件写入</strong>：文件用 <code>mmap</code> 映射到内存，写入走 <code>memcpy</code> + 偏移量，按页做 <code>msync(MS_ASYNC)</code> 批量落盘，避免每条日志一次系统调用；文件达到上限停止写入，App 终止时 <code>munmap</code> 并同步未落盘页。</li>
-<li><strong>崩溃捕获</strong>：注册 <code>NSSetUncaughtExceptionHandler</code>，崩溃时把异常名 / reason / 调用栈写到沙盒 Caches 目录；先备份并回调原有 handler，再 <code>kill(SIGKILL)</code> 防止后续 SIGABRT 被重复捕获。</li>
-<li><strong>连续启动崩溃识别</strong>：用 NSUserDefaults 计数崩溃次数，超过阈值判定为「启动即崩溃」，用 <code>dispatch_group</code> 等宿主提示 + 日志上传完成后再继续启动（避免崩溃—重启死循环里日志来不及上传）；正常启动与上传并行，5 秒后清计数。</li>
-<li><strong>上传策略位掩码</strong>：启动 / 回前台 / 出错三态可组合，命中时上传对应日志；额外输出用 configId 管理，配置 ID 与目录都校验唯一性、目录必须在沙盒内，上传成功的日志文件由组件删除。</li>
-</ul>
+<h3 id="components-s6-1">6.1 mmap 文件写入</h3>
+<p>文件用 <code>mmap</code> 映射到内存，写入走 <code>memcpy</code> + 偏移量，按页做 <code>msync(MS_ASYNC)</code> 批量落盘，避免每条日志一次系统调用；文件达到上限停止写入，App 终止时 <code>munmap</code> 并同步未落盘页。</p>
+<p><strong>为什么这么设计</strong>：日志是高频小写入，逐条 <code>write</code> 会把主线程或日志线程拖在系统调用上；mmap 把落盘成本摊到按页 <code>msync</code>，只有在文件写满或进程退出时才做同步。</p>
+<h3 id="components-s6-2">6.2 崩溃捕获</h3>
+<p>注册 <code>NSSetUncaughtExceptionHandler</code>，崩溃时把异常名 / reason / 调用栈写到沙盒 Caches 目录；先备份并回调原有 handler，再 <code>kill(SIGKILL)</code> 防止后续 SIGABRT 被重复捕获。</p>
+<p><strong>为什么这么设计</strong>：崩溃现场必须同步落盘，异步写来不及；<code>kill(SIGKILL)</code> 是不可捕获信号，避免同一次故障被二次捕获写成两份日志。</p>
+<h3 id="components-s6-3">6.3 连续启动崩溃识别</h3>
+<p>用 NSUserDefaults 计数崩溃次数，超过阈值判定为「启动即崩溃」，用 <code>dispatch_group</code> 等宿主提示 + 日志上传完成后再继续启动（避免崩溃—重启死循环里日志来不及上传）；正常启动与上传并行，5 秒后清计数。</p>
+<p><strong>为什么这么设计</strong>：只靠「上次崩溃过」会误伤偶发崩溃；连续计数才定位到「启动即崩」的死循环，而这类场景恰恰最需要把日志送出去再重启。</p>
+<h3 id="components-s6-4">6.4 上传策略位掩码</h3>
+<p>启动 / 回前台 / 出错三态可组合，命中时上传对应日志；额外输出用 configId 管理，配置 ID 与目录都校验唯一性、目录必须在沙盒内，上传成功的日志文件由组件删除。</p>
+<p><strong>为什么这么设计</strong>：三个时机不是互斥的，位掩码让「启动 + 出错」这类组合不用增加分支；目录必须在沙盒内是安全边界，防止配置被篡改成读外部路径。</p>
 <hr>
 <h2 id="components-s7">7. 基础工具库（组件体系的地基）</h2>
 <blockquote><p>这一层不是对外发布的 SDK，而是上面 8 个 SDK 共同依赖的基础库：环境配置、日志门面、安全取值、权限、图片与文件处理。面试被问到「这些 SDK 的公共底座怎么做的」时按本节回答。</p></blockquote>

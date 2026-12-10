@@ -8,7 +8,7 @@
 
 ## 1. 总体背景
 
-面向多条金融业务线的共性需求（加密、防截屏、扫码、协议、PDF 预览、手写签名、网络、证书），从 0 到 1 设计并交付 **8 个独立 Framework SDK**，按需集成、按版本发布，支撑同一 App 体系下各业务线统一接入与并行迭代。
+面向多条金融业务线的共性需求（日志、防截屏、扫码、协议、PDF 预览、手写签名、网络、证书），从 0 到 1 设计并交付 **8 个独立 Framework SDK**，按需集成、按版本发布，支撑同一 App 体系下各业务线统一接入与并行迭代。
 
 **关键决策**：
 - 对外暴露稳定协议 / facade，内部实现可替换——业务侧依赖协议而非具体类；
@@ -29,7 +29,7 @@
 
 | SDK | 能力 | 关键接口 / 算法（面试可讲） |
 |---|---|---|
-| Crypto | 对称 + 非对称加解密、签名验签 | AES-128 对称加密；RSA-OAEP 加密（`kSecKeyAlgorithmRSAEncryptionOAEPSHA256`）；RSA-PKCS1v15 签名验签（`kSecKeyAlgorithmRSASignatureMessagePKCS1v15SHA256`） |
+| 日志（Logger） | 文件日志 + 崩溃捕获 + 上传策略 | mmap 按页批量落盘（`msync(MS_ASYNC)`）；崩溃抓栈写沙盒 + `kill(SIGKILL)` 防重复捕获；连续启动崩溃用 `dispatch_group` 等上传完再启动；上传策略位掩码 |
 | AntiCapture | 敏感页面防截屏 / 防录屏 | 监听截屏通知 + 安全遮罩覆盖；SwiftUI 侧用 `UIViewRepresentable` 桥接 |
 | QRCode | 二维码识别（**已脱敏表述**） | 多码同时识别、二维码物件识别、GBK 内容解码——通过指定 `CFStringEncoding` 重新解码原始字节，解码失败走回调兜底 |
 | Agreement | PDF 协议预览 + 滚动到底校验 + JS 桥接 | 滚动到最后一页触发确认；原生能力通过桥接暴露给 H5 |
@@ -42,7 +42,7 @@
 
 **详情（面试官追问时这样展开）**：
 
-- **Crypto 怎么落地**：AES 对称加密用系统的 `CCCryptorCreateWithMode` 创建加密器，按块 `CCCryptorUpdate` + `CCCryptorFinal` 分段处理，输出缓冲预留一个 AES 块大小；密钥用 `SecRandomCopyBytes` 随机生成、存 Keychain、不硬编码。RSA 侧每个操作前先用 `SecKeyIsAlgorithmSupported` 校验算法与用途，再走 `SecKeyCreateEncryptedData / SecKeyCreateDecryptedData / SecKeyCreateSignature / SecKeyVerifySignature`；加密用 OAEP（`kSecKeyAlgorithmRSAEncryptionOAEPSHA256`），签名用 PKCS1v15（`kSecKeyAlgorithmRSASignatureMessagePKCS1v15SHA256`）。PEM 证书解析用正则去掉头尾标记后做 Base64 解码，DER 则直接读字节；算法常量全用系统常量，避免自造实现。
+- **加解密怎么落地**：AES 对称加密用系统的 `CCCryptorCreateWithMode` 创建加密器，按块 `CCCryptorUpdate` + `CCCryptorFinal` 分段处理，输出缓冲预留一个 AES 块大小；密钥用 `SecRandomCopyBytes` 随机生成、存 Keychain、不硬编码。RSA 侧每个操作前先用 `SecKeyIsAlgorithmSupported` 校验算法与用途，再走 `SecKeyCreateEncryptedData / SecKeyCreateDecryptedData / SecKeyCreateSignature / SecKeyVerifySignature`；加密用 OAEP（`kSecKeyAlgorithmRSAEncryptionOAEPSHA256`），签名用 PKCS1v15（`kSecKeyAlgorithmRSASignatureMessagePKCS1v15SHA256`）。PEM 证书解析用正则去掉头尾标记后做 Base64 解码，DER 则直接读字节；算法常量全用系统常量，避免自造实现。
 - **AntiCapture 怎么落地**：监听截屏通知做事后告警，敏感页在 `applicationWillResignActive` 时盖一层安全遮罩（SwiftUI 用 `UIViewRepresentable` 桥接），回前台再移除；要说清边界——防不住越狱/外接录屏，定位是抬高门槛 + 满足合规，不是绝对防护。
 - **QRCode 的 GBK 解码怎么做**：系统默认按 UTF-8 解码二维码字节流，遇到 GBK 内容会得到乱码或失败；做法是保留扫描出的原始字节，按约定的 `CFStringEncoding`（GBK / GB18030）重新解码，仍失败则通过 `decodeStringFailed` 回调把原始 model 抛给业务兜底；多码同屏识别靠一次扫描返回多个结果，物件识别用元数据里的坐标/类型区分。
 - **乱码根因与内容还原（排查实录）**：同事反馈扫码乱码、微信也提示无法识别但「复制」出来文字正确，判断是编码问题；难点在于系统接口只给**纠错后的数据**，需按二维码编码规则（模式指示 → 字符长度 → 按模式编码 → 结束符 / 对齐 / 填充）自行从比特流还原内容数据——关键是「从任意 bit 偏移读取任意长度数值」（`readBitsWithOffset:length:`）；网上示例只支持 Byte 模式，我补齐了 Numeric / Alphanumeric / Byte 三种模式的解码；还原后用 `GB_18030_2000` 成功解码，组件化时先探测 GBK、命中则用 GBK 解码，否则走 UTF-8。
@@ -58,7 +58,7 @@
 **Q：怎么保证 8 个 SDK 升级时业务不用改代码？**
 A：三个手段——稳定协议抽象（业务只依赖协议）、SemVer 控制升级节奏、新能力用可选参数/扩展方法并保留旧接口做废弃过渡。再配 Git Hooks 门禁和一键发布脚本，发布成本也降下来。
 
-**Q：Crypto SDK 里加密为什么用 OAEP、签名用 PKCS1v15？**
+**Q：加密为什么用 OAEP、签名用 PKCS1v15？**
 A：PKCS#1 v1.5 填充存在已知的 chosen-ciphertext 攻击风险，加密用更安全的 OAEP；PKCS1v15 在签名场景没有 OAEP 要防的解密 oracle 问题，且实现广泛、确定性，所以签名用它。
 
 **Q：GBK 解码为什么要单独处理？**
@@ -77,7 +77,7 @@ A：系统默认的字符串解码按 UTF-8，遇到 GBK 编码的二维码内�
 
 ## 5. 网络与证书组件：接口全链路安全
 
-（这是 Networking / Crypto / Certificate 组件的内容，属于业务 API 网络层，不属于 Hybrid 桥接；Hybrid 侧的加解密只用于离线包下载安全。）
+（这是 Networking / Certificate 组件的内容，属于业务 API 网络层，不属于 Hybrid 桥接；Hybrid 侧的加解密只用于离线包下载安全。）
 
 **链路**：证书处理 → 密钥交换 → 请求 Body 加解密。
 
@@ -113,7 +113,7 @@ A：系统默认的字符串解码按 UTF-8，遇到 GBK 编码的二维码内�
 - **密钥体系**：App 启动生成一对 RSA 密钥（1024 位）；服务端公钥通过换钥接口拿，用内置公钥加密 App 公钥上传、服务端回包下发自己的公钥；会话密钥**每次请求即时随机生成**（16 字节），不长期驻留。
 - **换钥单飞**：换钥用共享 Task 做去重——并发请求同时发现没有服务端公钥时，只有一个真正发请求，其余 await 同一个 Task，避免启动瞬间打出一串换钥请求。
 - **请求加密**：用服务端公钥以 PKCS1 加密本次的会话密钥，用会话密钥以 AES-128 加密 JSON body，再按固定字段顺序拼签名串做 SHA-256 后 RSA 签名；字段顺序固定是为了前后端算出的签名串完全一致。业务侧只声明 Request/Response 模型，完全接触不到明文收发那一段。
-  > 注意区分：网络层加密会话密钥用的是 **RSA-PKCS1**；Crypto 组件的通用加解密才用 **RSA-OAEP**。两者不是同一处代码，被追问时别说混。
+  > 注意区分：网络层加密会话密钥用的是 **RSA-PKCS1**；通用加解密场景才用 **RSA-OAEP**。两者不是同一处代码，被追问时别说混。
 - **响应解密**：先验签（用服务端公钥验 SHA-256 摘要签名），验签通过才用 App 私钥解出会话密钥、再 AES 解业务数据；验签不过直接判失败，不返回半解密内容。
 - **并发模型**：换钥、加密、请求构建收敛到同一个 actor 上串行执行，避免共享密钥状态被并发改写。
 - **双接口**：completion 与 `async throws` 两套入口，加密与校验逻辑完全一致；async 版本返回解密后的业务对象，失败抛统一错误。
@@ -136,19 +136,36 @@ A：系统默认的字符串解码按 UTF-8，遇到 GBK 编码的二维码内�
 
 ---
 
-## 6. 补充组件：日志
+## 6. 日志组件
 
-> 日志组件也是同一套组件体系里的成员，面试被追到「组件库还做过什么」时按本节回答。已脱敏，不含内部仓库名与标识符。
+> 日志组件是 8 个 SDK 之一，面试被问到日志能力时按本节回答。正文已脱敏，不含客户名称、内部仓库名与业务标识符。
 
-### 6.1 日志组件
 
 **输出分路**：控制台 + 文件 + 额外的自定义文件输出，多路可同时开；按级别掩码与来源（App / SDK / Web / JSSDK）过滤。
 
-**关键设计（面试官追问时展开）**：
-- **mmap 文件写入**：文件用 `mmap` 映射到内存，写入走 `memcpy` + 偏移量，按页做 `msync(MS_ASYNC)` 批量落盘，避免每条日志一次系统调用；文件达到上限停止写入，App 终止时 `munmap` 并同步未落盘页。
-- **崩溃捕获**：注册 `NSSetUncaughtExceptionHandler`，崩溃时把异常名 / reason / 调用栈写到沙盒 Caches 目录；先备份并回调原有 handler，再 `kill(SIGKILL)` 防止后续 SIGABRT 被重复捕获。
-- **连续启动崩溃识别**：用 NSUserDefaults 计数崩溃次数，超过阈值判定为「启动即崩溃」，用 `dispatch_group` 等宿主提示 + 日志上传完成后再继续启动（避免崩溃—重启死循环里日志来不及上传）；正常启动与上传并行，5 秒后清计数。
-- **上传策略位掩码**：启动 / 回前台 / 出错三态可组合，命中时上传对应日志；额外输出用 configId 管理，配置 ID 与目录都校验唯一性、目录必须在沙盒内，上传成功的日志文件由组件删除。
+### 6.1 mmap 文件写入
+
+文件用 `mmap` 映射到内存，写入走 `memcpy` + 偏移量，按页做 `msync(MS_ASYNC)` 批量落盘，避免每条日志一次系统调用；文件达到上限停止写入，App 终止时 `munmap` 并同步未落盘页。
+
+**为什么这么设计**：日志是高频小写入，逐条 `write` 会把主线程或日志线程拖在系统调用上；mmap 把落盘成本摊到按页 `msync`，只有在文件写满或进程退出时才做同步。
+
+### 6.2 崩溃捕获
+
+注册 `NSSetUncaughtExceptionHandler`，崩溃时把异常名 / reason / 调用栈写到沙盒 Caches 目录；先备份并回调原有 handler，再 `kill(SIGKILL)` 防止后续 SIGABRT 被重复捕获。
+
+**为什么这么设计**：崩溃现场必须同步落盘，异步写来不及；`kill(SIGKILL)` 是不可捕获信号，避免同一次故障被二次捕获写成两份日志。
+
+### 6.3 连续启动崩溃识别
+
+用 NSUserDefaults 计数崩溃次数，超过阈值判定为「启动即崩溃」，用 `dispatch_group` 等宿主提示 + 日志上传完成后再继续启动（避免崩溃—重启死循环里日志来不及上传）；正常启动与上传并行，5 秒后清计数。
+
+**为什么这么设计**：只靠「上次崩溃过」会误伤偶发崩溃；连续计数才定位到「启动即崩」的死循环，而这类场景恰恰最需要把日志送出去再重启。
+
+### 6.4 上传策略位掩码
+
+启动 / 回前台 / 出错三态可组合，命中时上传对应日志；额外输出用 configId 管理，配置 ID 与目录都校验唯一性、目录必须在沙盒内，上传成功的日志文件由组件删除。
+
+**为什么这么设计**：三个时机不是互斥的，位掩码让「启动 + 出错」这类组合不用增加分支；目录必须在沙盒内是安全边界，防止配置被篡改成读外部路径。
 
 ---
 
