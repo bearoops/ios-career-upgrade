@@ -49,7 +49,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html" style="color:var(--accent);font-weight:600">iOS 架构与工程实践</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-arch">iOS 架构与工程实践</a></summary><div class="toc-group"><a class="" href="#arch-s1">1. 协议化 TDD（最高频、最容易被追问）</a><a class="sub" href="#arch-s1-1">定义（面试怎么讲）</a><a class="sub" href="#arch-s1-2">真实佐证（可现场打开代码）</a><a class="sub" href="#arch-s1-3">一句话答案</a><a class="sub" href="#arch-s1-4">详情（面试官追问时这样展开）</a><a class="sub" href="#arch-s1-5">高频追问</a><a class="" href="#arch-s2">2. MVVM 与分层架构</a><a class="sub" href="#arch-s2-1">人寿 App 的网络层（APIService + 三层抽象）</a><a class="" href="#arch-s3">3. 模块化：Framework / XCFramework / XCFramework 打包</a><a class="" href="#arch-s4">4. Swift Concurrency：actor / async-await</a><a class="" href="#arch-s5">5. UI 与性能：Core Animation / Auto Layout / Modifier / 预加载预渲染</a><a class="" href="#arch-s6">6. 网络与数据：URLSession / NWListener / HTTP/1.1 / CoreData</a><a class="" href="#arch-s7">7. 工程化：CocoaPods / 私有 Pod / Git Hooks / SwiftPM / CI / SwiftLint</a><a class="" href="#arch-s8">8. 其他技术栈（知道即可，不主动展开）</a><a class="" href="#arch-s9">9. 人寿 App 登录认证与 SSO</a><a class="sub" href="#arch-s9-1">9.1 掩码输入控件与脱敏标识符</a><a class="" href="#arch-s10">10. 人寿 App SwiftUI 设计系统</a><a class="" href="#arch-s11">相关</a></div></details>
+<details open><summary><a href="#doc-arch">iOS 架构与工程实践</a></summary><div class="toc-group"><a class="" href="#arch-s1">1. 协议化 TDD（最高频、最容易被追问）</a><a class="sub" href="#arch-s1-1">定义（面试怎么讲）</a><a class="sub" href="#arch-s1-2">真实佐证（可现场打开代码）</a><a class="sub" href="#arch-s1-3">一句话答案</a><a class="sub" href="#arch-s1-4">详情（面试官追问时这样展开）</a><a class="sub" href="#arch-s1-5">高频追问</a><a class="" href="#arch-s2">2. MVVM 与分层架构</a><a class="sub" href="#arch-s2-1">人寿 App 的网络层（APIService + 三层抽象）</a><a class="" href="#arch-s3">3. 模块化：Framework / XCFramework / XCFramework 打包</a><a class="sub" href="#arch-s3-1">3.1 静态库与动态库</a><a class="sub" href="#arch-s3-2">3.2 发布包防逆向：剥离局部符号</a><a class="" href="#arch-s4">4. Swift Concurrency：actor / async-await</a><a class="" href="#arch-s5">5. UI 与性能：Core Animation / Auto Layout / Modifier / 预加载预渲染</a><a class="" href="#arch-s6">6. 网络与数据：URLSession / NWListener / HTTP/1.1 / CoreData</a><a class="" href="#arch-s7">7. 工程化：CocoaPods / 私有 Pod / Git Hooks / SwiftPM / CI / SwiftLint</a><a class="" href="#arch-s8">8. 其他技术栈（知道即可，不主动展开）</a><a class="" href="#arch-s9">9. 人寿 App 登录认证与 SSO</a><a class="sub" href="#arch-s9-1">9.1 掩码输入控件与脱敏标识符</a><a class="" href="#arch-s10">10. 人寿 App SwiftUI 设计系统</a><a class="" href="#arch-s11">相关</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-arch"><h1>iOS 架构与工程实践</h1><blockquote><p>说明：本文件补齐简历「核心能力与技能」里偏架构/工程化的术语，给出<strong>面试能展开的定义 + 真实项目佐证</strong>，已脱敏。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用。 佐证来自本人开源项目：<code>demo-flutter</code>、<code>BearHttpServer</code>（可直接引用）。</p></blockquote>
@@ -132,6 +132,131 @@ a:hover{color:var(--accent)}
 <li><strong>可选模块怎么隔离</strong>：核心库保持零依赖，<code>BearHttpServerRouting</code> 作为独立 product / target，业务按需声明依赖；不使用路由的项目不会把这部分代码链进来。</li>
 </ul>
 <hr>
+<h3 id="arch-s3-1">3.1 静态库与动态库：<code>.a</code> / static framework / dynamic framework</h3>
+<p><strong>先分清两个维度</strong>：Framework 是「打包形式」，静态 / 动态是「链接方式」。<code>.framework</code> 既可以是静态库也可以是动态库；<code>.xcframework</code> 只是多平台分发容器，里面装的是静态还是动态，取决于构建时的 <code>MACH_O_TYPE</code>。</p>
+<table><thead><tr><th>维度</th><th>静态库（static）</th><th>动态库（dynamic）</th></tr></thead><tbody>
+<tr><td>常见形态</td><td><code>.a</code>、static <code>.framework</code></td><td><code>.dylib</code>、dynamic <code>.framework</code></td></tr>
+<tr><td>链接时机</td><td>编译链接期把代码复制进可执行文件</td><td>运行时由 dyld 加载并绑定符号</td></tr>
+<tr><td>包体积</td><td>每个引用它的 target 各存一份，App + Extension 会重复</td><td>合理配置嵌入位置时，多个 target 可共享同一份</td></tr>
+<tr><td>启动开销</td><td>不增加 dyld 加载项，启动略快</td><td>增加 dyld 加载与符号绑定，启动略慢</td></tr>
+<tr><td>资源</td><td>需要单独的资源 bundle</td><td>framework 内可自带资源</td></tr>
+<tr><td>上架 / 运行</td><td>不参与 Embed &amp; Sign</td><td>必须 Embed &amp; Sign，否则真机启动报 dyld 错误</td></tr>
+<tr><td>符号冲突</td><td>多个静态库带同一符号会 duplicate symbol</td><td>符号在运行时解析，冲突表现不同</td></tr>
+</tbody></table>
+<h4>内容结构</h4>
+<p><strong><code>.a</code>：只是一个 object 归档</strong></p>
+<pre><code class="language-text">libMySDK.a
+└── (ar archive)
+    ├── MySDK.o
+    ├── Network.o
+    └── ...</code></pre>
+<p>没有头文件、没有 <code>Info.plist</code>、没有签名；头文件要单独提供，链接时靠 <code>-I</code> / <code>-L</code> / <code>-l</code> 指定。</p>
+<p><strong>static <code>.framework</code>：归档 + 头文件 + modulemap</strong></p>
+<pre><code class="language-text">MySDK.framework/
+├── MySDK                  # Mach-O static archive（MACH_O_TYPE=staticlib）
+├── Headers/               # 公开头文件（ObjC）
+│   └── MySDK.h
+├── Modules/
+│   └── MySDK.modulemap
+├── Info.plist
+└── Resources/             # 可选；静态库资源通常要额外 bundle 或 copy 脚本</code></pre>
+<p>Swift 还会带 <code>Modules/MySDK.swiftmodule/</code>（<code>arm64.swiftmodule</code>、<code>.swiftinterface</code>、<code>.swiftdoc</code>），所以业务侧能直接 <code>import MySDK</code>。</p>
+<p><strong>dynamic <code>.framework</code>：动态库 + 头文件 + 签名</strong></p>
+<pre><code class="language-text">MySDK.framework/
+├── MySDK                  # Mach-O dynamic library（MH_DYLIB）
+├── Headers/
+├── Modules/
+├── Info.plist
+├── Resources/             # Assets.car、bundle 等随 framework 一起走
+├── _CodeSignature/        # 签名
+└── PkgInfo</code></pre>
+<p>动态库的 install name 通常是 <code>@rpath/MySDK.framework/MySDK</code>，App 要把它放进 <code>Frameworks/</code> 并 Embed &amp; Sign。</p>
+<p><strong><code>.xcframework</code>：只是切片容器</strong></p>
+<pre><code class="language-text">MySDK.xcframework/
+├── Info.plist             # AvailableLibraries：平台、架构、切片路径
+├── ios-arm64/MySDK.framework
+├── ios-arm64_x86_64-simulator/MySDK.framework
+└── macos-arm64_x86_64/MySDK.framework</code></pre>
+<p>每个切片自己是静态还是动态，取决于构建参数；XCFramework 只负责让 Xcode 按目标选对切片，不改变链接方式。</p>
+<p><strong>这两个 <code>MySDK</code> 内部到底是什么</strong>：</p>
+<table><thead><tr><th></th><th>static <code>MySDK</code></th><th>dynamic <code>MySDK</code></th></tr></thead><tbody>
+<tr><td>文件类型</td><td>Unix <strong>ar 归档</strong>（magic <code>!&lt;arch&gt;</code>），不是 Mach-O 镜像</td><td>单个 <strong>Mach-O 动态库</strong>（<code>MH_DYLIB</code>）</td></tr>
+<tr><td>里面装什么</td><td>多个 <code>.o</code> 目标文件，每个是 <code>MH_OBJECT</code></td><td>一个完整的可加载镜像：代码段、数据段、符号、签名</td></tr>
+<tr><td>链接方式</td><td>链接器按归档的符号索引，只抽出被引用到的 <code>.o</code>，合并进 App 可执行文件</td><td>dyld 在启动时映射进进程，按 <code>LC_LOAD_DYLIB</code> 解析依赖</td></tr>
+<tr><td>关键结构</td><td>ar header + 符号索引（ranlib）+ 各 <code>.o</code> 的 section / relocation / symtab</td><td>load commands + sections + export trie + code signature</td></tr>
+<tr><td>签名</td><td>没有独立签名，最终随 App 一起签</td><td>独立签名（<code>LC_CODE_SIGNATURE</code> + <code>_CodeSignature/</code>）</td></tr>
+</tbody></table>
+<p><strong>静态 <code>MySDK</code> 展开看</strong>：<code>ar -t</code> 列出的每一项都是一个 <code>.o</code>；每个 <code>.o</code> 是 <code>MH_OBJECT</code>，包含 <code>__TEXT,__text</code> 代码、<code>__DATA,__data</code> 数据、重定位表和符号表。归档本身还带一份符号索引，链接器靠它判断「哪个符号在哪个 <code>.o</code> 里」，只把用到的成员抽出来——所以静态库不是「整个塞进 App」，而是按需抽取。<code>-all_load</code> / <code>-force_load</code> 会改变这个抽取行为。</p>
+<p><strong>动态 <code>MySDK</code> 展开看</strong>：它是一个 <code>MH_DYLIB</code>，load commands 里关键有：</p>
+<ul>
+<li><code>LC_ID_DYLIB</code>：install name（如 <code>@rpath/MySDK.framework/MySDK</code>）与版本；</li>
+<li><code>LC_LOAD_DYLIB</code>：依赖的其他动态库；</li>
+<li><code>LC_RPATH</code>：运行时搜索路径；</li>
+<li><code>LC_CODE_SIGNATURE</code>：签名数据的位置。</li>
+</ul>
+<p>段里除了 <code>__TEXT,__text</code> 代码，还有 <code>__TEXT,__stubs</code>（外部符号跳转桩）、<code>__DATA,__got</code> / <code>__DATA_CONST,__got</code>（符号指针）、<code>__DATA</code> / <code>__DATA_CONST</code> 里的 ObjC / Swift 元数据、<code>__swift5_*</code> 段，以及导出符号的 export trie。dyld 启动时映射它、绑定符号、跑初始化，再交给 App 使用。</p>
+<p><strong>怎么快速判断</strong>：</p>
+<ul>
+<li><code>file MySDK.framework/MySDK</code>：<code>current ar archive</code> 是静态，<code>Mach-O ... dynamically linked shared library</code> 是动态；</li>
+<li><code>ar -t libMySDK.a</code>：列出归档里的 <code>.o</code>；</li>
+<li><code>otool -hv</code>：看 Mach-O header（<code>MH_DYLIB</code> 表示动态库）；</li>
+<li><code>nm -gU</code>：看导出符号。</li>
+</ul>
+<p><strong>选型判断</strong>：</p>
+<ul>
+<li>只被主 App 使用、追求启动速度和集成简单 → <strong>静态</strong>；</li>
+<li>被 App + Extension / 多个 target 共用 → <strong>动态</strong>，避免每个二进制各拷一份；</li>
+<li>SDK 对外分发 → 静态 framework 接入成本低（业务方不用 Embed &amp; Sign），但要注意 category 的链接参数；动态 framework 要处理签名、嵌入位置和版本兼容；</li>
+<li>SwiftPM 用 <code>library(type: .static/.dynamic)</code>；CocoaPods 用 <code>use_frameworks! :linkage =&gt; :static</code>；Xcode 直接看 <code>MACH_O_TYPE</code>（<code>staticlib</code> / <code>dynamiclib</code>）。</li>
+</ul>
+<p><strong>常见坑</strong>：</p>
+<ul>
+<li>静态库里的 Objective-C category 默认可能被链接器裁掉，需要 <code>-ObjC</code>，必要时 <code>-all_load</code> 或 <code>-force_load</code>；</li>
+<li>动态 framework 忘了 Embed &amp; Sign，真机启动直接崩；</li>
+<li>多个动态 framework 各自带同一份第三方静态库，会出现重复符号或体积膨胀；</li>
+<li><code>XCFramework</code> 不解决静态 / 动态选择，只解决多架构、多平台分发。</li>
+</ul>
+<p><strong>面试一句话</strong>：「Framework 是打包形式，静态 / 动态是链接方式。静态库链接进可执行文件、启动快但多 target 会重复；动态库运行时加载、可共享但增加 dyld 开销且必须 Embed &amp; Sign。选型看使用范围和分发方式，XCFramework 只是多平台容器，不改变链接方式。」</p>
+
+<h3 id="arch-s3-2">3.2 发布包防逆向：剥离局部符号</h3>
+<p><strong>先分清剥什么</strong>：</p>
+<table><thead><tr><th>符号类型</th><th>例子</th><th>发布包怎么处理</th></tr></thead><tbody>
+<tr><td>局部符号（local）</td><td>内部函数名、静态变量、源文件名</td><td><strong>剥掉</strong>，这是逆向时最好用的线索</td></tr>
+<tr><td>导出符号（global / external）</td><td>业务方要链接的公开 API</td><td><strong>保留</strong>，剥了业务方链接失败</td></tr>
+<tr><td>调试符号（DWARF）</td><td>行号、变量类型、源码路径</td><td>先产出 dSYM 归档，再从二进制里剥掉</td></tr>
+</tbody></table>
+<p><strong>Xcode 设置</strong>：</p>
+<table><thead><tr><th>设置</th><th>建议值</th><th>作用</th></tr></thead><tbody>
+<tr><td><code>Strip Linked Product</code>（<code>COPY_PHASE_STRIP</code>）</td><td><code>YES</code></td><td>链接后执行 strip</td></tr>
+<tr><td><code>Deployment Postprocessing</code>（<code>DEPLOYMENT_POSTPROCESSING</code>）</td><td><code>YES</code></td><td>允许对安装产物做后处理</td></tr>
+<tr><td><code>Strip Style</code>（<code>STRIP_STYLE</code>）</td><td>framework 用 <code>Non-Global Symbols</code>；App 可用 <code>All Symbols</code></td><td>只剥局部，保留导出</td></tr>
+<tr><td><code>Debug Information Format</code></td><td><code>DWARF with dSYM File</code></td><td><strong>先产 dSYM，再剥</strong></td></tr>
+<tr><td><code>Symbols Hidden by Default</code>（<code>GCC_SYMBOLS_PRIVATE_EXTERN</code>）</td><td><code>YES</code></td><td>默认 hidden，减少导出面</td></tr>
+<tr><td><code>Optimization Level</code></td><td><code>-O</code> / <code>-Osize</code></td><td>配合内联，减少可读结构</td></tr>
+</tbody></table>
+<p><strong>命令行等价</strong>：</p>
+<pre><code class="language-bash"># 动态 framework：剥局部符号 + 调试符号，保留导出
+strip -x -S MySDK.framework/MySDK
+
+# 静态库：不要手工对 .a 做 -x（可能影响归档符号索引）；
+# 真正生效的剥离在最终 App 链接阶段，用 Strip Linked Product + Strip Style 统一处理。
+# 只想减体积，可以只去调试段：
+strip -S libMySDK.a</code></pre>
+<p><code>-x</code> 去 local symbols，<code>-S</code> 去 debug symbols；不要用会把导出符号一起干掉的方式，否则业务方链接时报 undefined symbol。</p>
+<p><strong>静态 / 动态的差别</strong>：</p>
+<ul>
+<li><strong>动态 framework</strong>：在 framework 自身构建时剥，产物直接分发；剥完仍保留 <code>LC_ID_DYLIB</code> 的导出符号；</li>
+<li><strong>静态 framework / <code>.a</code></strong>：符号最终进入 App 可执行文件，真正生效的剥离在 <strong>App 链接阶段</strong>（<code>Strip Linked Product</code> + <code>Strip Style</code>），framework 内预先剥调试段只能减小中间产物体积。</li>
+</ul>
+<p><strong>边界（很重要）</strong>：</p>
+<ul>
+<li><strong>剥符号不等于防逆向</strong>：ObjC 类名 / 方法名在 <code>__objc_*</code> 元数据里、Swift 类型名在 <code>__swift5_*</code> 里、字符串常量仍在；<code>nm</code> 看不到，不代表 <code>class-dump</code>、<code>strings</code> 看不到。它的价值是提高门槛，不是绝对防护。</li>
+<li><strong>dSYM 必须归档</strong>：先 <code>DWARF with dSYM File</code> 产出 dSYM，再剥二进制；dSYM 不要随包分发，但要上传崩溃平台，否则线上崩溃无法符号化。</li>
+<li><strong>导出面最小化</strong>：能用 <code>@_spi</code>、hidden visibility、<code>GCC_SYMBOLS_PRIVATE_EXTERN</code> 收窄的就不导出；导出符号越少，可读的 API 面越小。</li>
+<li><strong>动态库能不能不签名</strong>：模拟器 / 本地调试可以 <code>CODE_SIGNING_ALLOWED=NO</code>；真机和分发不行——嵌入的 dynamic framework 必须签名。最稳的做法是 Embed 阶段用宿主 App 的 identity 重签（Code Sign On Copy），或分发前用同一证书预签；静态库不单独签名，随 App 一起签。</li>
+</ul>
+<p><strong>面试一句话</strong>：「发布包剥的是局部符号和调试符号，导出符号必须留着。顺序是先产 dSYM 再 strip，动态 framework 在自身构建时剥，静态库在最终 App 链接时剥。要清楚它只是提高逆向门槛——ObjC/Swift 元数据和字符串还在，不能当成绝对防护。」</p>
+
 <h2 id="arch-s4">4. Swift Concurrency：actor / async-await</h2>
 <ul>
 <li><strong>actor</strong>：隔离内部状态，保证同一时刻只有一个任务访问，从语言层面消除数据竞争；</li>

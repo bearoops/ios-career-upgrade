@@ -92,6 +92,163 @@
 - **SwiftPM 接入怎么用**：`Package.swift` 声明 target、product 和依赖版本，业务在 `Package.resolved` 锁定版本；CI 直接 `swift build` / `swift test`，不依赖本地 CocoaPods 环境。
 - **可选模块怎么隔离**：核心库保持零依赖，`BearHttpServerRouting` 作为独立 product / target，业务按需声明依赖；不使用路由的项目不会把这部分代码链进来。
 
+### 3.1 静态库与动态库：`.a` / static framework / dynamic framework
+
+**先分清两个维度**：Framework 是「打包形式」，静态 / 动态是「链接方式」。`.framework` 既可以是静态库也可以是动态库；`.xcframework` 只是多平台分发容器，里面装的是静态还是动态，取决于构建时的 `MACH_O_TYPE`。
+
+| 维度 | 静态库（static） | 动态库（dynamic） |
+|---|---|---|
+| 常见形态 | `.a`、static `.framework` | `.dylib`、dynamic `.framework` |
+| 链接时机 | 编译链接期把代码复制进可执行文件 | 运行时由 dyld 加载并绑定符号 |
+| 包体积 | 每个引用它的 target 各存一份，App + Extension 会重复 | 合理配置嵌入位置时，多个 target 可共享同一份 |
+| 启动开销 | 不增加 dyld 加载项，启动略快 | 增加 dyld 加载与符号绑定，启动略慢 |
+| 资源 | 需要单独的资源 bundle | framework 内可自带资源 |
+| 上架 / 运行 | 不参与 Embed & Sign | 必须 Embed & Sign，否则真机启动报 dyld 错误 |
+| 符号冲突 | 多个静态库带同一符号会 duplicate symbol | 符号在运行时解析，冲突表现不同 |
+
+#### 内容结构
+
+**`.a`：只是一个 object 归档**
+
+```text
+libMySDK.a
+└── (ar archive)
+    ├── MySDK.o
+    ├── Network.o
+    └── ...
+```
+
+没有头文件、没有 `Info.plist`、没有签名；头文件要单独提供，链接时靠 `-I` / `-L` / `-l` 指定。
+
+**static `.framework`：归档 + 头文件 + modulemap**
+
+```text
+MySDK.framework/
+├── MySDK                  # Mach-O static archive（MACH_O_TYPE=staticlib）
+├── Headers/               # 公开头文件（ObjC）
+│   └── MySDK.h
+├── Modules/
+│   └── MySDK.modulemap
+├── Info.plist
+└── Resources/             # 可选；静态库资源通常要额外 bundle 或 copy 脚本
+```
+
+Swift 还会带 `Modules/MySDK.swiftmodule/`（`arm64.swiftmodule`、`.swiftinterface`、`.swiftdoc`），所以业务侧能直接 `import MySDK`。
+
+**dynamic `.framework`：动态库 + 头文件 + 签名**
+
+```text
+MySDK.framework/
+├── MySDK                  # Mach-O dynamic library（MH_DYLIB）
+├── Headers/
+├── Modules/
+├── Info.plist
+├── Resources/             # Assets.car、bundle 等随 framework 一起走
+├── _CodeSignature/        # 签名
+└── PkgInfo
+```
+
+动态库的 install name 通常是 `@rpath/MySDK.framework/MySDK`，App 要把它放进 `Frameworks/` 并 Embed & Sign。
+
+**`.xcframework`：只是切片容器**
+
+```text
+MySDK.xcframework/
+├── Info.plist             # AvailableLibraries：平台、架构、切片路径
+├── ios-arm64/MySDK.framework
+├── ios-arm64_x86_64-simulator/MySDK.framework
+└── macos-arm64_x86_64/MySDK.framework
+```
+
+每个切片自己是静态还是动态，取决于构建参数；XCFramework 只负责让 Xcode 按目标选对切片，不改变链接方式。
+
+**这两个 `MySDK` 内部到底是什么**：
+
+| | static `MySDK` | dynamic `MySDK` |
+|---|---|---|
+| 文件类型 | Unix **ar 归档**（magic `!<arch>`），不是 Mach-O 镜像 | 单个 **Mach-O 动态库**（`MH_DYLIB`） |
+| 里面装什么 | 多个 `.o` 目标文件，每个是 `MH_OBJECT` | 一个完整的可加载镜像：代码段、数据段、符号、签名 |
+| 链接方式 | 链接器按归档的符号索引，只抽出被引用到的 `.o`，合并进 App 可执行文件 | dyld 在启动时映射进进程，按 `LC_LOAD_DYLIB` 解析依赖 |
+| 关键结构 | ar header + 符号索引（ranlib）+ 各 `.o` 的 section / relocation / symtab | load commands + sections + export trie + code signature |
+| 签名 | 没有独立签名，最终随 App 一起签 | 独立签名（`LC_CODE_SIGNATURE` + `_CodeSignature/`） |
+
+**静态 `MySDK` 展开看**：`ar -t` 列出的每一项都是一个 `.o`；每个 `.o` 是 `MH_OBJECT`，包含 `__TEXT,__text` 代码、`__DATA,__data` 数据、重定位表和符号表。归档本身还带一份符号索引，链接器靠它判断「哪个符号在哪个 `.o` 里」，只把用到的成员抽出来——所以静态库不是「整个塞进 App」，而是按需抽取。`-all_load` / `-force_load` 会改变这个抽取行为。
+
+**动态 `MySDK` 展开看**：它是一个 `MH_DYLIB`，load commands 里关键有：
+- `LC_ID_DYLIB`：install name（如 `@rpath/MySDK.framework/MySDK`）与版本；
+- `LC_LOAD_DYLIB`：依赖的其他动态库；
+- `LC_RPATH`：运行时搜索路径；
+- `LC_CODE_SIGNATURE`：签名数据的位置。
+
+段里除了 `__TEXT,__text` 代码，还有 `__TEXT,__stubs`（外部符号跳转桩）、`__DATA,__got` / `__DATA_CONST,__got`（符号指针）、`__DATA` / `__DATA_CONST` 里的 ObjC / Swift 元数据、`__swift5_*` 段，以及导出符号的 export trie。dyld 启动时映射它、绑定符号、跑初始化，再交给 App 使用。
+
+**怎么快速判断**：
+- `file MySDK.framework/MySDK`：`current ar archive` 是静态，`Mach-O ... dynamically linked shared library` 是动态；
+- `ar -t libMySDK.a`：列出归档里的 `.o`；
+- `otool -hv`：看 Mach-O header（`MH_DYLIB` 表示动态库）；
+- `nm -gU`：看导出符号。
+
+**选型判断**：
+- 只被主 App 使用、追求启动速度和集成简单 → **静态**；
+- 被 App + Extension / 多个 target 共用 → **动态**，避免每个二进制各拷一份；
+- SDK 对外分发 → 静态 framework 接入成本低（业务方不用 Embed & Sign），但要注意 category 的链接参数；动态 framework 要处理签名、嵌入位置和版本兼容；
+- SwiftPM 用 `library(type: .static/.dynamic)`；CocoaPods 用 `use_frameworks! :linkage => :static`；Xcode 直接看 `MACH_O_TYPE`（`staticlib` / `dynamiclib`）。
+
+**常见坑**：
+- 静态库里的 Objective-C category 默认可能被链接器裁掉，需要 `-ObjC`，必要时 `-all_load` 或 `-force_load`；
+- 动态 framework 忘了 Embed & Sign，真机启动直接崩；
+- 多个动态 framework 各自带同一份第三方静态库，会出现重复符号或体积膨胀；
+- `XCFramework` 不解决静态 / 动态选择，只解决多架构、多平台分发。
+
+**面试一句话**：「Framework 是打包形式，静态 / 动态是链接方式。静态库链接进可执行文件、启动快但多 target 会重复；动态库运行时加载、可共享但增加 dyld 开销且必须 Embed & Sign。选型看使用范围和分发方式，XCFramework 只是多平台容器，不改变链接方式。」
+
+### 3.2 发布包防逆向：剥离局部符号
+
+**先分清剥什么**：
+
+| 符号类型 | 例子 | 发布包怎么处理 |
+|---|---|---|
+| 局部符号（local） | 内部函数名、静态变量、源文件名 | **剥掉**，这是逆向时最好用的线索 |
+| 导出符号（global / external） | 业务方要链接的公开 API | **保留**，剥了业务方链接失败 |
+| 调试符号（DWARF） | 行号、变量类型、源码路径 | 先产出 dSYM 归档，再从二进制里剥掉 |
+
+**Xcode 设置**：
+
+| 设置 | 建议值 | 作用 |
+|---|---|---|
+| `Strip Linked Product`（`COPY_PHASE_STRIP`） | `YES` | 链接后执行 strip |
+| `Deployment Postprocessing`（`DEPLOYMENT_POSTPROCESSING`） | `YES` | 允许对安装产物做后处理 |
+| `Strip Style`（`STRIP_STYLE`） | framework 用 `Non-Global Symbols`；App 可用 `All Symbols` | 只剥局部，保留导出 |
+| `Debug Information Format` | `DWARF with dSYM File` | **先产 dSYM，再剥** |
+| `Symbols Hidden by Default`（`GCC_SYMBOLS_PRIVATE_EXTERN`） | `YES` | 默认 hidden，减少导出面 |
+| `Optimization Level` | `-O` / `-Osize` | 配合内联，减少可读结构 |
+
+**命令行等价**：
+
+```bash
+# 动态 framework：剥局部符号 + 调试符号，保留导出
+strip -x -S MySDK.framework/MySDK
+
+# 静态库：不要手工对 .a 做 -x（可能影响归档符号索引）；
+# 真正生效的剥离在最终 App 链接阶段，用 Strip Linked Product + Strip Style 统一处理。
+# 只想减体积，可以只去调试段：
+strip -S libMySDK.a
+```
+
+`-x` 去 local symbols，`-S` 去 debug symbols；不要用会把导出符号一起干掉的方式，否则业务方链接时报 undefined symbol。
+
+**静态 / 动态的差别**：
+- **动态 framework**：在 framework 自身构建时剥，产物直接分发；剥完仍保留 `LC_ID_DYLIB` 的导出符号；
+- **静态 framework / `.a`**：符号最终进入 App 可执行文件，真正生效的剥离在 **App 链接阶段**（`Strip Linked Product` + `Strip Style`），framework 内预先剥调试段只能减小中间产物体积。
+
+**边界（很重要）**：
+- **剥符号不等于防逆向**：ObjC 类名 / 方法名在 `__objc_*` 元数据里、Swift 类型名在 `__swift5_*` 里、字符串常量仍在；`nm` 看不到，不代表 `class-dump`、`strings` 看不到。它的价值是提高门槛，不是绝对防护。
+- **dSYM 必须归档**：先 `DWARF with dSYM File` 产出 dSYM，再剥二进制；dSYM 不要随包分发，但要上传崩溃平台，否则线上崩溃无法符号化。
+- **导出面最小化**：能用 `@_spi`、hidden visibility、`GCC_SYMBOLS_PRIVATE_EXTERN` 收窄的就不导出；导出符号越少，可读的 API 面越小。
+- **动态库能不能不签名**：模拟器 / 本地调试可以 `CODE_SIGNING_ALLOWED=NO`；真机和分发不行——嵌入的 dynamic framework 必须签名。最稳的做法是 Embed 阶段用宿主 App 的 identity 重签（Code Sign On Copy），或分发前用同一证书预签；静态库不单独签名，随 App 一起签。
+
+**面试一句话**：「发布包剥的是局部符号和调试符号，导出符号必须留着。顺序是先产 dSYM 再 strip，动态 framework 在自身构建时剥，静态库在最终 App 链接时剥。要清楚它只是提高逆向门槛——ObjC/Swift 元数据和字符串还在，不能当成绝对防护。」
+
 ---
 
 ## 4. Swift Concurrency：actor / async-await

@@ -29,7 +29,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 .detail-nav a{display:inline-block;margin:0 8px 0 0;padding:0 6px;border:1px solid #cddde8;border-radius:10px;background:#fff;font-size:11px}
 .jump{font-size:10px;margin-left:6px;padding:0 5px;border:1px solid #cddde8;border-radius:9px;background:#f4f8fb;color:#0f7a6f;white-space:nowrap}
 @media print{.detail-nav,.jump{display:none!important}}
-@media print{body{background:#fff;font-size:11.5px;}.page{width:auto;margin:0;box-shadow:none;padding:0;border-radius:0;}h2,h3{break-after:avoid;}li,.lead{break-inside:avoid;}@page{size:A4;margin:13mm 12mm;}}
+@media print{body{background:#fff;font-size:11.5px;}.page{width:auto;margin:0;box-shadow:none;padding:0;border-radius:0;}h2,h3,.dates{break-after:avoid;}li,.lead{break-inside:avoid;}.lead{break-before:avoid;}@page{size:A4;margin:13mm 12mm;}}
 </style>
 </head>
 <body>
@@ -69,7 +69,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <li><strong>架构搭建与契约决策</strong>：从 0 到 1 搭建 Hybrid SDK 与设计系统；主导迭代，与三端共同制定<strong>通用 JSAPI 契约</strong>——核心判断是接口要通用、易用、易扩展，避免各端各写一套导致长期维护成本失控。<a class="jump" href="details/详情-项目难点与解法.html#difficulty-s2">详情</a></li>
 <li><strong>离线包技术方案</strong>：与 Android / 前端 / 后端共同设计离线包多版本管理方案，重点解决灰度下发与秒级回滚——回滚用目录级原子切换（cur → old、new → cur），旧包已在本地，无需重新下载。<a class="jump" href="details/详情-Hybrid与网络层.html#hybrid-s2">详情</a></li>
 <li><strong>质量门禁而非堆测试数量</strong>：核心接口单测 + Appium 端到端覆盖核心流程，覆盖率 60%；<strong>用变异测试验证断言确实能抓到回归</strong>，而不是只追求数字。<a class="jump" href="details/详情-工程化与AI工作流.html#eng-s3">详情</a></li>
-<li><strong>AI 协作的验收责任</strong>：使用行内 AI 模型按 SDD（<code>spec → plan → code</code>）推进多端逻辑统一；<strong>AI 只做编辑不做代笔，产出逐条回改并确认能讲清取舍</strong>，上线前统一过代码评审与质量门禁。<a class="jump" href="details/详情-工程化与AI工作流.html#eng-s1">详情</a></li>
+<li><strong>AI 协作的验收责任</strong>：使用行内 AI 模型按 SDD（<code>spec → plan → code</code>）推进多端逻辑统一；<strong>AI 只负责改写与补全，内容与判断由我提供</strong>，每条产出都逐条改到能讲清取舍，上线前统一过代码评审与质量门禁。<a class="jump" href="details/详情-工程化与AI工作流.html#eng-s1">详情</a></li>
 </ul>
 <h3>中银人寿 App · SwiftUI 核心开发者</h3>
 <p class="dates"><em>2023.09 – 至今 ｜ 港中银项目子团队</em></p>
