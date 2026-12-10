@@ -180,7 +180,15 @@ MySDK.xcframework/
 - `LC_RPATH`：运行时搜索路径；
 - `LC_CODE_SIGNATURE`：签名数据的位置。
 
-段里除了 `__TEXT,__text` 代码，还有 `__TEXT,__stubs`（外部符号跳转桩）、`__DATA,__got` / `__DATA_CONST,__got`（符号指针）、`__DATA` / `__DATA_CONST` 里的 ObjC / Swift 元数据、`__swift5_*` 段，以及导出符号的 export trie。dyld 启动时映射它、绑定符号、跑初始化，再交给 App 使用。
+`__TEXT,__text` 是**主要的机器码段**——C 函数、ObjC 方法实现、Swift 函数体通常都在这里，但它不是「全部代码」：
+
+- 外部调用桩在 `__TEXT,__stubs`，惰性绑定跳板在 `__TEXT,__stub_helper`；
+- unwind 信息在 `__TEXT,__unwind_info` / `__eh_frame`；
+- 字符串、常量、Swift 元数据分别在 `__TEXT,__cstring`、`__TEXT,__const`、`__TEXT,__swift5_*`；
+- 数据侧还有 `__DATA,__got` / `__DATA_CONST,__got` 的符号指针、`__DATA,__la_symbol_ptr` 的惰性指针，以及 ObjC / Swift 元数据；
+- 导出符号在 export trie 里。
+
+dyld 启动时映射整个镜像、绑定符号、跑初始化，再交给 App 使用。
 
 **怎么快速判断**：
 - `file MySDK.framework/MySDK`：`current ar archive` 是静态，`Mach-O ... dynamically linked shared library` 是动态；

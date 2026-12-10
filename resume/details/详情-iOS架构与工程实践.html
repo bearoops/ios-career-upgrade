@@ -194,7 +194,15 @@ a:hover{color:var(--accent)}
 <li><code>LC_RPATH</code>：运行时搜索路径；</li>
 <li><code>LC_CODE_SIGNATURE</code>：签名数据的位置。</li>
 </ul>
-<p>段里除了 <code>__TEXT,__text</code> 代码，还有 <code>__TEXT,__stubs</code>（外部符号跳转桩）、<code>__DATA,__got</code> / <code>__DATA_CONST,__got</code>（符号指针）、<code>__DATA</code> / <code>__DATA_CONST</code> 里的 ObjC / Swift 元数据、<code>__swift5_*</code> 段，以及导出符号的 export trie。dyld 启动时映射它、绑定符号、跑初始化，再交给 App 使用。</p>
+<p><code>__TEXT,__text</code> 是<strong>主要的机器码段</strong>——C 函数、ObjC 方法实现、Swift 函数体通常都在这里，但它不是「全部代码」：</p>
+<ul>
+<li>外部调用桩在 <code>__TEXT,__stubs</code>，惰性绑定跳板在 <code>__TEXT,__stub_helper</code>；</li>
+<li>unwind 信息在 <code>__TEXT,__unwind_info</code> / <code>__eh_frame</code>；</li>
+<li>字符串、常量、Swift 元数据分别在 <code>__TEXT,__cstring</code>、<code>__TEXT,__const</code>、<code>__TEXT,__swift5_*</code>；</li>
+<li>数据侧还有 <code>__DATA,__got</code> / <code>__DATA_CONST,__got</code> 的符号指针、<code>__DATA,__la_symbol_ptr</code> 的惰性指针，以及 ObjC / Swift 元数据；</li>
+<li>导出符号在 export trie 里。</li>
+</ul>
+<p>dyld 启动时映射整个镜像、绑定符号、跑初始化，再交给 App 使用。</p>
 <p><strong>怎么快速判断</strong>：</p>
 <ul>
 <li><code>file MySDK.framework/MySDK</code>：<code>current ar archive</code> 是静态，<code>Mach-O ... dynamically linked shared library</code> 是动态；</li>
