@@ -537,10 +537,28 @@ if let etag { request.setValue(etag, forHTTPHeaderField: "If-Range") }</code></p
 <p><strong>输出分路</strong>：控制台 + 文件 + 额外的自定义文件输出，多路可同时开；按级别掩码与来源（App / SDK / Web / JSSDK）过滤。</p>
 <h3 id="components-s6-1">6.1 mmap 文件写入</h3>
 <p>文件用 <code>mmap</code> 映射到内存，写入走 <code>memcpy</code> + 偏移量，按页做 <code>msync(MS_ASYNC)</code> 批量落盘，避免每条日志一次系统调用；文件达到上限停止写入，App 终止时 <code>munmap</code> 并同步未落盘页。</p>
-<p><strong>为什么这么设计</strong>：日志是高频小写入，逐条 <code>write</code> 会把主线程或日志线程拖在系统调用上；mmap 把落盘成本摊到按页 <code>msync</code>，只有在文件写满或进程退出时才做同步。</p>
+<p><strong>原理</strong>：<code>mmap</code> 把文件映射进进程虚拟地址空间，由 vnode pager 按需调页；写入即写内存，不产生系统调用，也没有用户态 → 内核态的数据拷贝。注意这不等于「绕过磁盘 IO」——Apple 的 UBC（Universal Buffer Cache）是全局统一缓存，<code>read</code> / <code>write</code> 同样落在 UBC 上，<code>mmap</code> 只是把 UBC 的页直接映射到地址空间，<strong>省掉的是 syscall 与拷贝，不是落盘本身</strong>。</p>
+<p><strong>关键 API</strong>：<code>MAP_SHARED</code> 表示写回文件；<code>msync</code> 的 <code>MS_ASYNC</code> 只把回写排队、立即返回，<code>MS_SYNC</code> 阻塞到落盘；<code>addr</code> 必须页对齐，<code>MS_ASYNC</code> 不能与其他 flag 组合。</p>
+<p><strong>与 FileHandle 对比</strong></p>
+<table><thead><tr><th>维度</th><th>mmap</th><th>FileHandle</th></tr></thead><tbody><tr><td>写入路径</td><td>写映射内存，无 syscall、无额外拷贝</td><td>每次 <code>write</code> 一次 syscall，数据拷进 UBC</td></tr><tr><td>扩容</td><td>需 <code>ftruncate</code> 预分配，写满即停</td><td>自动追加，无需预分配</td></tr><tr><td>随机访问</td><td>偏移量即指针，随机访问同样便宜</td><td>顺序追加自然，随机要 <code>seek</code></td></tr><tr><td>落盘时机</td><td><code>MS_ASYNC</code> 只排队，崩溃可能丢脏页；<code>MS_SYNC</code> 阻塞到落盘</td><td>syscall 返回即进 UBC，同样非强制落盘；<code>synchronizeFile()</code> 可强制</td></tr><tr><td>边界风险</td><td>映射期间文件被截断 → SIGBUS</td><td>无此问题；老 API 抛 OC 异常，新版返回 error</td></tr><tr><td>异步支持</td><td>不适用</td><td>读侧有 async/await，写侧支持弱；短写不通过高层 API 暴露</td></tr><tr><td>适用场景</td><td>固定大小、高频小写入的普通日志</td><td>通用文件 IO、需要增长、追求简单可靠</td></tr></tbody></table>
+<ul>
+<li><strong>预分配 + 预触碰</strong>：映射区大小固定，启动时 <code>ftruncate</code> 到上限、写满即停；先把映射页触碰一遍，避免首次写入时缺页抖动；</li>
+<li><strong><code>MS_ASYNC</code> 不是持久化保证</strong>：进程异常终止时最后一批脏页可能丢失，日志场景接受这个上限，关键数据改用 <code>MS_SYNC</code>；</li>
+<li><strong>不要在映射期间 truncate 文件</strong>：访问超出文件末尾的映射页会收到 SIGBUS 直接终止进程；<code>munmap</code> 前先用 <code>MS_SYNC</code> 同步未落盘页。</li>
+</ul>
+<p><strong>面试一句话</strong>：「日志是高频小写入，FileHandle 每条一次 syscall 加一次拷贝；mmap 把 UBC 页直接映射进地址空间，写入变成纯内存操作，按页 <code>msync</code> 摊薄回写成本。代价是必须预分配固定大小、处理 SIGBUS 与脏页丢失，所以它只用于普通日志；崩溃日志走独立的同步写文件链路。」</p>
 <h3 id="components-s6-2">6.2 崩溃捕获</h3>
-<p>注册 <code>NSSetUncaughtExceptionHandler</code>，崩溃时把异常名 / reason / 调用栈写到沙盒 Caches 目录；先备份并回调原有 handler，再 <code>kill(SIGKILL)</code> 防止后续 SIGABRT 被重复捕获。</p>
-<p><strong>为什么这么设计</strong>：崩溃现场必须同步落盘，异步写来不及；<code>kill(SIGKILL)</code> 是不可捕获信号，避免同一次故障被二次捕获写成两份日志。</p>
+<p><strong>OC 层（原有方案）</strong>：注册 <code>NSSetUncaughtExceptionHandler</code>，崩溃时把异常名 / reason / 调用栈写到沙盒 Caches 目录；先备份并回调原有 handler，再 <code>kill(SIGKILL)</code> 防止后续 SIGABRT 被重复捕获。</p>
+<p><strong>边界要说清</strong>：这个 handler 只接 Objective-C 的 <code>NSException</code>（<code>@throw</code> 与系统抛出的未捕获异常）。它接不到 Swift 的 <code>fatalError</code> / 强制解包 nil / 数组越界——那些是 Swift runtime trap，最终表现为 SIGTRAP 或 SIGABRT，不是 NSException；也接不到 C 层的野指针、非法指令、除零，那些是 BSD 信号。</p>
+<p><strong>异常的四层链路</strong>：硬件异常 → Mach 异常（<code>EXC_BAD_ACCESS</code> / <code>EXC_BAD_INSTRUCTION</code> / <code>EXC_ARITHMETIC</code> / <code>EXC_BREAKPOINT</code>）→ BSD 信号（<code>SIGSEGV</code> / <code>SIGBUS</code> / <code>SIGILL</code> / <code>SIGFPE</code> / <code>SIGTRAP</code> / <code>SIGABRT</code>）→ 应用层。注意 <code>NSException</code> 是 ObjC 运行时机制，不是 Mach 异常；未捕获时 runtime 调 <code>abort()</code>，才转成 SIGABRT / EXC_CRASH。</p>
+<p><strong>补齐方案：三层同时挂</strong></p>
+<table><thead><tr><th>层</th><th>手段</th><th>覆盖范围</th></tr></thead><tbody><tr><td>OC 运行时</td><td><code>NSSetUncaughtExceptionHandler</code></td><td>未捕获的 <code>NSException</code></td></tr><tr><td>BSD 信号</td><td><code>sigaction</code> 注册 <code>SIGSEGV</code> / <code>SIGBUS</code> / <code>SIGILL</code> / <code>SIGFPE</code> / <code>SIGTRAP</code> / <code>SIGABRT</code>，配 <code>sigaltstack</code> 备用栈</td><td>C 层野指针 / 除零 / 非法指令；Swift runtime trap（SIGTRAP / SIGABRT）</td></tr><tr><td>Mach 异常</td><td><code>task_set_exception_ports</code> 注册 <code>EXC_BAD_ACCESS</code> / <code>EXC_BAD_INSTRUCTION</code> / <code>EXC_ARITHMETIC</code> / <code>EXC_BREAKPOINT</code></td><td>比信号多拿到异常类型与细粒度 code，便于区分野指针与保护页</td></tr></tbody></table>
+<ul>
+<li><strong>不接 <code>EXC_CRASH</code></strong>：abort 时接它会让进程死锁在不可断等待，SIGABRT 交给 BSD 信号层处理即可；</li>
+<li><strong>handler 内只做 async-signal-safe 的事</strong>：<code>write</code> / <code>open</code> / <code>_exit</code> 可以，<code>malloc</code> / <code>NSLog</code> / ObjC 消息 / Swift 字符串都不行（不可重入，容易二次崩溃）。崩溃日志走独立链路：用已打开的崩溃日志文件描述符直接 <code>write</code> 信号号、指令指针与寄存器上下文，不走 mmap 的延迟回写；符号化与堆栈解析留到下次启动再做。</li>
+</ul>
+<p><strong>双通道去重</strong>：Mach 异常与 BSD 信号可能先后到达，用原子标记保证只落一份；写完恢复默认 handler 并重抛信号（<code>signal(sig, SIG_DFL); raise(sig)</code>），让系统按默认行为终止并生成崩溃报告，不试图恢复现场。</p>
+<p><strong>为什么这么设计</strong>：崩溃现场必须同步落盘，异步写来不及；单一 handler 覆盖不了三种崩溃来源——OC 异常、Swift runtime trap、C 层信号走的是不同通路，所以按层各挂一个捕手，再靠去重与重抛收敛成一份报告。</p>
 <h3 id="components-s6-3">6.3 连续启动崩溃识别</h3>
 <p>用 NSUserDefaults 计数崩溃次数，超过阈值判定为「启动即崩溃」，用 <code>dispatch_group</code> 等宿主提示 + 日志上传完成后再继续启动（避免崩溃—重启死循环里日志来不及上传）；正常启动与上传并行，5 秒后清计数。</p>
 <p><strong>为什么这么设计</strong>：只靠「上次崩溃过」会误伤偶发崩溃；连续计数才定位到「启动即崩」的死循环，而这类场景恰恰最需要把日志送出去再重启。</p>

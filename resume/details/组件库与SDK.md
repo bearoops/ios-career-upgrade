@@ -147,13 +147,52 @@ A：系统默认的字符串解码按 UTF-8，遇到 GBK 编码的二维码内�
 
 文件用 `mmap` 映射到内存，写入走 `memcpy` + 偏移量，按页做 `msync(MS_ASYNC)` 批量落盘，避免每条日志一次系统调用；文件达到上限停止写入，App 终止时 `munmap` 并同步未落盘页。
 
-**为什么这么设计**：日志是高频小写入，逐条 `write` 会把主线程或日志线程拖在系统调用上；mmap 把落盘成本摊到按页 `msync`，只有在文件写满或进程退出时才做同步。
+**原理**：`mmap` 把文件映射进进程虚拟地址空间，由 vnode pager 按需调页；写入即写内存，不产生系统调用，也没有用户态 → 内核态的数据拷贝。注意这不等于「绕过磁盘 IO」——Apple 的 UBC（Universal Buffer Cache）是全局统一缓存，`read` / `write` 同样落在 UBC 上，`mmap` 只是把 UBC 的页直接映射到地址空间，**省掉的是 syscall 与拷贝，不是落盘本身**。
+
+**关键 API**：`MAP_SHARED` 表示写回文件；`msync` 的 `MS_ASYNC` 只把回写排队、立即返回，`MS_SYNC` 阻塞到落盘；`addr` 必须页对齐，`MS_ASYNC` 不能与其他 flag 组合。
+
+**与 FileHandle 对比**
+
+| 维度 | mmap | FileHandle |
+|---|---|---|
+| 写入路径 | 写映射内存，无 syscall、无额外拷贝 | 每次 `write` 一次 syscall，数据拷进 UBC |
+| 扩容 | 需 `ftruncate` 预分配，写满即停 | 自动追加，无需预分配 |
+| 随机访问 | 偏移量即指针，随机访问同样便宜 | 顺序追加自然，随机要 `seek` |
+| 落盘时机 | `MS_ASYNC` 只排队，崩溃可能丢脏页；`MS_SYNC` 阻塞到落盘 | syscall 返回即进 UBC，同样非强制落盘；`synchronizeFile()` 可强制 |
+| 边界风险 | 映射期间文件被截断 → SIGBUS | 无此问题；老 API 抛 OC 异常，新版返回 error |
+| 异步支持 | 不适用 | 读侧有 async/await，写侧支持弱；短写不通过高层 API 暴露 |
+| 适用场景 | 固定大小、高频小写入的普通日志 | 通用文件 IO、需要增长、追求简单可靠 |
+
+**三个坑**：
+- **预分配 + 预触碰**：映射区大小固定，启动时 `ftruncate` 到上限、写满即停；先把映射页触碰一遍，避免首次写入时缺页抖动；
+- **`MS_ASYNC` 不是持久化保证**：进程异常终止时最后一批脏页可能丢失，日志场景接受这个上限，关键数据改用 `MS_SYNC`；
+- **不要在映射期间 truncate 文件**：访问超出文件末尾的映射页会收到 SIGBUS 直接终止进程；`munmap` 前先用 `MS_SYNC` 同步未落盘页。
+
+**面试一句话**：「日志是高频小写入，FileHandle 每条一次 syscall 加一次拷贝；mmap 把 UBC 页直接映射进地址空间，写入变成纯内存操作，按页 `msync` 摊薄回写成本。代价是必须预分配固定大小、处理 SIGBUS 与脏页丢失，所以它只用于普通日志；崩溃日志走独立的同步写文件链路。」
 
 ### 6.2 崩溃捕获
 
-注册 `NSSetUncaughtExceptionHandler`，崩溃时把异常名 / reason / 调用栈写到沙盒 Caches 目录；先备份并回调原有 handler，再 `kill(SIGKILL)` 防止后续 SIGABRT 被重复捕获。
+**OC 层（原有方案）**：注册 `NSSetUncaughtExceptionHandler`，崩溃时把异常名 / reason / 调用栈写到沙盒 Caches 目录；先备份并回调原有 handler，再 `kill(SIGKILL)` 防止后续 SIGABRT 被重复捕获。
 
-**为什么这么设计**：崩溃现场必须同步落盘，异步写来不及；`kill(SIGKILL)` 是不可捕获信号，避免同一次故障被二次捕获写成两份日志。
+**边界要说清**：这个 handler 只接 Objective-C 的 `NSException`（`@throw` 与系统抛出的未捕获异常）。它接不到 Swift 的 `fatalError` / 强制解包 nil / 数组越界——那些是 Swift runtime trap，最终表现为 SIGTRAP 或 SIGABRT，不是 NSException；也接不到 C 层的野指针、非法指令、除零，那些是 BSD 信号。
+
+**异常的四层链路**：硬件异常 → Mach 异常（`EXC_BAD_ACCESS` / `EXC_BAD_INSTRUCTION` / `EXC_ARITHMETIC` / `EXC_BREAKPOINT`）→ BSD 信号（`SIGSEGV` / `SIGBUS` / `SIGILL` / `SIGFPE` / `SIGTRAP` / `SIGABRT`）→ 应用层。注意 `NSException` 是 ObjC 运行时机制，不是 Mach 异常；未捕获时 runtime 调 `abort()`，才转成 SIGABRT / EXC_CRASH。
+
+**补齐方案：三层同时挂**
+
+| 层 | 手段 | 覆盖范围 |
+|---|---|---|
+| OC 运行时 | `NSSetUncaughtExceptionHandler` | 未捕获的 `NSException` |
+| BSD 信号 | `sigaction` 注册 `SIGSEGV` / `SIGBUS` / `SIGILL` / `SIGFPE` / `SIGTRAP` / `SIGABRT`，配 `sigaltstack` 备用栈 | C 层野指针 / 除零 / 非法指令；Swift runtime trap（SIGTRAP / SIGABRT） |
+| Mach 异常 | `task_set_exception_ports` 注册 `EXC_BAD_ACCESS` / `EXC_BAD_INSTRUCTION` / `EXC_ARITHMETIC` / `EXC_BREAKPOINT` | 比信号多拿到异常类型与细粒度 code，便于区分野指针与保护页 |
+
+**两个关键坑**：
+- **不接 `EXC_CRASH`**：abort 时接它会让进程死锁在不可断等待，SIGABRT 交给 BSD 信号层处理即可；
+- **handler 内只做 async-signal-safe 的事**：`write` / `open` / `_exit` 可以，`malloc` / `NSLog` / ObjC 消息 / Swift 字符串都不行（不可重入，容易二次崩溃）。崩溃日志走独立链路：用已打开的崩溃日志文件描述符直接 `write` 信号号、指令指针与寄存器上下文，不走 mmap 的延迟回写；符号化与堆栈解析留到下次启动再做。
+
+**双通道去重**：Mach 异常与 BSD 信号可能先后到达，用原子标记保证只落一份；写完恢复默认 handler 并重抛信号（`signal(sig, SIG_DFL); raise(sig)`），让系统按默认行为终止并生成崩溃报告，不试图恢复现场。
+
+**为什么这么设计**：崩溃现场必须同步落盘，异步写来不及；单一 handler 覆盖不了三种崩溃来源——OC 异常、Swift runtime trap、C 层信号走的是不同通路，所以按层各挂一个捕手，再靠去重与重抛收敛成一份报告。
 
 ### 6.3 连续启动崩溃识别
 
