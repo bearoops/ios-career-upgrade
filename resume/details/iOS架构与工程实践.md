@@ -249,6 +249,32 @@ strip -S libMySDK.a
 
 **面试一句话**：「发布包剥的是局部符号和调试符号，导出符号必须留着。顺序是先产 dSYM 再 strip，动态 framework 在自身构建时剥，静态库在最终 App 链接时剥。要清楚它只是提高逆向门槛——ObjC/Swift 元数据和字符串还在，不能当成绝对防护。」
 
+### 3.3 二进制交付：API 稳定、打包、签名与兼容
+
+**一句话**：framework 交付的不是「一个能编译的库」，而是「业务方敢升级的契约」。
+
+| 问题 | 判断 | 做法 |
+|---|---|---|
+| **API 怎么保持稳定** | 扩展不破坏旧调用 | 对外只暴露 facade + protocol；新增能力用可选参数 / extension，不改旧签名；旧接口先标 deprecated、保留至少一个版本周期；内部实现可替换 |
+| **静态还是动态** | 看使用范围与分发方式 | 只主 App 用 → 静态；App + Extension / 多 target 共用 → 动态；对外 SDK 静态接入成本低，动态要处理 Embed & Sign（详见 §3.1） |
+| **多平台怎么打包** | 一个 XCFramework 多切片，CI 出包 | 按平台 / 架构分别构建 slice，`xcodebuild -create-xcframework` 合并；CI 校验切片架构、dSYM、导出符号；产物带 checksum |
+| **符号和签名怎么处理** | 剥局部、留导出、先 dSYM 再 strip | `Strip Style = Non-Global Symbols`；`strip -x -S`；动态库 Embed & Sign；`codesign --verify --deep --strict` 校验（详见 §3.2） |
+| **业务方升级要不要改代码** | 目标是不改；破坏性变更走主版本 | SemVer；兼容层 / 适配层；`BUILD_LIBRARY_FOR_DISTRIBUTION = YES` 产出 `.swiftinterface`；废弃期给迁移说明 |
+| **依赖治理** | 依赖单向、尽量零依赖 | 基础库只依赖系统框架；需要宿主能力时定义 protocol 注入；三方库不暴露到公开 API；注意静态重复符号与动态版本冲突 |
+| **签名与分发** | 产物可追溯、可回滚 | 制品库按版本存 xcframework + dSYM + checksum；release notes；接入文档 / 示例；出问题能回退到上一版 |
+
+**兼容策略分三层**：
+- **源码兼容**：业务不改调用代码就能编译通过；
+- **二进制兼容**：已编译的 App 替换动态 framework 不用重编；静态库做不到，必须重新链接；
+- **行为兼容**：默认值、错误码、回调时机不变；要变就加开关，或走主版本 + 迁移说明。
+
+**依赖治理的三条底线**：
+- 基础库只依赖系统框架，不把三方库类型出现在公开头文件 / 公开 API 里；
+- 需要多语言、存储等上层能力时，只定义 protocol 由宿主注入，保持依赖单向；
+- 多个 SDK 共用基础库时，静态链接注意重复符号，动态链接注意版本冲突与加载顺序。
+
+**面试一句话**：「二进制交付的核心是契约：API 用 facade + protocol 保持稳定，扩展只加不改；静态 / 动态按使用范围选，多平台用 XCFramework 切片；发布前先产 dSYM 再剥局部符号、动态库签名嵌入；兼容分源码、二进制、行为三层，破坏性变更走主版本；依赖保持单向、产物可追溯可回滚。」
+
 ---
 
 ## 4. Swift Concurrency：actor / async-await

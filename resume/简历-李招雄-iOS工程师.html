@@ -56,7 +56,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <ul>
 <li><strong>AI 客户端与可靠性（主打）</strong>：SSE 流式解析（<code>dart:io</code> / <code>package:http</code> 条件导入）、逐字渲染；<strong>按错误类型分流的重试</strong>（网络/429/5xx 重试、401/400/审核直接失败）+ 指数退避 jitter；<strong>断点续传</strong>（partial 作为 assistant 历史回传）、切后台快照落盘与冷启动恢复；6 类错误分类、Token 用量、多轮上下文预算裁剪。<a class="jump" href="details/详情-项目难点与解法.html#difficulty-s6">详情</a></li>
 <li><strong>安全与合规（金融刚需）</strong>：请求<strong>全链路加密 100% 覆盖</strong>、证书校验与密钥交换、防截屏/录屏、生物识别与 SSO；AES/RSA-OAEP/PKCS1v15 的选型判断。<a class="jump" href="details/详情-组件库与SDK.html#components-s5">详情</a></li>
-<li><strong>架构与判断层</strong>：从 0 到 1 的 Hybrid 容器与 8 个 SDK 设计；MVVM / Repo-Request-Response 分层、<strong>协议化 TDD</strong>（协议 + 测试替身注入）、Swift Concurrency（actor / async-await）并发状态治理；模块化（Framework / XCFramework / SwiftPM）、性能取舍（首屏快照、懒加载预加载）。<a class="jump" href="details/详情-iOS架构与工程实践.html#arch-s1">详情</a></li>
+<li><strong>架构与判断层</strong>：从 0 到 1 的 Hybrid 容器与 8 个 SDK 设计；MVVM / Repo-Request-Response 分层、<strong>协议化 TDD</strong>（协议 + 测试替身注入）、Swift Concurrency（actor / async-await）并发状态治理；<strong>模块化与二进制交付</strong>（Framework / XCFramework、静态/动态选型、符号剥离与签名、SemVer 兼容策略）、性能取舍（首屏快照、懒加载预加载）。<a class="jump" href="details/详情-iOS架构与工程实践.html#arch-s1">详情</a></li>
 <li><strong>AI 协作质量门禁</strong>：<code>spec → plan → code</code> 工作流——<strong>AI 只负责改写与补全，内容与判断由我提供</strong>，每条产出都逐条改到能讲清取舍；<strong>变异测试验证断言有效性</strong>、P0/P1/P2 上线就绪审查；Git Hooks + CI + 自动化测试框架（覆盖率 60%）。<a class="jump" href="details/详情-工程化与AI工作流.html#eng-s4">详情</a></li>
 <li><strong>跨端与基础</strong>：Flutter 3.50 / Dart 3.14、SwiftUI / UIKit、Hybrid 容器与 JSBridge（25+ 能力）、离线包多版本与秒级回滚；Objective-C / JS / TS / Python 协作；SQLite / CoreData、URLSession / Network.framework。<a class="jump" href="details/详情-Hybrid与网络层.html#hybrid-s1">详情</a></li>
 <li><strong>多媒体</strong>：PDFKit、AVFoundation；二维码识别 SDK（多码同屏 / 物件识别）；<strong>扫码乱码排查</strong>：系统仅返回纠错后数据，自行按 bit 从比特流还原内容（补齐 Numeric / Alphanumeric / Byte 三种模式解码），再按 GBK / GB18030 探测解码、否则 UTF-8，失败走回调兜底。<a class="jump" href="details/详情-组件库与SDK.html#components-s8">详情</a></li>
@@ -87,7 +87,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <p class="lead">覆盖多条金融业务线的共性组件需求（日志、防截屏、扫码、协议、PDF 预览、手写签名等），精通业务特性诉求；全部从 0 到 1 开发，接口两端统一、规范易用。</p>
 <ul>
 <li><strong>从 0 到 1</strong>：设计并交付 <strong>8 个独立 Framework SDK</strong> —— Logger（文件日志 + 崩溃捕获 + 上传策略）、AntiCapture（敏感页面防截屏/录屏）、QRCode（二维码识别，支持多码同时识别、二维码物件识别、GBK 内容解码）、Agreement（PDF 协议预览 + 滚动到底校验 + JS 桥接）、PDF 预览、手写签名（手写笔迹采集 + 签名图片生成）、Networking / Certificate —— 按需集成、按版本发布，支撑港中银全系 App 统一接入与并行迭代。<a class="jump" href="details/详情-组件库与SDK.html#components-s2">详情</a></li>
-<li><strong>接口与工程化</strong>：制定命名、SemVer 与兼容性策略，业务侧升级无需改调用代码；配置 Git Hooks（pre-commit / commit-msg）门禁与打包发布脚本，SDK 发布从手工操作变为一条命令。<a class="jump" href="details/详情-工程化与AI工作流.html#eng-s5">详情</a></li>
+<li><strong>接口与工程化</strong>：制定命名、SemVer 与兼容性策略——稳定 facade + 协议、可选参数扩展、废弃过渡，业务侧升级不改调用代码；配套接入文档与示例；配置 Git Hooks（pre-commit / commit-msg）门禁与打包发布脚本，SDK 发布从手工操作变为一条命令。<a class="jump" href="details/详情-工程化与AI工作流.html#eng-s5">详情</a></li>
 </ul>
 <h3>海南辣椒红 · iOS 工程师</h3>
 <p class="dates"><em>2021.09 – 2023.09 ｜ 深圳</em></p>

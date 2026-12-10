@@ -49,7 +49,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html" style="color:var(--accent);font-weight:600">iOS 架构与工程实践</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-arch">iOS 架构与工程实践</a></summary><div class="toc-group"><a class="" href="#arch-s1">1. 协议化 TDD（最高频、最容易被追问）</a><a class="sub" href="#arch-s1-1">定义（面试怎么讲）</a><a class="sub" href="#arch-s1-2">真实佐证（可现场打开代码）</a><a class="sub" href="#arch-s1-3">一句话答案</a><a class="sub" href="#arch-s1-4">详情（面试官追问时这样展开）</a><a class="sub" href="#arch-s1-5">高频追问</a><a class="" href="#arch-s2">2. MVVM 与分层架构</a><a class="sub" href="#arch-s2-1">人寿 App 的网络层（APIService + 三层抽象）</a><a class="" href="#arch-s3">3. 模块化：Framework / XCFramework / XCFramework 打包</a><a class="sub" href="#arch-s3-1">3.1 静态库与动态库</a><a class="sub" href="#arch-s3-2">3.2 发布包防逆向：剥离局部符号</a><a class="" href="#arch-s4">4. Swift Concurrency：actor / async-await</a><a class="" href="#arch-s5">5. UI 与性能：Core Animation / Auto Layout / Modifier / 预加载预渲染</a><a class="" href="#arch-s6">6. 网络与数据：URLSession / NWListener / HTTP/1.1 / CoreData</a><a class="" href="#arch-s7">7. 工程化：CocoaPods / 私有 Pod / Git Hooks / SwiftPM / CI / SwiftLint</a><a class="" href="#arch-s8">8. 其他技术栈（知道即可，不主动展开）</a><a class="" href="#arch-s9">9. 人寿 App 登录认证与 SSO</a><a class="sub" href="#arch-s9-1">9.1 掩码输入控件与脱敏标识符</a><a class="" href="#arch-s10">10. 人寿 App SwiftUI 设计系统</a><a class="" href="#arch-s11">相关</a></div></details>
+<details open><summary><a href="#doc-arch">iOS 架构与工程实践</a></summary><div class="toc-group"><a class="" href="#arch-s1">1. 协议化 TDD（最高频、最容易被追问）</a><a class="sub" href="#arch-s1-1">定义（面试怎么讲）</a><a class="sub" href="#arch-s1-2">真实佐证（可现场打开代码）</a><a class="sub" href="#arch-s1-3">一句话答案</a><a class="sub" href="#arch-s1-4">详情（面试官追问时这样展开）</a><a class="sub" href="#arch-s1-5">高频追问</a><a class="" href="#arch-s2">2. MVVM 与分层架构</a><a class="sub" href="#arch-s2-1">人寿 App 的网络层（APIService + 三层抽象）</a><a class="" href="#arch-s3">3. 模块化：Framework / XCFramework / XCFramework 打包</a><a class="sub" href="#arch-s3-1">3.1 静态库与动态库</a><a class="sub" href="#arch-s3-2">3.2 发布包防逆向：剥离局部符号</a><a class="sub" href="#arch-s3-3">3.3 二进制交付</a><a class="" href="#arch-s4">4. Swift Concurrency：actor / async-await</a><a class="" href="#arch-s5">5. UI 与性能：Core Animation / Auto Layout / Modifier / 预加载预渲染</a><a class="" href="#arch-s6">6. 网络与数据：URLSession / NWListener / HTTP/1.1 / CoreData</a><a class="" href="#arch-s7">7. 工程化：CocoaPods / 私有 Pod / Git Hooks / SwiftPM / CI / SwiftLint</a><a class="" href="#arch-s8">8. 其他技术栈（知道即可，不主动展开）</a><a class="" href="#arch-s9">9. 人寿 App 登录认证与 SSO</a><a class="sub" href="#arch-s9-1">9.1 掩码输入控件与脱敏标识符</a><a class="" href="#arch-s10">10. 人寿 App SwiftUI 设计系统</a><a class="" href="#arch-s11">相关</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-arch"><h1>iOS 架构与工程实践</h1><blockquote><p>说明：本文件补齐简历「核心能力与技能」里偏架构/工程化的术语，给出<strong>面试能展开的定义 + 真实项目佐证</strong>，已脱敏。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用。 佐证来自本人开源项目：<code>demo-flutter</code>、<code>BearHttpServer</code>（可直接引用）。</p></blockquote>
@@ -256,6 +256,31 @@ strip -S libMySDK.a</code></pre>
 <li><strong>动态库能不能不签名</strong>：模拟器 / 本地调试可以 <code>CODE_SIGNING_ALLOWED=NO</code>；真机和分发不行——嵌入的 dynamic framework 必须签名。最稳的做法是 Embed 阶段用宿主 App 的 identity 重签（Code Sign On Copy），或分发前用同一证书预签；静态库不单独签名，随 App 一起签。</li>
 </ul>
 <p><strong>面试一句话</strong>：「发布包剥的是局部符号和调试符号，导出符号必须留着。顺序是先产 dSYM 再 strip，动态 framework 在自身构建时剥，静态库在最终 App 链接时剥。要清楚它只是提高逆向门槛——ObjC/Swift 元数据和字符串还在，不能当成绝对防护。」</p>
+
+<h3 id="arch-s3-3">3.3 二进制交付：API 稳定、打包、签名与兼容</h3>
+<p><strong>一句话</strong>：framework 交付的不是「一个能编译的库」，而是「业务方敢升级的契约」。</p>
+<table><thead><tr><th>问题</th><th>判断</th><th>做法</th></tr></thead><tbody>
+<tr><td><strong>API 怎么保持稳定</strong></td><td>扩展不破坏旧调用</td><td>对外只暴露 facade + protocol；新增能力用可选参数 / extension，不改旧签名；旧接口先标 deprecated、保留至少一个版本周期；内部实现可替换</td></tr>
+<tr><td><strong>静态还是动态</strong></td><td>看使用范围与分发方式</td><td>只主 App 用 → 静态；App + Extension / 多 target 共用 → 动态；对外 SDK 静态接入成本低，动态要处理 Embed &amp; Sign（详见 §3.1）</td></tr>
+<tr><td><strong>多平台怎么打包</strong></td><td>一个 XCFramework 多切片，CI 出包</td><td>按平台 / 架构分别构建 slice，<code>xcodebuild -create-xcframework</code> 合并；CI 校验切片架构、dSYM、导出符号；产物带 checksum</td></tr>
+<tr><td><strong>符号和签名怎么处理</strong></td><td>剥局部、留导出、先 dSYM 再 strip</td><td><code>Strip Style = Non-Global Symbols</code>；<code>strip -x -S</code>；动态库 Embed &amp; Sign；<code>codesign --verify --deep --strict</code> 校验（详见 §3.2）</td></tr>
+<tr><td><strong>业务方升级要不要改代码</strong></td><td>目标是不改；破坏性变更走主版本</td><td>SemVer；兼容层 / 适配层；<code>BUILD_LIBRARY_FOR_DISTRIBUTION = YES</code> 产出 <code>.swiftinterface</code>；废弃期给迁移说明</td></tr>
+<tr><td><strong>依赖治理</strong></td><td>依赖单向、尽量零依赖</td><td>基础库只依赖系统框架；需要宿主能力时定义 protocol 注入；三方库不暴露到公开 API；注意静态重复符号与动态版本冲突</td></tr>
+<tr><td><strong>签名与分发</strong></td><td>产物可追溯、可回滚</td><td>制品库按版本存 xcframework + dSYM + checksum；release notes；接入文档 / 示例；出问题能回退到上一版</td></tr>
+</tbody></table>
+<p><strong>兼容策略分三层</strong>：</p>
+<ul>
+<li><strong>源码兼容</strong>：业务不改调用代码就能编译通过；</li>
+<li><strong>二进制兼容</strong>：已编译的 App 替换动态 framework 不用重编；静态库做不到，必须重新链接；</li>
+<li><strong>行为兼容</strong>：默认值、错误码、回调时机不变；要变就加开关，或走主版本 + 迁移说明。</li>
+</ul>
+<p><strong>依赖治理的三条底线</strong>：</p>
+<ul>
+<li>基础库只依赖系统框架，不把三方库类型出现在公开头文件 / 公开 API 里；</li>
+<li>需要多语言、存储等上层能力时，只定义 protocol 由宿主注入，保持依赖单向；</li>
+<li>多个 SDK 共用基础库时，静态链接注意重复符号，动态链接注意版本冲突与加载顺序。</li>
+</ul>
+<p><strong>面试一句话</strong>：「二进制交付的核心是契约：API 用 facade + protocol 保持稳定，扩展只加不改；静态 / 动态按使用范围选，多平台用 XCFramework 切片；发布前先产 dSYM 再剥局部符号、动态库签名嵌入；兼容分源码、二进制、行为三层，破坏性变更走主版本；依赖保持单向、产物可追溯可回滚。」</p>
 
 <h2 id="arch-s4">4. Swift Concurrency：actor / async-await</h2>
 <ul>
