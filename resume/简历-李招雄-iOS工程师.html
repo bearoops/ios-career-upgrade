@@ -57,7 +57,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <li><strong>AI 客户端与可靠性（主打）</strong>：SSE 流式解析（<code>dart:io</code> / <code>package:http</code> 条件导入）、逐字渲染；<strong>按错误类型分流的重试</strong>（网络/429/5xx 重试、401/400/审核直接失败）+ 指数退避 jitter；<strong>断点续传</strong>（partial 作为 assistant 历史回传）、切后台快照落盘与冷启动恢复；6 类错误分类、Token 用量、多轮上下文预算裁剪。<a class="jump" href="details/详情-项目难点与解法.html#difficulty-s6">详情</a></li>
 <li><strong>安全与合规（金融刚需）</strong>：请求<strong>全链路加密 100% 覆盖</strong>、证书校验与密钥交换、防截屏/录屏、生物识别与 SSO；AES/RSA-OAEP/PKCS1v15 的选型判断。<a class="jump" href="details/详情-组件库与SDK.html#components-s5">详情</a></li>
 <li><strong>架构与判断层</strong>：从 0 到 1 的 Hybrid 容器与 8 个 SDK 设计；MVVM / Repo-Request-Response 分层、<strong>协议化 TDD</strong>（协议 + 测试替身注入）、Swift Concurrency（actor / async-await）并发状态治理；<strong>模块化与二进制交付</strong>（Framework / XCFramework、静态/动态选型、符号剥离与签名、SemVer 兼容策略）、性能取舍（首屏快照、懒加载预加载）。<a class="jump" href="details/详情-iOS架构与工程实践.html#arch-s1">详情</a></li>
-<li><strong>AI 协作质量门禁</strong>：<code>spec → plan → code</code> 工作流——<strong>AI 只负责改写与补全，内容与判断由我提供</strong>，每条产出都逐条改到能讲清取舍；<strong>变异测试验证断言有效性</strong>、P0/P1/P2 上线就绪审查；Git Hooks + CI + 自动化测试框架（覆盖率 60%）。<a class="jump" href="details/详情-工程化与AI工作流.html#eng-s4">详情</a></li>
+<li><strong>AI 协作质量门禁</strong>：<code>spec → plan → code</code> 工作流——AI 产出逐条回改到能讲清取舍；<strong>变异测试验证断言有效性</strong>、P0/P1/P2 上线就绪审查；Git Hooks + CI + 自动化测试框架（覆盖率 60%）。<a class="jump" href="details/详情-工程化与AI工作流.html#eng-s4">详情</a></li>
 <li><strong>跨端与基础</strong>：Flutter 3.50 / Dart 3.14、SwiftUI / UIKit、Hybrid 容器与 JSBridge（25+ 能力）、离线包多版本与秒级回滚；Objective-C / JS / TS / Python 协作；SQLite / CoreData、URLSession / Network.framework。<a class="jump" href="details/详情-Hybrid与网络层.html#hybrid-s1">详情</a></li>
 <li><strong>多媒体</strong>：PDFKit、AVFoundation；二维码识别 SDK（多码同屏 / 物件识别）；<strong>扫码乱码排查</strong>：系统仅返回纠错后数据，自行按 bit 从比特流还原内容（补齐 Numeric / Alphanumeric / Byte 三种模式解码），再按 GBK / GB18030 探测解码、否则 UTF-8，失败走回调兜底。<a class="jump" href="details/详情-组件库与SDK.html#components-s8">详情</a></li>
 </ul>
@@ -71,7 +71,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <li><strong>大文件流式传输</strong>：自定义 scheme 拦截 WebView 资源请求，未命中缓存时 URLSession 边下边回传并写盘，命中后按 1MB 分块回传；用 sidecar 还原响应头、单写者防缓存竞态、taskSet 防取消后回调。<a class="jump" href="details/详情-Hybrid与网络层.html#hybrid-s10">详情</a></li>
 <li><strong>转场动画与手势</strong>：容器支持自定义 push/pop 转场（全局开关 + 单页动画名 + 宿主自定义代理）与进度驱动的交互返回；边缘手势先让 H5 返回，再判方向 / 边缘 / 栈深，并与系统侧滑互斥。<a class="jump" href="details/详情-Hybrid与网络层.html#hybrid-s11">详情</a></li>
 <li><strong>质量门禁而非堆测试数量</strong>：核心接口单测 + Appium 端到端覆盖核心流程，覆盖率 60%；<strong>用变异测试验证断言确实能抓到回归</strong>，而不是只追求数字。<a class="jump" href="details/详情-工程化与AI工作流.html#eng-s3">详情</a></li>
-<li><strong>AI 协作的验收责任</strong>：使用行内 AI 模型按 SDD（<code>spec → plan → code</code>）推进多端逻辑统一；<strong>AI 只负责改写与补全，内容与判断由我提供</strong>，每条产出都逐条改到能讲清取舍，上线前统一过代码评审与质量门禁。<a class="jump" href="details/详情-工程化与AI工作流.html#eng-s1">详情</a></li>
+<li><strong>AI 协作的验收责任</strong>：使用行内 AI 模型按 SDD（<code>spec → plan → code</code>）推进多端逻辑统一；AI 产出逐条回改并确认能讲清取舍，上线前统一过代码评审与质量门禁。<a class="jump" href="details/详情-工程化与AI工作流.html#eng-s1">详情</a></li>
 </ul>
 <h3>中银人寿 App · SwiftUI 核心开发者</h3>
 <p class="dates"><em>2023.09 – 至今 ｜ 港中银项目子团队</em></p>
@@ -79,7 +79,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <ul>
 <li><strong>容器化的项目框架搭建</strong>：技术选型、启动流程、UI架构设计。</li>
 <li><strong>登录认证</strong>：登录、注册、忘记密码、SSO 单点登录、生物识别（Face ID / Touch ID）、掩码格式输入框、图形 / 短信验证码（含语音播报）全链路实现。<a class="jump" href="details/详情-iOS架构与工程实践.html#arch-s9-1">详情</a></li>
-<li><strong>网络层</strong>：APIService 统一请求入口 + BaseAPIRepo / Request / Response 三层抽象，统一错误码与提示映射，覆盖 <strong>20+ 业务接口</strong>。<a class="jump" href="details/详情-iOS架构与工程实践.html#arch-s2-1">详情</a></li>
+<li><strong>网络层</strong>：APIService 统一请求入口 + BaseAPIRepo / Request / Response 三层抽象，统一错误码与提示映射，覆盖 <strong>20+ 业务接口</strong>。<a class="jump" href="details/详情-iOS架构与工程实践.html#arch-s2-2">详情</a></li>
 <li><strong>Hybrid 与安全评审</strong>：实现 <strong>25+ JSBridge 能力</strong>，关键不是数量而是<strong>安全边界</strong>——白名单限制可调用接口、参数校验转义、敏感能力单独授权，通过安全评审。<a class="jump" href="details/详情-Hybrid与网络层.html#hybrid-s1">详情</a></li>
 <li><strong>离线包下载安全</strong>：由 Native 侧加密管理器保障——RSA-OAEP 交换密钥、zip 双层解密 + 签名验签后才解压；这是离线包链路，不经过 JS 桥。<a class="jump" href="details/详情-Hybrid与网络层.html#hybrid-s2">详情</a></li>
 <li><strong>设计系统与组件</strong>：建立 SwiftUI 设计系统，统一弹窗与全局 Loading 被后续业务页复用。<a class="jump" href="details/详情-iOS架构与工程实践.html#arch-s10">详情</a></li>

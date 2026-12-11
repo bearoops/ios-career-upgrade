@@ -49,7 +49,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html" style="color:var(--accent);font-weight:600">iOS 架构与工程实践</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-arch">iOS 架构与工程实践</a></summary><div class="toc-group"><a class="" href="#arch-s1">1. 协议化 TDD（最高频、最容易被追问）</a><a class="sub" href="#arch-s1-1">定义（面试怎么讲）</a><a class="sub" href="#arch-s1-2">真实佐证（可现场打开代码）</a><a class="sub" href="#arch-s1-3">一句话答案</a><a class="sub" href="#arch-s1-4">详情（面试官追问时这样展开）</a><a class="sub" href="#arch-s1-5">高频追问</a><a class="" href="#arch-s2">2. MVVM 与分层架构</a><a class="sub" href="#arch-s2-1">人寿 App 的网络层（APIService + 三层抽象）</a><a class="" href="#arch-s3">3. 模块化：Framework / XCFramework / XCFramework 打包</a><a class="sub" href="#arch-s3-1">3.1 静态库与动态库</a><a class="sub" href="#arch-s3-2">3.2 发布包防逆向：剥离局部符号</a><a class="sub" href="#arch-s3-3">3.3 二进制交付</a><a class="" href="#arch-s4">4. Swift Concurrency：actor / async-await</a><a class="sub" href="#arch-s4-1">4.1 Task 与 Swift Concurrency</a><a class="" href="#arch-s5">5. UI 与性能：Core Animation / Auto Layout / Modifier / 预加载预渲染</a><a class="" href="#arch-s6">6. 网络与数据：URLSession / NWListener / HTTP/1.1 / CoreData</a><a class="" href="#arch-s7">7. 工程化：CocoaPods / 私有 Pod / Git Hooks / SwiftPM / CI / SwiftLint</a><a class="sub" href="#arch-s7-1">7.1 OC 库接入 SwiftPM</a><a class="sub" href="#arch-s7-2">7.2 私有 Pod</a><a class="sub" href="#arch-s7-3">7.3 Git Hooks</a><a class="sub" href="#arch-s7-4">7.4 CI</a><a class="sub" href="#arch-s7-5">7.5 SwiftLint</a><a class="" href="#arch-s8">8. 其他技术栈（知道即可，不主动展开）</a><a class="" href="#arch-s9">9. 人寿 App 登录认证与 SSO</a><a class="sub" href="#arch-s9-1">9.1 掩码输入控件与脱敏标识符</a><a class="" href="#arch-s10">10. 人寿 App SwiftUI 设计系统</a><a class="" href="#arch-s11">11. 人寿 App 推送、角标与点击通知到 H5</a><a class="" href="#arch-s12">12. 人寿 App 通用链接（Universal Links）</a><a class="sub" href="#arch-s12-1">12.1 通用链接常识</a><a class="sub" href="#arch-s12-2">12.2 项目里的实现</a><a class="" href="#arch-s13">相关</a></div></details>
+<details open><summary><a href="#doc-arch">iOS 架构与工程实践</a></summary><div class="toc-group"><a class="" href="#arch-s1">1. 协议化 TDD（最高频、最容易被追问）</a><a class="sub" href="#arch-s1-1">定义（面试怎么讲）</a><a class="sub" href="#arch-s1-2">真实佐证（可现场打开代码）</a><a class="sub" href="#arch-s1-3">一句话答案</a><a class="sub" href="#arch-s1-4">详情（面试官追问时这样展开）</a><a class="sub" href="#arch-s1-5">高频追问</a><a class="" href="#arch-s2">2. MVVM 与分层架构</a><a class="sub" href="#arch-s2-1">2.1 MVVM 详解与架构对比</a><a class="sub" href="#arch-s2-2">2.2 人寿 App 的网络层（APIService + 三层抽象）</a><a class="" href="#arch-s3">3. 模块化：Framework / XCFramework / XCFramework 打包</a><a class="sub" href="#arch-s3-1">3.1 静态库与动态库</a><a class="sub" href="#arch-s3-2">3.2 发布包防逆向：剥离局部符号</a><a class="sub" href="#arch-s3-3">3.3 二进制交付</a><a class="" href="#arch-s4">4. Swift Concurrency：actor / async-await</a><a class="sub" href="#arch-s4-1">4.1 Task 与 Swift Concurrency</a><a class="" href="#arch-s5">5. UI 与性能：Core Animation / Auto Layout / Modifier / 预加载预渲染</a><a class="" href="#arch-s6">6. 网络与数据：URLSession / NWListener / HTTP/1.1 / CoreData</a><a class="" href="#arch-s7">7. 工程化：CocoaPods / 私有 Pod / Git Hooks / SwiftPM / CI / SwiftLint</a><a class="sub" href="#arch-s7-1">7.1 OC 库接入 SwiftPM</a><a class="sub" href="#arch-s7-2">7.2 私有 Pod</a><a class="sub" href="#arch-s7-3">7.3 Git Hooks</a><a class="sub" href="#arch-s7-4">7.4 CI</a><a class="sub" href="#arch-s7-5">7.5 SwiftLint</a><a class="" href="#arch-s8">8. 其他技术栈（知道即可，不主动展开）</a><a class="" href="#arch-s9">9. 人寿 App 登录认证与 SSO</a><a class="sub" href="#arch-s9-1">9.1 掩码输入控件与脱敏标识符</a><a class="" href="#arch-s10">10. 人寿 App SwiftUI 设计系统</a><a class="" href="#arch-s11">11. 人寿 App 推送、角标与点击通知到 H5</a><a class="" href="#arch-s12">12. 人寿 App 通用链接（Universal Links）</a><a class="sub" href="#arch-s12-1">12.1 通用链接常识</a><a class="sub" href="#arch-s12-2">12.2 项目里的实现</a><a class="" href="#arch-s13">相关</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-arch"><h1>iOS 架构与工程实践</h1><blockquote><p>说明：本文件补齐简历「核心能力与技能」里偏架构/工程化的术语，给出<strong>面试能展开的定义 + 真实项目佐证</strong>，已脱敏。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用。 佐证来自本人开源项目：<code>demo-flutter</code>、<code>BearHttpServer</code>（可直接引用）。</p></blockquote>
@@ -99,7 +99,34 @@ a:hover{color:var(--accent)}
 <li><strong>错误映射层为什么独立</strong>：<code>FailureClassifier</code> 把各种异常归一成内部错误枚举，UI 只对枚举决定「重试 / 降级 / 提示」；新增错误类型只改分类器，不散落到每个页面，避免每个页面重复写 <code>if (error.code == ...)</code>。</li>
 <li><strong>上下文预算裁剪与 Token 落盘怎么讲</strong>：模型无状态，请求体要带 system + 历史 + 当前问题；历史增长就按字符预算裁剪——Demo 用 <code>lib/chat_context.dart</code>，6000 字符预算、始终保留 system、清洗续传状态前缀。真实 API 在末帧返回 usage 时随消息落盘；Mock 用字符数近似并标「≈」，不把估算冒充真实计量。见 <a href="../../jobs/面试题库-中英双语.md">面试题库 A5/A6</a> 与 <a href="../../../demo-flutter/dev-docs/待办问题清单.md">待办问题清单</a> P0-1。</li>
 </ul>
-<h3 id="arch-s2-1">人寿 App 的网络层（APIService + 三层抽象）</h3>
+<h3 id="arch-s2-1">2.1 MVVM 详解与架构对比</h3>
+<p><strong>三层各管什么</strong>：</p>
+<table><thead><tr><th>层</th><th>职责</th><th>不该做什么</th></tr></thead><tbody>
+<tr><td>Model</td><td>领域数据、业务规则、DTO → 领域模型转换</td><td>不认识具体 View / 页面</td></tr>
+<tr><td>View</td><td>UI 展示与交互采集，渲染 ViewModel 输出的状态</td><td>不直接请求网络、不写业务逻辑</td></tr>
+<tr><td>ViewModel</td><td>展示逻辑：把 Model 转成可渲染状态，暴露命令，管理 loading / empty / error / 选中态</td><td>不 import UIKit / SwiftUI 的 View 类型，不直接持有页面</td></tr>
+</tbody></table>
+<p><strong>数据流</strong>：View 事件 → ViewModel 命令 → Repo 取数 → Request / Response → Model → ViewModel 映射成 view state → View 渲染。状态单向流动，UI 只有一个数据源。</p>
+<p><strong>SwiftUI 里的落点</strong>：<code>@StateObject</code> 管 ViewModel 生命周期，<code>@ObservedObject</code> 接外部传入的 ViewModel，<code>@Published</code> 暴露状态，<code>async/await</code> 调 Repo，UI 状态更新回主 actor。ViewModel 不依赖具体视图，所以可以脱离 UI 做单测。</p>
+<p><strong>容易写歪的地方</strong>：</p>
+<ul>
+<li>ViewModel 只做 Model 的转发器，没有真正承担展示逻辑；</li>
+<li>View 里还留着 <code>if (error.code == ...)</code> 这类业务判断；</li>
+<li>同一个状态在 View 和 ViewModel 各存一份，双向同步导致不一致；</li>
+<li>为了「MVVM」给每个小页面都建一套文件，复杂度超过收益。</li>
+</ul>
+<p><strong>和其它架构对比</strong>：</p>
+<table><thead><tr><th>架构</th><th>逻辑放在哪</th><th>与 View 的通信</th><th>优点</th><th>代价</th><th>适用</th></tr></thead><tbody>
+<tr><td>MVC（Apple 版）</td><td>Controller</td><td>delegate / target-action / KVO</td><td>系统原生、上手快</td><td>Controller 容易膨胀成 Massive VC</td><td>简单页面、系统组件</td></tr>
+<tr><td>MVP</td><td>Presenter</td><td>Presenter 调 View 协议</td><td>View 很薄，Presenter 可测</td><td>每个 View 要写协议，胶水代码多</td><td>需要强隔离的 UI 模块</td></tr>
+<tr><td><strong>MVVM</strong></td><td>ViewModel</td><td>状态绑定 / 观察</td><td>展示逻辑可测，SwiftUI 绑定自然，协议注入方便</td><td>ViewModel 容易变胖，绑定过度会难调</td><td><strong>中大型业务页、状态驱动的 UI</strong></td></tr>
+<tr><td>VIPER</td><td>Interactor + Presenter</td><td>Presenter 输出，Router 管跳转</td><td>职责最细，路由独立</td><td>类多、模板化重</td><td>大型复杂模块、多人长期维护</td></tr>
+<tr><td>MVVM + Coordinator</td><td>ViewModel + Coordinator</td><td>状态绑定 + Coordinator 管路由</td><td>解决 ViewController 里写跳转的问题</td><td>多一层路由抽象</td><td>导航复杂的 App</td></tr>
+<tr><td>Redux / TCA</td><td>Reducer + Store</td><td>Action → State → View</td><td>单向数据流彻底，状态可追溯</td><td>学习成本与模板代码高</td><td>状态复杂、需要强追踪的场景</td></tr>
+</tbody></table>
+<p><strong>怎么选</strong>：简单页面不必硬上 MVVM；状态多、需要复用和单测的业务页用 MVVM + Repo 最划算；导航特别复杂再加 Coordinator；只有模块大到多人长期并行、且团队愿意承担模板成本时才上 VIPER / TCA。Hybrid 容器里 WebView 本身就是一个 View，业务逻辑在 H5，Native 侧更适合薄的 ViewModel + Repo，而不是把容器做成重型架构。</p>
+<p><strong>面试一句话</strong>：「MVVM 的核心不是多一个 ViewModel 类，而是把展示逻辑和状态从 View 里搬出来，让 View 只渲染一份状态。和 MVC 比它解决 Massive VC，和 MVP 比少写 View 协议，和 VIPER / TCA 比更轻；代价是 ViewModel 容易变胖，所以要用 Repo 分层、错误归一和协议注入把边界守住。」</p>
+<h3 id="arch-s2-2">2.2 人寿 App 的网络层（APIService + 三层抽象）</h3>
 <p>（这属于人寿 App，不是 Hybrid 桥接。）</p>
 <ul>
 <li>单一 <code>APIService</code> 请求入口；</li>

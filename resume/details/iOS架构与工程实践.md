@@ -57,7 +57,42 @@
 - **错误映射层为什么独立**：`FailureClassifier` 把各种异常归一成内部错误枚举，UI 只对枚举决定「重试 / 降级 / 提示」；新增错误类型只改分类器，不散落到每个页面，避免每个页面重复写 `if (error.code == ...)`。
 - **上下文预算裁剪与 Token 落盘怎么讲**：模型无状态，请求体要带 system + 历史 + 当前问题；历史增长就按字符预算裁剪——Demo 用 `lib/chat_context.dart`，6000 字符预算、始终保留 system、清洗续传状态前缀。真实 API 在末帧返回 usage 时随消息落盘；Mock 用字符数近似并标「≈」，不把估算冒充真实计量。见 [面试题库 A5/A6](../../jobs/面试题库-中英双语.md) 与 [待办问题清单](../../../demo-flutter/dev-docs/待办问题清单.md) P0-1。
 
-### 人寿 App 的网络层（APIService + 三层抽象）
+### 2.1 MVVM 详解与架构对比
+
+**三层各管什么**：
+
+| 层 | 职责 | 不该做什么 |
+|---|---|---|
+| Model | 领域数据、业务规则、DTO → 领域模型转换 | 不认识具体 View / 页面 |
+| View | UI 展示与交互采集，渲染 ViewModel 输出的状态 | 不直接请求网络、不写业务逻辑 |
+| ViewModel | 展示逻辑：把 Model 转成可渲染状态，暴露命令，管理 loading / empty / error / 选中态 | 不 import UIKit / SwiftUI 的 View 类型，不直接持有页面 |
+
+**数据流**：View 事件 → ViewModel 命令 → Repo 取数 → Request / Response → Model → ViewModel 映射成 view state → View 渲染。状态单向流动，UI 只有一个数据源。
+
+**SwiftUI 里的落点**：`@StateObject` 管 ViewModel 生命周期，`@ObservedObject` 接外部传入的 ViewModel，`@Published` 暴露状态，`async/await` 调 Repo，UI 状态更新回主 actor。ViewModel 不依赖具体视图，所以可以脱离 UI 做单测。
+
+**容易写歪的地方**：
+- ViewModel 只做 Model 的转发器，没有真正承担展示逻辑；
+- View 里还留着 `if (error.code == ...)` 这类业务判断；
+- 同一个状态在 View 和 ViewModel 各存一份，双向同步导致不一致；
+- 为了「MVVM」给每个小页面都建一套文件，复杂度超过收益。
+
+**和其它架构对比**：
+
+| 架构 | 逻辑放在哪 | 与 View 的通信 | 优点 | 代价 | 适用 |
+|---|---|---|---|---|---|
+| MVC（Apple 版） | Controller | delegate / target-action / KVO | 系统原生、上手快 | Controller 容易膨胀成 Massive VC | 简单页面、系统组件 |
+| MVP | Presenter | Presenter 调 View 协议 | View 很薄，Presenter 可测 | 每个 View 要写协议，胶水代码多 | 需要强隔离的 UI 模块 |
+| **MVVM** | ViewModel | 状态绑定 / 观察 | 展示逻辑可测，SwiftUI 绑定自然，协议注入方便 | ViewModel 容易变胖，绑定过度会难调 | **中大型业务页、状态驱动的 UI** |
+| VIPER | Interactor + Presenter | Presenter 输出，Router 管跳转 | 职责最细，路由独立 | 类多、模板化重 | 大型复杂模块、多人长期维护 |
+| MVVM + Coordinator | ViewModel + Coordinator | 状态绑定 + Coordinator 管路由 | 解决 ViewController 里写跳转的问题 | 多一层路由抽象 | 导航复杂的 App |
+| Redux / TCA | Reducer + Store | Action → State → View | 单向数据流彻底，状态可追溯 | 学习成本与模板代码高 | 状态复杂、需要强追踪的场景 |
+
+**怎么选**：简单页面不必硬上 MVVM；状态多、需要复用和单测的业务页用 MVVM + Repo 最划算；导航特别复杂再加 Coordinator；只有模块大到多人长期并行、且团队愿意承担模板成本时才上 VIPER / TCA。Hybrid 容器里 WebView 本身就是一个 View，业务逻辑在 H5，Native 侧更适合薄的 ViewModel + Repo，而不是把容器做成重型架构。
+
+**面试一句话**：「MVVM 的核心不是多一个 ViewModel 类，而是把展示逻辑和状态从 View 里搬出来，让 View 只渲染一份状态。和 MVC 比它解决 Massive VC，和 MVP 比少写 View 协议，和 VIPER / TCA 比更轻；代价是 ViewModel 容易变胖，所以要用 Repo 分层、错误归一和协议注入把边界守住。」
+
+### 2.2 人寿 App 的网络层（APIService + 三层抽象）
 
 （这属于人寿 App，不是 Hybrid 桥接。）
 
