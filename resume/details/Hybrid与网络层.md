@@ -165,6 +165,90 @@ A：本地保留 old 备份，切换靠目录 rename（cur → old、new → cur
 - **错误采集怎么覆盖**：Vue errorHandler 取组件路径与堆栈，unhandledrejection 处理未捕获 Promise，window.onerror 处理脚本错误（跨域 `Script error.` 直接忽略），资源错误通过捕获阶段识别 script/link/img；统一格式后上报。
 - **上报通道怎么选**：埋点数据可走图片信标（URL 拼 encoded data）或走 Native 桥写日志；桥不可用时先进本地队列，等桥就绪后逐条 flush。性能数据按批次通过桥上报，避免每条数据一次调用。
 
+## 9. 系统分享：文本 / 图片 / 链接与指定渠道
+
+**场景**：H5 页面要发起分享，Native 提供系统分享面板；同时支持指定渠道（如社交 App）和「保存到相册」，失败或渠道未安装要有回退，不能让页面卡住。
+
+**做法**：
+- H5 通过桥传入 `shareType`、`content`、`shareSubj`、`imgLink`；Native 按 `content` 类型构造分享项——文本直接用、链接转 `URL`、图片把 base64 解成 `UIImage`，类型不对直接回错误码；
+- 默认走 `UIActivityViewController(activityItems:applicationActivities:nil)`；iPad 必须设置 `popoverPresentationController` 的 `sourceView` / `sourceRect` / `permittedArrowDirections`，否则直接崩；
+- 指定渠道时先 `canOpenURL` 判断 App 是否安装，再 `openURL`；未安装或失败回退系统分享面板，不静默失败；
+- `imgLink` 存在时先异步下载图片：成功则「文本 + 图片」一起分享，失败降级为纯文本，不能因为图片失败就阻断分享；
+- 保存到相册单独做权限判断，`granted` / `limited` 才写入，拒绝时给明确引导；
+- `completionWithItemsHandler` 只回调一次——用标志位防重复；`completed` 视为成功，否则带错误回 H5。
+
+**关键代码形态**（脱敏）：
+
+```swift
+let activity = UIActivityViewController(activityItems: items, applicationActivities: nil)
+if let popover = activity.popoverPresentationController {
+    popover.sourceView = top.view
+    popover.sourceRect = CGRect(x: top.view.bounds.midX,
+                                y: top.view.bounds.midY,
+                                width: 0, height: 0)
+    popover.permittedArrowDirections = []
+}
+top.present(activity, animated: true)
+
+activity.completionWithItemsHandler = { _, completed, _, error in
+    guard !didCallback else { return }
+    didCallback = true
+    // completed 成功；否则回 error
+}
+```
+
+**详情（面试官追问时这样展开）**：
+
+- **怎么找到可 present 的控制器**：从 `UIApplication.shared.connectedScenes` 里筛 `UIWindowScene`，取 `keyWindow` 的 `rootViewController`；不要依赖旧的单例 `keyWindow`，多场景 / iPad 上会拿错；present 必须在主线程。
+- **为什么要防重复回调**：`UIActivityViewController` 的 completion 在部分系统版本 / 分享渠道下可能多次触发；不设标志位会让 H5 收到多次成功回调，重复埋点或重复刷新。
+- **指定渠道与系统面板怎么选**：渠道可用 URL scheme 直接跳（如社交 App），但前提是 `canOpenURL` 为真且 scheme 在白名单里；否则回退系统面板，避免 H5 传任意 scheme 造成安全问题。
+- **图片分享为什么要限制大小**：base64 图片直接解码可能很大，先限制尺寸和字节数，超大图先压缩再进分享面板，避免 OOM。
+- **保存到相册的权限怎么走**：请求相册权限，只在 `granted` / `limited` 时写；被拒时给引导去设置页，不静默失败，也不把「保存失败」说成「分享失败」。
+- **和 H5 的边界**：分享内容来自 H5，Native 负责 URL scheme 白名单、图片大小限制和权限边界；H5 只拿成功 / 失败回调，不接触系统 API。
+
+**面试一句话**：「系统分享不是弹一个面板就完了：内容按类型构造，指定渠道先 `canOpenURL` 且校验 scheme 白名单，图片异步下载失败降级纯文本，iPad 要配 popover 锚点，completion 要防重复回调；Native 守住权限、体积和 scheme 边界，H5 只拿结果。」
+
+## 10. 大文件流式传输到 WebView
+
+**场景**：H5 要打开大文件或视频，不能把整个文件读进内存；还要支持边下边播、失败重下、页面取消后不再回调。
+
+**做法**：
+- 自定义 scheme 拦截 WebView 资源请求，只在 `...://fs/read?realUrl=...` 这一条路径处理；`realUrl` 区分本地相对路径和远端 URL；
+- **远端未命中缓存**：`URLSession` 收到一段 data 就 `task.didReceive(data)` 交给网页，同时把 data 追加写进临时文件；另写一份 `.info` sidecar 保存原始状态码和响应头；
+- **同一 URL 单写者**：`writeFileTask` 保证只有一个任务写缓存，写失败就删除缓存文件，下次请求重新下载，避免半截文件被当成完整缓存；
+- **缓存命中**：`FileHandle` 按 1MB 分块读，逐块 `task.didReceive(chunk)`，最后 `didFinish`；分块读放到 detached task 里避免主线程磁盘 IO，回调仍回主 actor；
+- **响应头**：本地文件按扩展名推 MIME、用文件大小填 `Content-Length`；远端缓存用 sidecar 还原状态码和响应头，统一补 `Access-Control-Allow-Origin`；
+- **生命周期**：`@MainActor` 的 `taskSet` 用 `ObjectIdentifier` 记活跃 task，`stop` 时移除，所有回调前都检查——页面已经取消再回调会崩；
+- **错误与循环引用**：统一错误码 + 文本 body + CORS；URLSessionDelegate 用弱引用持有宿主，打破「宿主 → session → delegate → 宿主」的环。
+
+**关键代码形态**（脱敏）：
+
+```swift
+// 缓存命中：分块读，不整包进内存
+while true {
+    let chunk = await withCheckedContinuation { cont in
+        Task.detached {
+            cont.resume(returning: handle.readData(ofLength: 1024 * 1024))
+        }
+    }
+    if chunk.isEmpty { break }
+    guard activeTasks.contains(ObjectIdentifier(task)) else { return }
+    task.didReceive(chunk)
+}
+if activeTasks.contains(ObjectIdentifier(task)) { task.didFinish() }
+```
+
+**详情（面试官追问时这样展开）**：
+
+- **为什么不用 `Data(contentsOf:)` 一次读完**：大文件（视频 / 安装包）一次读进内存会造成内存峰值，低端机直接 OOM；分块读把内存占用固定在块大小。
+- **为什么要 sidecar 存响应头**：缓存命中时没有原始网络响应了，但网页仍需要正确的 `Content-Type`、`Content-Length` 和状态码；把元数据和文件分开存，恢复响应时不用重新请求网络。
+- **为什么要单写者**：同一个 URL 可能同时被 H5 请求多次，两个任务交错写同一个文件会写出混合内容；用 `writeFileTask` 限定一个写任务，其他任务只拿数据、不写盘。
+- **为什么 `stop` 要从 taskSet 移除**：`WKURLSchemeTask` 在 WebView 取消后不能再回调，`didReceive` / `didFinish` 会触发异常；用 `ObjectIdentifier` 集合在每次回调前校验，比持有 task 避免循环引用更安全。
+- **为什么读文件放 detached**：磁盘 IO 可能慢，放在主 actor 上会卡 UI；但 `WKURLSchemeTask` 的回调仍要在主线程，所以用 continuation 把数据送回主 actor 再回调。
+- **进度事件太少怎么办**：分块大小直接影响网页收到的进度次数；块太大进度稀疏，块太小回调频繁。源码里实测过「响应太快只收到两个进度」的问题，调节块大小或做轻量节流，不要先上人为 sleep。
+
+**面试一句话**：「大文件不能整包进内存：未命中缓存时 URLSession 边下边回传边写盘，命中时按 1MB 分块回传；用 sidecar 还原响应头、单写者避免缓存竞态、taskSet 防止取消后回调。难点不在分块本身，而在缓存状态、任务生命周期和 WebView 回调时机的组合。」
+
 ---
 
 ## 相关

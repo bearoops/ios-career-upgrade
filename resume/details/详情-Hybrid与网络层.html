@@ -49,7 +49,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html" style="color:var(--accent);font-weight:600">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-hybrid">Hybrid 与网络层</a></summary><div class="toc-group"><a class="" href="#hybrid-s1">1. Hybrid 容器与 JSBridge</a><a class="" href="#hybrid-s2">2. 离线包多版本管理</a><a class="" href="#hybrid-s3">3. 高频追问与答案</a><a class="" href="#hybrid-s4">4. 预加载、预渲染与四态开关</a><a class="" href="#hybrid-s5">5. 白屏检测与 H5 性能数据</a><a class="sub" href="#hybrid-s5-1">5.1 离线包里 JS 怎么拆：单包 vs 按功能分包</a><a class="" href="#hybrid-s6">6. WebView 请求鉴权注入</a><a class="" href="#hybrid-s7">7. JS SDK 客户端设计（H5 侧）</a><a class="" href="#hybrid-s8">8. H5 跨端路由与可观测性</a><a class="" href="#hybrid-s9">相关</a></div></details>
+<details open><summary><a href="#doc-hybrid">Hybrid 与网络层</a></summary><div class="toc-group"><a class="" href="#hybrid-s1">1. Hybrid 容器与 JSBridge</a><a class="" href="#hybrid-s2">2. 离线包多版本管理</a><a class="" href="#hybrid-s3">3. 高频追问与答案</a><a class="" href="#hybrid-s4">4. 预加载、预渲染与四态开关</a><a class="" href="#hybrid-s5">5. 白屏检测与 H5 性能数据</a><a class="sub" href="#hybrid-s5-1">5.1 离线包里 JS 怎么拆：单包 vs 按功能分包</a><a class="" href="#hybrid-s6">6. WebView 请求鉴权注入</a><a class="" href="#hybrid-s7">7. JS SDK 客户端设计（H5 侧）</a><a class="" href="#hybrid-s8">8. H5 跨端路由与可观测性</a><a class="" href="#hybrid-s9">9. 系统分享：文本 / 图片 / 链接与指定渠道</a><a class="" href="#hybrid-s10">10. 大文件流式传输到 WebView</a><a class="" href="#hybrid-s11">相关</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-hybrid"><h1>Hybrid 与网络层</h1><blockquote><p>说明：本文件从过往金融 / 人寿类 App 工作经历中提炼<strong>面试可讲的技术要点</strong>，已脱敏——不含客户名称、内部仓库名、内部文档路径与业务接口细节。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用。</p></blockquote>
@@ -186,7 +186,81 @@ a:hover{color:var(--accent)}
 <li><strong>上报通道怎么选</strong>：埋点数据可走图片信标（URL 拼 encoded data）或走 Native 桥写日志；桥不可用时先进本地队列，等桥就绪后逐条 flush。性能数据按批次通过桥上报，避免每条数据一次调用。</li>
 </ul>
 <hr>
-<h2 id="hybrid-s9">相关</h2>
+<h2 id="hybrid-s9">9. 系统分享：文本 / 图片 / 链接与指定渠道</h2>
+<p><strong>场景</strong>：H5 页面要发起分享，Native 提供系统分享面板；同时支持指定渠道（如社交 App）和「保存到相册」，失败或渠道未安装要有回退，不能让页面卡住。</p>
+<p><strong>做法</strong>：</p>
+<ul>
+<li>H5 通过桥传入 <code>shareType</code>、<code>content</code>、<code>shareSubj</code>、<code>imgLink</code>；Native 按 <code>content</code> 类型构造分享项——文本直接用、链接转 <code>URL</code>、图片把 base64 解成 <code>UIImage</code>，类型不对直接回错误码；</li>
+<li>默认走 <code>UIActivityViewController(activityItems:applicationActivities:nil)</code>；iPad 必须设置 <code>popoverPresentationController</code> 的 <code>sourceView</code> / <code>sourceRect</code> / <code>permittedArrowDirections</code>，否则直接崩；</li>
+<li>指定渠道时先 <code>canOpenURL</code> 判断 App 是否安装，再 <code>openURL</code>；未安装或失败回退系统分享面板，不静默失败；</li>
+<li><code>imgLink</code> 存在时先异步下载图片：成功则「文本 + 图片」一起分享，失败降级为纯文本，不能因为图片失败就阻断分享；</li>
+<li>保存到相册单独做权限判断，<code>granted</code> / <code>limited</code> 才写入，拒绝时给明确引导；</li>
+<li><code>completionWithItemsHandler</code> 只回调一次——用标志位防重复；<code>completed</code> 视为成功，否则带错误回 H5。</li>
+</ul>
+<p><strong>关键代码形态</strong>（脱敏）：</p>
+<pre><code class="language-swift">let activity = UIActivityViewController(activityItems: items, applicationActivities: nil)
+if let popover = activity.popoverPresentationController {
+    popover.sourceView = top.view
+    popover.sourceRect = CGRect(x: top.view.bounds.midX,
+                                y: top.view.bounds.midY,
+                                width: 0, height: 0)
+    popover.permittedArrowDirections = []
+}
+top.present(activity, animated: true)
+
+activity.completionWithItemsHandler = { _, completed, _, error in
+    guard !didCallback else { return }
+    didCallback = true
+    // completed 成功；否则回 error
+}</code></pre>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>怎么找到可 present 的控制器</strong>：从 <code>UIApplication.shared.connectedScenes</code> 里筛 <code>UIWindowScene</code>，取 <code>keyWindow</code> 的 <code>rootViewController</code>；不要依赖旧的单例 <code>keyWindow</code>，多场景 / iPad 上会拿错；present 必须在主线程。</li>
+<li><strong>为什么要防重复回调</strong>：<code>UIActivityViewController</code> 的 completion 在部分系统版本 / 分享渠道下可能多次触发；不设标志位会让 H5 收到多次成功回调，重复埋点或重复刷新。</li>
+<li><strong>指定渠道与系统面板怎么选</strong>：渠道可用 URL scheme 直接跳（如社交 App），但前提是 <code>canOpenURL</code> 为真且 scheme 在白名单里；否则回退系统面板，避免 H5 传任意 scheme 造成安全问题。</li>
+<li><strong>图片分享为什么要限制大小</strong>：base64 图片直接解码可能很大，先限制尺寸和字节数，超大图先压缩再进分享面板，避免 OOM。</li>
+<li><strong>保存到相册的权限怎么走</strong>：请求相册权限，只在 <code>granted</code> / <code>limited</code> 时写；被拒时给引导去设置页，不静默失败，也不把「保存失败」说成「分享失败」。</li>
+<li><strong>和 H5 的边界</strong>：分享内容来自 H5，Native 负责 URL scheme 白名单、图片大小限制和权限边界；H5 只拿成功 / 失败回调，不接触系统 API。</li>
+</ul>
+<p><strong>面试一句话</strong>：「系统分享不是弹一个面板就完了：内容按类型构造，指定渠道先 <code>canOpenURL</code> 且校验 scheme 白名单，图片异步下载失败降级纯文本，iPad 要配 popover 锚点，completion 要防重复回调；Native 守住权限、体积和 scheme 边界，H5 只拿结果。」</p>
+
+<h2 id="hybrid-s10">10. 大文件流式传输到 WebView</h2>
+<p><strong>场景</strong>：H5 要打开大文件或视频，不能把整个文件读进内存；还要支持边下边播、失败重下、页面取消后不再回调。</p>
+<p><strong>做法</strong>：</p>
+<ul>
+<li>自定义 scheme 拦截 WebView 资源请求，只在 <code>...://fs/read?realUrl=...</code> 这一条路径处理；<code>realUrl</code> 区分本地相对路径和远端 URL；</li>
+<li><strong>远端未命中缓存</strong>：<code>URLSession</code> 收到一段 data 就 <code>task.didReceive(data)</code> 交给网页，同时把 data 追加写进临时文件；另写一份 <code>.info</code> sidecar 保存原始状态码和响应头；</li>
+<li><strong>同一 URL 单写者</strong>：<code>writeFileTask</code> 保证只有一个任务写缓存，写失败就删除缓存文件，下次请求重新下载，避免半截文件被当成完整缓存；</li>
+<li><strong>缓存命中</strong>：<code>FileHandle</code> 按 1MB 分块读，逐块 <code>task.didReceive(chunk)</code>，最后 <code>didFinish</code>；分块读放到 detached task 里避免主线程磁盘 IO，回调仍回主 actor；</li>
+<li><strong>响应头</strong>：本地文件按扩展名推 MIME、用文件大小填 <code>Content-Length</code>；远端缓存用 sidecar 还原状态码和响应头，统一补 <code>Access-Control-Allow-Origin</code>；</li>
+<li><strong>生命周期</strong>：<code>@MainActor</code> 的 <code>taskSet</code> 用 <code>ObjectIdentifier</code> 记活跃 task，<code>stop</code> 时移除，所有回调前都检查——页面已经取消再回调会崩；</li>
+<li><strong>错误与循环引用</strong>：统一错误码 + 文本 body + CORS；URLSessionDelegate 用弱引用持有宿主，打破「宿主 → session → delegate → 宿主」的环。</li>
+</ul>
+<p><strong>关键代码形态</strong>（脱敏）：</p>
+<pre><code class="language-swift">// 缓存命中：分块读，不整包进内存
+while true {
+    let chunk = await withCheckedContinuation { cont in
+        Task.detached {
+            cont.resume(returning: handle.readData(ofLength: 1024 * 1024))
+        }
+    }
+    if chunk.isEmpty { break }
+    guard activeTasks.contains(ObjectIdentifier(task)) else { return }
+    task.didReceive(chunk)
+}
+if activeTasks.contains(ObjectIdentifier(task)) { task.didFinish() }</code></pre>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>为什么不用 <code>Data(contentsOf:)</code> 一次读完</strong>：大文件（视频 / 安装包）一次读进内存会造成内存峰值，低端机直接 OOM；分块读把内存占用固定在块大小。</li>
+<li><strong>为什么要 sidecar 存响应头</strong>：缓存命中时没有原始网络响应了，但网页仍需要正确的 <code>Content-Type</code>、<code>Content-Length</code> 和状态码；把元数据和文件分开存，恢复响应时不用重新请求网络。</li>
+<li><strong>为什么要单写者</strong>：同一个 URL 可能同时被 H5 请求多次，两个任务交错写同一个文件会写出混合内容；用 <code>writeFileTask</code> 限定一个写任务，其他任务只拿数据、不写盘。</li>
+<li><strong>为什么 <code>stop</code> 要从 taskSet 移除</strong>：<code>WKURLSchemeTask</code> 在 WebView 取消后不能再回调，<code>didReceive</code> / <code>didFinish</code> 会触发异常；用 <code>ObjectIdentifier</code> 集合在每次回调前校验，比持有 task 避免循环引用更安全。</li>
+<li><strong>为什么读文件放 detached</strong>：磁盘 IO 可能慢，放在主 actor 上会卡 UI；但 <code>WKURLSchemeTask</code> 的回调仍要在主线程，所以用 continuation 把数据送回主 actor 再回调。</li>
+<li><strong>进度事件太少怎么办</strong>：分块大小直接影响网页收到的进度次数；块太大进度稀疏，块太小回调频繁。源码里实测过「响应太快只收到两个进度」的问题，调节块大小或做轻量节流，不要先上人为 sleep。</li>
+</ul>
+<p><strong>面试一句话</strong>：「大文件不能整包进内存：未命中缓存时 URLSession 边下边回传边写盘，命中时按 1MB 分块回传；用 sidecar 还原响应头、单写者避免缓存竞态、taskSet 防止取消后回调。难点不在分块本身，而在缓存状态、任务生命周期和 WebView 回调时机的组合。」</p>
+
+<h2 id="hybrid-s11">相关</h2>
 <ul>
 <li>面试题库 C1 / C3 / C4 / D1 / D2：<a href="../../jobs/面试题库-中英双语.md">面试题库-中英双语.md</a></li>
 <li>简历条目速查：<a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a></li>

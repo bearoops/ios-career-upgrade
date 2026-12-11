@@ -27,6 +27,7 @@
 - Led Hybrid container architecture across multiple banking apps; shipped anti-screenshot / anti-recording protection for sensitive market data, account and agreement screens to meet bank compliance requirements. On the life-insurance app, unified back gestures, navigation and custom transitions across business lines.
 - Built end-to-end request security — certificate handling → key exchange → request-body encryption/decryption — reaching **100% API encryption coverage** with no legacy endpoint left out; gzip/tar decoding belonged to the Certificate SDK for batch certificate bundles, not to the request path.
 - Designed multi-version offline packages with canary rollout and near-instant rollback, improving availability on weak or lost connections.
+- Built a custom scheme handler for streaming large files into WebView: URLSession forwards data while caching to disk, cache hits stream in 1MB chunks; sidecar metadata restores response headers, a single writer avoids cache races, and an active-task set prevents callbacks after cancellation.
 - Delivered password autofill by injecting a JS module into WebView — sensitive entry captured and encrypted at rest, repeated input reduced to one step. Built with `spec → plan → code`; **AI generated the draft, I owned the security review and every rewrite**.
 - Replaced manual regression with an Appium-based E2E framework (60% coverage), using mutation testing to prove the assertions catch regressions rather than inflating a number.
 
