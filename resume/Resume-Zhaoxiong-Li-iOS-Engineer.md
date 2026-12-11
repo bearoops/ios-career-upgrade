@@ -28,6 +28,7 @@
 - Built end-to-end request security — certificate handling → key exchange → request-body encryption/decryption — reaching **100% API encryption coverage** with no legacy endpoint left out; gzip/tar decoding belonged to the Certificate SDK for batch certificate bundles, not to the request path.
 - Designed multi-version offline packages with canary rollout and near-instant rollback, improving availability on weak or lost connections.
 - Built a custom scheme handler for streaming large files into WebView: URLSession forwards data while caching to disk, cache hits stream in 1MB chunks; sidecar metadata restores response headers, a single writer avoids cache races, and an active-task set prevents callbacks after cancellation.
+- Built configurable push/pop transitions (global toggle, per-page animation name, host-provided animators) and a progress-driven interactive edge-back gesture; H5 back history takes priority, with direction/edge/stack checks and mutual exclusion with the system pop gesture.
 - Delivered password autofill by injecting a JS module into WebView — sensitive entry captured and encrypted at rest, repeated input reduced to one step. Built with `spec → plan → code`; **AI generated the draft, I owned the security review and every rewrite**.
 - Replaced manual regression with an Appium-based E2E framework (60% coverage), using mutation testing to prove the assertions catch regressions rather than inflating a number.
 

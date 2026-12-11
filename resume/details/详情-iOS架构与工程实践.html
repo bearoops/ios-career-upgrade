@@ -802,6 +802,31 @@ func handleNotification(_ response: UNNotificationResponse) {
 <tr><td>AASA 内容</td><td><code>applinks.apps</code> 写 TeamID + BundleID；<code>details</code> 写 <code>paths</code> 白名单</td></tr>
 <tr><td>网络</td><td>AASA 必须 HTTPS、证书有效、<strong>不能重定向</strong>、返回正确 JSON；系统安装 / 首次启动时会拉取并缓存</td></tr>
 </tbody></table>
+<p><strong>AASA 文件结构</strong>（脱敏示例）：</p>
+<pre><code class="language-json">{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "&lt;TeamID&gt;.&lt;BundleID&gt;",
+        "paths": ["/app/", "/app/page.html", "/app/*", "NOT /app/private/*"]
+      }
+    ]
+  }
+}</code></pre>
+<ul>
+<li><code>apps</code>：iOS 通常写空数组，真正生效的是 <code>details</code>；</li>
+<li><code>details</code>：可以配多组，每组一个 <code>appID</code> 对应一组 <code>paths</code>；</li>
+<li><code>appID</code>：TeamID + BundleID，必须和 installed App 完全匹配，SIT / UAT / 生产是不同 appID；</li>
+<li><code>paths</code>：必须以 <code>/</code> 开头，支持 <code>*</code> 通配、<code>?</code> 单字符、<code>NOT </code> 前缀排除；系统按出现顺序匹配，命中即停；</li>
+<li><code>components</code>：可选，做更细的片段 / query 匹配，不常用。</li>
+</ul>
+<p><strong>缓存可查</strong>：</p>
+<table><thead><tr><th>位置</th><th>地址</th><th>用途</th></tr></thead><tbody>
+<tr><td>源站</td><td><code>https://&lt;域名&gt;/.well-known/apple-app-site-association</code>（或根目录同名文件）</td><td>Web 团队维护的真实文件</td></tr>
+<tr><td>Apple CDN</td><td><code>https://app-site-association.cdn-apple.com/a/v1/&lt;域名&gt;</code></td><td>Apple 抓取后的缓存副本，可随时查看</td></tr>
+</tbody></table>
+<p>排查时<strong>两边都看</strong>：CDN 和源站不一致说明 Apple 还没刷新；源站和 CDN 都对但手机仍不生效，多半是 App / 系统本地缓存了旧 AASA，重装 App 可刷新。Apple CDN 不能手动清除，只能等系统重新抓取。</p>
 <p><strong>工作流程</strong>：用户点 <code>https</code> 链接 → 系统查已缓存的 AASA → 域名和路径命中 → 打开 App 并回调 URL → App 解析参数做业务；未安装或用户长按选「在 Safari 打开」→ 走网页。</p>
 <p><strong>和 URL Scheme 的区别</strong>：</p>
 <table><thead><tr><th></th><th>通用链接</th><th>URL Scheme</th></tr></thead><tbody>
@@ -819,6 +844,7 @@ func handleNotification(_ response: UNNotificationResponse) {
 <li>系统缓存 AASA，<strong>改完网站要重装 App 才会刷新</strong>；</li>
 <li>微信等内置浏览器不一定遵守通用链接，常被拦成网页；</li>
 <li>参数来自 URL，必须校验 host / path，并用服务端校验 token，不能只信 query。</li>
+<li><code>paths</code> 少了开头 <code>/</code> 大概率不命中；AASA 里缺少生产 appID，生产包就不会被唤起；重复 path 无害但说明配置不干净。</li>
 </ul>
 <h3 id="arch-s12-2">12.2 项目里的实现</h3>
 <p><strong>链路</strong>：</p>

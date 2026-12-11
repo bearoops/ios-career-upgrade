@@ -912,6 +912,37 @@ func handleNotification(_ response: UNNotificationResponse) {
 | AASA 内容 | `applinks.apps` 写 TeamID + BundleID；`details` 写 `paths` 白名单 |
 | 网络 | AASA 必须 HTTPS、证书有效、**不能重定向**、返回正确 JSON；系统安装 / 首次启动时会拉取并缓存 |
 
+**AASA 文件结构**（脱敏示例）：
+
+```json
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "<TeamID>.<BundleID>",
+        "paths": ["/app/", "/app/page.html", "/app/*", "NOT /app/private/*"]
+      }
+    ]
+  }
+}
+```
+
+- `apps`：iOS 通常写空数组，真正生效的是 `details`；
+- `details`：可以配多组，每组一个 `appID` 对应一组 `paths`；
+- `appID`：TeamID + BundleID，必须和 installed App 完全匹配，SIT / UAT / 生产是不同 appID；
+- `paths`：必须以 `/` 开头，支持 `*` 通配、`?` 单字符、`NOT ` 前缀排除；系统按出现顺序匹配，命中即停；
+- `components`：可选，做更细的片段 / query 匹配，不常用。
+
+**缓存可查**：
+
+| 位置 | 地址 | 用途 |
+|---|---|---|
+| 源站 | `https://<域名>/.well-known/apple-app-site-association`（或根目录同名文件） | Web 团队维护的真实文件 |
+| Apple CDN | `https://app-site-association.cdn-apple.com/a/v1/<域名>` | Apple 抓取后的缓存副本，可随时查看 |
+
+排查时**两边都看**：CDN 和源站不一致说明 Apple 还没刷新；源站和 CDN 都对但手机仍不生效，多半是 App / 系统本地缓存了旧 AASA，重装 App 可刷新。Apple CDN 不能手动清除，只能等系统重新抓取。
+
 **工作流程**：用户点 `https` 链接 → 系统查已缓存的 AASA → 域名和路径命中 → 打开 App 并回调 URL → App 解析参数做业务；未安装或用户长按选「在 Safari 打开」→ 走网页。
 
 **和 URL Scheme 的区别**：
@@ -931,6 +962,7 @@ func handleNotification(_ response: UNNotificationResponse) {
 - 系统缓存 AASA，**改完网站要重装 App 才会刷新**；
 - 微信等内置浏览器不一定遵守通用链接，常被拦成网页；
 - 参数来自 URL，必须校验 host / path，并用服务端校验 token，不能只信 query。
+- `paths` 少了开头 `/` 大概率不命中；AASA 里缺少生产 appID，生产包就不会被唤起；重复 path 无害但说明配置不干净。
 
 ### 12.2 项目里的实现
 

@@ -49,7 +49,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html" style="color:var(--accent);font-weight:600">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-hybrid">Hybrid 与网络层</a></summary><div class="toc-group"><a class="" href="#hybrid-s1">1. Hybrid 容器与 JSBridge</a><a class="" href="#hybrid-s2">2. 离线包多版本管理</a><a class="" href="#hybrid-s3">3. 高频追问与答案</a><a class="" href="#hybrid-s4">4. 预加载、预渲染与四态开关</a><a class="" href="#hybrid-s5">5. 白屏检测与 H5 性能数据</a><a class="sub" href="#hybrid-s5-1">5.1 离线包里 JS 怎么拆：单包 vs 按功能分包</a><a class="" href="#hybrid-s6">6. WebView 请求鉴权注入</a><a class="" href="#hybrid-s7">7. JS SDK 客户端设计（H5 侧）</a><a class="" href="#hybrid-s8">8. H5 跨端路由与可观测性</a><a class="" href="#hybrid-s9">9. 系统分享：文本 / 图片 / 链接与指定渠道</a><a class="" href="#hybrid-s10">10. 大文件流式传输到 WebView</a><a class="" href="#hybrid-s11">相关</a></div></details>
+<details open><summary><a href="#doc-hybrid">Hybrid 与网络层</a></summary><div class="toc-group"><a class="" href="#hybrid-s1">1. Hybrid 容器与 JSBridge</a><a class="" href="#hybrid-s2">2. 离线包多版本管理</a><a class="" href="#hybrid-s3">3. 高频追问与答案</a><a class="" href="#hybrid-s4">4. 预加载、预渲染与四态开关</a><a class="" href="#hybrid-s5">5. 白屏检测与 H5 性能数据</a><a class="sub" href="#hybrid-s5-1">5.1 离线包里 JS 怎么拆：单包 vs 按功能分包</a><a class="" href="#hybrid-s6">6. WebView 请求鉴权注入</a><a class="" href="#hybrid-s7">7. JS SDK 客户端设计（H5 侧）</a><a class="" href="#hybrid-s8">8. H5 跨端路由与可观测性</a><a class="" href="#hybrid-s9">9. 系统分享：文本 / 图片 / 链接与指定渠道</a><a class="" href="#hybrid-s10">10. 大文件流式传输到 WebView</a><a class="" href="#hybrid-s11">11. 容器转场动画与返回手势</a><a class="sub" href="#hybrid-s11-1">11.1 常识</a><a class="sub" href="#hybrid-s11-2">11.2 项目实现</a><a class="" href="#hybrid-s12">相关</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-hybrid"><h1>Hybrid 与网络层</h1><blockquote><p>说明：本文件从过往金融 / 人寿类 App 工作经历中提炼<strong>面试可讲的技术要点</strong>，已脱敏——不含客户名称、内部仓库名、内部文档路径与业务接口细节。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用。</p></blockquote>
@@ -260,7 +260,53 @@ if activeTasks.contains(ObjectIdentifier(task)) { task.didFinish() }</code></pre
 </ul>
 <p><strong>面试一句话</strong>：「大文件不能整包进内存：未命中缓存时 URLSession 边下边回传边写盘，命中时按 1MB 分块回传；用 sidecar 还原响应头、单写者避免缓存竞态、taskSet 防止取消后回调。难点不在分块本身，而在缓存状态、任务生命周期和 WebView 回调时机的组合。」</p>
 
-<h2 id="hybrid-s11">相关</h2>
+<h2 id="hybrid-s11">11. 容器转场动画与返回手势</h2>
+<h3 id="hybrid-s11-1">11.1 转场动画与手势常识</h3>
+<p><strong>一次转场由三件事组成</strong>：</p>
+<ul>
+<li><code>UINavigationControllerDelegate</code> 在 push / pop 时返回 <code>id&lt;UIViewControllerAnimatedTransitioning&gt;</code>；</li>
+<li>动画对象实现 <code>transitionDuration</code> 和 <code>animateTransition:</code>，从 <code>UIViewControllerContextTransitioning</code> 拿 fromVC / toVC / containerView；</li>
+<li>动画结束必须调用 <code>completeTransition:</code>，并用 <code>transitionWasCancelled</code> 判断完成还是取消。</li>
+</ul>
+<p><strong>交互式转场</strong>：</p>
+<ul>
+<li>同一个代理再返回 <code>id&lt;UIViewControllerInteractiveTransitioning&gt;</code>，通常是 <code>UIPercentDrivenInteractiveTransition</code>；</li>
+<li>手势过程调 <code>updateInteractiveTransition(progress)</code>，松手按阈值调 <code>finishInteractiveTransition</code> 或 <code>cancelInteractiveTransition</code>；</li>
+<li><code>completionSpeed</code> / <code>completionCurve</code> 决定松手后剩余动画的手感；交互式用 linear，非交互式用 easeOut 更自然。</li>
+</ul>
+<p><strong>系统返回手势</strong>：</p>
+<ul>
+<li><code>UINavigationController.interactivePopGestureRecognizer</code> 是系统自带侧滑返回；自定义侧滑时要<strong>禁用它</strong>，否则两个手势同时响应；页面退出时恢复原状态。</li>
+<li>恢复时不能挑手势正在 changed / began 的时机，否则会留下半截交互状态。</li>
+</ul>
+<p><strong>手势冲突怎么判</strong>：</p>
+<ul>
+<li>用 <code>UIGestureRecognizerDelegate.gestureRecognizerShouldBegin</code> 决定要不要接管；</li>
+<li>WebView 场景先看 <code>webView.canGoBack</code>——H5 有历史时优先让 H5 返回，而不是 Native pop；</li>
+<li>再看方向（只接右滑）、起点（左边缘一定范围内）、页面栈深度（至少两个 VC）。</li>
+</ul>
+<p><strong>常见坑</strong>：</p>
+<ul>
+<li>取消转场后没把 fromVC / toVC 的 transform 复位，页面留下偏移；</li>
+<li>没调 <code>completeTransition:</code>，导航栈卡在「转场中」；</li>
+<li>主线程做重活导致动画掉帧；</li>
+<li>导航栏隐藏 / 显示时机不对，转场中露出黑条或跳动。</li>
+</ul>
+<h3 id="hybrid-s11-2">11.2 项目里的实现</h3>
+<p><strong>配置层</strong>：单例管理器提供 <code>customOpen</code>（自定义动画）、<code>customPop</code>（自定义返回手势）、<code>globalTransition</code>（全局动画名）；宿主可返回自定义动画对象，返回 nil 才回退到内置动画。</p>
+<p><strong>按容器选动画</strong>：push 看 toVC、pop 看 fromVC，只有 Hybrid 容器走自定义。动画名优先级是<strong>单容器 <code>animationName</code> &gt; 全局动画名</strong>；内置支持从底部推入和从右侧推入两种效果。时长 0.25s，交互式用 linear、非交互式用 easeOut。</p>
+<p><strong>返回手势</strong>：</p>
+<ul>
+<li>容器 <code>viewDidLoad</code> 挂 pan 手势，默认只在左边缘 100pt 内、向右滑生效；</li>
+<li><code>webView.canGoBack</code> 为真或页面栈只有一个 VC 时不接管，避免和 H5 返回 / 根页面冲突；</li>
+<li>进度 = <code>abs(translation.x) / 屏宽</code>；松手时 <code>progress &gt; 0.5</code> 或右扫速度超阈值就完成，否则取消；</li>
+<li>只在 <code>customOpen &amp;&amp; customPop &amp;&amp; 当前容器有动画</code> 时禁用系统 <code>interactivePopGestureRecognizer</code>，<code>viewDidAppear</code> 重装、退出时卸载；</li>
+<li>通过 delegate 把 began / update / ended / failed 回调给业务，便于埋点或联动。</li>
+</ul>
+<p><strong>H5 侧配置</strong>：页面参数可关转场动画、指定 <code>animationName</code>、控制返回手势是否启用及触发区域，容器解析后写入当前 VC，不改桥内核。</p>
+<p><strong>面试一句话</strong>：「转场不是写个动画块就完了：要用 navigation delegate 返回动画对象，交互式转场靠 percent-driven 更新进度，取消时复位视图并 completeTransition。容器里把动画做成可配置——全局开关 + 单页动画名 + 宿主自定义代理；返回手势要先让 H5 返回，再判边缘、方向和页面栈，并和系统侧滑互斥。」</p>
+
+<h2 id="hybrid-s12">相关</h2>
 <ul>
 <li>面试题库 C1 / C3 / C4 / D1 / D2：<a href="../../jobs/面试题库-中英双语.md">面试题库-中英双语.md</a></li>
 <li>简历条目速查：<a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a></li>

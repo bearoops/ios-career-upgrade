@@ -249,6 +249,52 @@ if activeTasks.contains(ObjectIdentifier(task)) { task.didFinish() }
 
 **面试一句话**：「大文件不能整包进内存：未命中缓存时 URLSession 边下边回传边写盘，命中时按 1MB 分块回传；用 sidecar 还原响应头、单写者避免缓存竞态、taskSet 防止取消后回调。难点不在分块本身，而在缓存状态、任务生命周期和 WebView 回调时机的组合。」
 
+## 11. 容器转场动画与返回手势
+
+### 11.1 转场动画与手势常识
+
+**一次转场由三件事组成**：
+- `UINavigationControllerDelegate` 在 push / pop 时返回 `id<UIViewControllerAnimatedTransitioning>`；
+- 动画对象实现 `transitionDuration` 和 `animateTransition:`，从 `UIViewControllerContextTransitioning` 拿 fromVC / toVC / containerView；
+- 动画结束必须调用 `completeTransition:`，并用 `transitionWasCancelled` 判断是完成还是取消。
+
+**交互式转场**：
+- 同一个代理再返回 `id<UIViewControllerInteractiveTransitioning>`，通常是 `UIPercentDrivenInteractiveTransition`；
+- 手势过程中调 `updateInteractiveTransition(progress)`，松手按阈值调 `finishInteractiveTransition` 或 `cancelInteractiveTransition`；
+- `completionSpeed` / `completionCurve` 决定松手后剩余动画的手感；交互式时动画曲线用 linear，非交互式用 easeOut 更自然。
+
+**系统返回手势**：
+- `UINavigationController.interactivePopGestureRecognizer` 是系统自带的侧滑返回；自定义侧滑时要**禁用它**，否则两个手势会同时响应；页面退出时恢复原状态。
+- 恢复时不能挑手势正在 changed / began 的时机，否则会留下半截交互状态。
+
+**手势冲突怎么判**：
+- 用 `UIGestureRecognizerDelegate.gestureRecognizerShouldBegin` 决定要不要接管；
+- WebView 场景先看 `webView.canGoBack`——H5 有历史时优先让 H5 返回，而不是 Native pop；
+- 再看方向（只接右滑）、起点（左边缘一定范围内）、页面栈深度（至少两个 VC）。
+
+**常见坑**：
+- 取消转场后没有把 fromVC / toVC 的 transform 复位，页面留下偏移；
+- 没调 `completeTransition:`，导航栈卡在「转场中」；
+- 主线程做重活导致动画掉帧；
+- 导航栏隐藏 / 显示时机不对，转场中露出黑条或跳动。
+
+### 11.2 项目里的实现
+
+**配置层**：单例管理器提供三个开关 / 参数——`customOpen`（是否启用自定义动画）、`customPop`（是否启用自定义返回手势）、`globalTransition`（全局动画名）；宿主可返回自定义动画对象，返回 nil 才回退到内置动画。
+
+**按容器选动画**：push 看 toVC、pop 看 fromVC，只有 Hybrid 容器才走自定义。动画名优先级是**单个容器的 `animationName` > 全局动画名**；内置支持从底部推入和从右侧推入两种效果。动画时长 0.25s，交互式用 linear、非交互式用 easeOut。
+
+**返回手势**：
+- 容器 `viewDidLoad` 时挂一个 pan 手势，默认只在左侧边缘 100pt 内、向右滑生效；
+- `webView.canGoBack` 为真或页面栈只有一个 VC 时直接不接管，避免和 H5 返回 / 根页面冲突；
+- 进度 = `abs(translation.x) / 屏宽`；松手时 `progress > 0.5` 或右扫速度大于阈值就完成，否则取消；
+- 只在 `customOpen && customPop && 当前容器有动画` 时禁用系统 `interactivePopGestureRecognizer`，`viewDidAppear` 重装、`viewWillDisappear` 卸载；
+- 通过 delegate 把 began / update / ended / failed 回调给业务，便于 H5 做埋点或联动。
+
+**H5 侧配置**：页面参数里可以关转场动画、指定 `animationName`、控制返回手势是否启用及触发区域，容器解析后写入当前 VC，不改桥内核。
+
+**面试一句话**：「转场不是写个动画块就完了：要用 navigation delegate 返回动画对象，交互式转场靠 percent-driven 更新进度，取消时复位视图并 completeTransition。容器里把动画做成可配置——全局开关 + 单页动画名 + 宿主自定义代理；返回手势要先让 H5 返回，再判边缘、方向和页面栈，并和系统侧滑互斥。」
+
 ---
 
 ## 相关
