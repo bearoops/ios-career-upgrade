@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>发布与审核 · 详情速查</title>
+<style>
+:root{--ink:#1a1a1a;--ink2:#4a4a4a;--line:#e3e3e3;--brand:#0d4a7a;--accent:#0f7a6f;--bg:#fff;--chip:#f4f6f8;--side:#f7f9fb;}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.65;background:#eef1f4}
+.layout{display:flex;max-width:1400px;margin:18px auto;background:var(--bg);border-radius:8px;box-shadow:0 2px 18px rgba(0,0,0,.08);overflow:hidden}
+aside{width:300px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:18px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h2{font-size:14px;margin:0 0 10px;color:var(--brand)}
+aside .back{display:block;margin-bottom:12px;font-size:12px;color:var(--accent)}
+aside input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:12px;margin-bottom:12px}
+details{margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;font-size:12.5px;color:#102f46}
+.toc-group{display:flex;flex-direction:column;margin-top:5px;padding-left:8px;border-left:2px solid #dce7ee}
+aside a{display:block;padding:2px 0;color:#34576d;text-decoration:none;font-size:12px}
+aside a.sub{padding-left:12px;color:#5a7180;font-size:11.5px}
+aside a:hover{color:var(--accent);text-decoration:underline}
+main{padding:28px 36px 60px;min-width:0;flex:1}
+main>section{margin-bottom:52px;border-top:2px solid var(--brand);padding-top:10px}
+main h1{font-size:20px;color:var(--brand);margin:6px 0 16px}
+main h2{font-size:16px;margin:26px 0 8px;padding-left:9px;border-left:4px solid var(--accent);color:#102f46;scroll-margin-top:12px}
+main h3{font-size:14px;margin:20px 0 6px;color:#17435f;scroll-margin-top:12px}
+main h4{font-size:13px;margin:16px 0 5px;color:#17435f}
+p{margin:6px 0}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11.8px;background:var(--chip);padding:1px 4px;border-radius:3px;color:#17435f}
+pre{background:#0f1e2a;color:#dbe7ef;padding:12px 14px;border-radius:8px;overflow:auto;font-size:11.8px;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+pre.mermaid{background:var(--chip);color:#34576d;border:1px dashed #b9c9d6;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:12.3px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--chip);color:#102f46}
+blockquote{margin:10px 0;padding:8px 12px;background:#f5faf9;border-left:3px solid var(--accent);color:#334}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9}
+a:hover{color:var(--accent)}
+@media print{body{background:#fff}.layout{display:block;box-shadow:none;margin:0}aside{display:none}main{padding:0}pre.mermaid{display:none}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+<h2>发布与审核</h2>
+<a class="back" href="../详情速查.html">← 详情速查总目录</a>
+<a class="back" href="../简历-李招雄-iOS工程师.html">← 返回中文简历</a>
+<a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
+<input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
+<details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html">人寿 App 实践</a><a href="详情-发布与审核.html" style="color:var(--accent);font-weight:600">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
+<details open><summary><a href="#doc-release">发布与审核</a></summary><div class="toc-group"><a href="#release-s1">1. 证书与描述文件配对</a><a href="#release-s2">2. 发布方式与分发渠道</a><a href="#release-s3">3. 从 Archive 到上架</a><a href="#release-s4">4. 发布前检查清单</a><a href="#release-s5">5. 审核关注点</a><a href="#release-s6">6. 常见拒因与处理</a><a href="#release-s7">7. 架构组要守的边界</a><a href="#release-s8">8. 删除发布证书会影响线上 App 吗？</a></div></details>
+</aside>
+<main>
+<section class="doc" id="doc-release"><h1>发布与审核</h1><blockquote><p>本页记录发布、签名与审核相关常识。架构组不负责 App 发布，这里用于集成排障和面试问答，不展开具体发布操作；内容已脱敏。</p></blockquote>
+<hr>
+<h2 id="release-s1">1. 证书与描述文件配对</h2>
+<p><strong>对应关系</strong>：</p>
+<table><thead><tr><th>证书</th><th>描述文件</th><th>典型用途</th><th>设备限制</th><th>能否上架</th></tr></thead><tbody>
+<tr><td>开发证书（Apple Development）</td><td>开发描述文件（Development）</td><td>真机调试</td><td>已登记设备</td><td>否</td></tr>
+<tr><td>发布证书（Apple Distribution）</td><td>测试描述文件（Ad Hoc）</td><td>指定设备测试分发</td><td>已登记设备</td><td>否</td></tr>
+<tr><td>发布证书（Apple Distribution）</td><td>生产描述文件（App Store）</td><td>上架 / 审核 / TestFlight</td><td>通过 App Store 分发</td><td>是</td></tr>
+</tbody></table>
+<blockquote><p>TestFlight 用的是生产描述文件上传构建，再由 App Store Connect 分发；Ad Hoc 才是手动指定设备。</p></blockquote>
+<p>描述文件绑定 App ID、证书、设备列表和 entitlements；证书只证明签名身份，两者必须匹配，否则 Archive 会报证书与 profile 不匹配。Debug 用开发证书 + 开发 profile；Release / Archive 用发布证书 + 测试或生产 profile；手动签名时 <code>Code Signing Identity</code> 与 <code>Provisioning Profile</code> 必须成对选。</p>
+<h2 id="release-s2">2. 发布方式与分发渠道</h2>
+<table><thead><tr><th>方式</th><th>证书 / 描述文件</th><th>设备范围</th><th>是否审核</th><th>典型用途</th></tr></thead><tbody>
+<tr><td>开发调试</td><td>开发证书 + 开发描述文件</td><td>已登记设备</td><td>否</td><td>本地真机调试</td></tr>
+<tr><td>Ad Hoc</td><td>发布证书 + Ad Hoc 描述文件</td><td>已登记设备，数量受限</td><td>否</td><td>指定设备测试</td></tr>
+<tr><td>TestFlight</td><td>发布证书 + App Store 描述文件</td><td>内部 / 外部测试员</td><td>外部测试需 Beta 审核</td><td>灰度测试</td></tr>
+<tr><td>App Store</td><td>发布证书 + App Store 描述文件</td><td>所有用户</td><td>是</td><td>正式上架</td></tr>
+<tr><td>Enterprise</td><td>发布证书 + In-House 描述文件</td><td>组织内设备</td><td>否</td><td>企业内部分发</td></tr>
+</tbody></table>
+<p>几个容易混的点：</p>
+<ul>
+<li><strong>Ad Hoc 和 TestFlight 不是一回事</strong>：Ad Hoc 靠 UDID 白名单，装包前要登记设备；TestFlight 走 App Store Connect 邀请，测试员不需要提供 UDID。</li>
+<li><strong>TestFlight 构建会过期</strong>：测试包有有效期，长期测试要持续上传新构建。</li>
+<li><strong>企业分发只面向组织内部</strong>：不能拿 Enterprise 证书对公众分发，否则违反协议。</li>
+</ul>
+<h2 id="release-s3">3. 从 Archive 到上架</h2>
+<ol>
+<li><strong>Archive</strong>：Release 配置、正确的 Team / 证书 / 描述文件，Product → Archive；</li>
+<li><strong>Validate</strong>：Organizer 里先 Validate App，提前发现签名、权限、隐私清单问题；</li>
+<li><strong>Distribute</strong>：按目标选 App Store Connect / Ad Hoc / Enterprise / Development；</li>
+<li><strong>上传</strong>：上传到 App Store Connect，等待构建处理完成；</li>
+<li><strong>TestFlight</strong>：先给内部 / 外部测试员跑一轮，收集崩溃和关键路径问题；</li>
+<li><strong>提交审核</strong>：填写版本信息、截图、隐私问卷、审核备注和测试账号；</li>
+<li><strong>审核</strong>：被拒就看 Resolution Center 的具体条款，修复后重新提交；</li>
+<li><strong>发布</strong>：手动发布、自动发布或分阶段发布；上线后盯崩溃、dSYM 符号化和关键指标。</li>
+</ol>
+<p><strong>版本号规则</strong>：<code>CFBundleShortVersionString</code> 是面向用户的版本号（如 2.3.0），<code>CFBundleVersion</code> 是构建号；每次上传 App Store Connect 的构建号必须递增，重复构建号会被拒收。</p>
+<h2 id="release-s4">4. 发布前检查清单（知道即可）</h2>
+<ul>
+<li>版本号与 build number 已递增，且与本次产物一致；</li>
+<li>Scheme / 编译宏 / 环境配置匹配，避免测试包连生产域名；</li>
+<li>签名成对：Debug 开发证书 + 开发 profile；Release 发布证书 + 测试或生产 profile；</li>
+<li>证书与描述文件未过期，App ID、entitlements、设备列表匹配；</li>
+<li>dSYM 与二进制一起归档，便于线上符号化；</li>
+<li>离线包 / 资源版本与 H5 发布内容一致；</li>
+<li>隐私清单、权限用途文案、AASA / Universal Links 配置已检查；</li>
+<li>产物记录版本号与 checksum，出问题能回退到上一版。</li>
+</ul>
+<h2 id="release-s5">5. 审核关注点</h2>
+<ul>
+<li><strong>完整性</strong>：不能崩溃、不能有占位内容、不能有打不开的页面或死链；</li>
+<li><strong>元数据真实</strong>：截图、描述、关键词必须和实际功能一致，不能暗示未上架功能；</li>
+<li><strong>隐私</strong>：权限用途文案要说清「为什么需要」，隐私政策、隐私清单与实际采集一致；做追踪要按 ATT 要求征得同意；</li>
+<li><strong>账号</strong>：支持注册就要支持删除账号；用了第三方登录，可能要提供等价的登录选项；</li>
+<li><strong>支付</strong>：数字内容 / 虚拟商品走 IAP；实物商品、线下服务可以用其他支付方式；金融类业务还要满足当地资质要求；</li>
+<li><strong>系统能力</strong>：后台模式、定位、通讯录、相册等能力要有明确用途，不能滥用；</li>
+<li><strong>合规</strong>：加密出口合规、未成年人保护、金融 / 健康等敏感类目资质要提前准备；</li>
+<li><strong>审核备注</strong>：提供可用的测试账号、复现路径和功能说明，减少审核员卡在登录页的概率。</li>
+</ul>
+<h2 id="release-s6">6. 常见拒因与处理</h2>
+<table><thead><tr><th>类别</th><th>典型原因</th><th>处理</th></tr></thead><tbody>
+<tr><td>2.1 App Completeness</td><td>崩溃、占位内容、死链、功能未完成</td><td>修完再提，别带已知问题送审</td></tr>
+<tr><td>2.3 Accurate Metadata</td><td>截图 / 描述与实际功能不符</td><td>改成真实截图和描述，不夸大</td></tr>
+<tr><td>3.1 In-App Purchase</td><td>数字内容绕过 IAP</td><td>数字商品接 IAP；实物 / 线下服务另说</td></tr>
+<tr><td>4.2 Minimum Functionality</td><td>只是网页壳、缺少原生价值</td><td>补原生能力或说明产品价值</td></tr>
+<tr><td>5.1 Privacy</td><td>权限文案不清、隐私政策缺失、数据采集未披露</td><td>补用途文案、隐私政策、隐私清单</td></tr>
+<tr><td>4.8 Login Services</td><td>第三方登录没有等价选项</td><td>提供符合要求的等价登录方式</td></tr>
+<tr><td>2.5.1 Software Requirements</td><td>使用私有 API</td><td>移除私有 API，换公开能力</td></tr>
+<tr><td>2.5.2 Background Modes</td><td>后台模式无合理用途</td><td>删除不必要的后台模式或补充说明</td></tr>
+</tbody></table>
+<p>被拒后不要反复原样重提：先在 Resolution Center 里针对具体条款回复，能改就改，不能改就说明原因；必要时走申诉。</p>
+<h2 id="release-s7">7. 架构组要守的边界（知道即可）</h2>
+<p>架构组不负责证书申请、描述文件生成、上传和审核沟通，但要保证集成层不挖坑：</p>
+<table><thead><tr><th>负责</th><th>不负责</th></tr></thead><tbody>
+<tr><td>entitlements / capabilities 配置</td><td>证书申请与更新</td></tr>
+<tr><td>AASA / Universal Links 配置</td><td>描述文件生成与设备登记</td></tr>
+<tr><td>权限用途文案、隐私清单</td><td>上传构建、提交审核</td></tr>
+<tr><td>后台模式、加密出口合规的技术配置</td><td>审核沟通与申诉</td></tr>
+<tr><td>dSYM、符号表、构建配置交接</td><td>发布排期与灰度策略</td></tr>
+</tbody></table>
+<p>交接时给 release owner 一份清单：版本号 / build number、环境配置、证书与 profile 要求、entitlements、隐私清单、AASA、dSYM 位置、已知风险。这样架构组不背发布锅，但发布方也不会因为集成层配置问题卡住。</p>
+<hr>
+<h2 id="release-s8">8. 删除发布证书会影响线上 App 吗？</h2>
+<p><strong>结论：App Store 分发不影响；企业分发会影响。</strong></p>
+<table><thead><tr><th>分发方式</th><th>删除 / 撤销发布证书的影响</th><th>原因</th></tr></thead><tbody>
+<tr><td>App Store</td><td>已上架版本继续运行；只失去上传新版本 / 新 App 的能力</td><td>上架后由 Apple 重新签名分发，运行不依赖开发者后台的发布证书</td></tr>
+<tr><td>TestFlight</td><td>已安装构建可继续用到过期；新构建无法上传</td><td>TestFlight 构建有有效期，上传新构建依赖发布证书</td></tr>
+<tr><td>Ad Hoc</td><td>已装设备可能继续运行；无法重新签名 / 重装，profile 到期后失效</td><td>不经过 App Store 重签，设备校验签名与描述文件</td></tr>
+<tr><td>Enterprise（In-House）</td><td>已安装 App 可能无法启动</td><td>企业分发不经过 Apple 重签，设备会实时校验证书 / 描述文件有效性</td></tr>
+</tbody></table>
+<p>所以删除发布证书后，App Store 线上版本不受影响，唯一失去的是「重新创建证书之前无法上传新版本」；但企业分发不能套用这个结论。</p>
+<h2 id="release-related">相关</h2>
+<ul>
+<li><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a>：模块化、二进制交付、签名与兼容。</li>
+<li><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a>：提交门禁、CI 与发布脚本。</li>
+<li><a href="../简历条目-详细内容速查.md">简历条目-详细内容速查</a>：按关键词定位。</li>
+</ul>
+</section>
+</main>
+</div>
+</body>
+</html>

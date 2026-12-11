@@ -48,7 +48,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../简历-李招雄-iOS工程师.html">← 返回中文简历</a>
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
-<details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html" style="color:var(--accent);font-weight:600">iOS 架构与工程实践</a><a href="详情-人寿App实践.html">人寿 App 实践</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
+<details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html" style="color:var(--accent);font-weight:600">iOS 架构与工程实践</a><a href="详情-人寿App实践.html">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
 <details open><summary><a href="#doc-arch">iOS 架构与工程实践</a></summary><div class="toc-group"><a class="" href="#arch-s1">1. 协议化 TDD（最高频、最容易被追问）</a><a class="sub" href="#arch-s1-1">定义（面试怎么讲）</a><a class="sub" href="#arch-s1-2">真实佐证（可现场打开代码）</a><a class="sub" href="#arch-s1-3">一句话答案</a><a class="sub" href="#arch-s1-4">详情（面试官追问时这样展开）</a><a class="sub" href="#arch-s1-5">高频追问</a><a class="" href="#arch-s2">2. MVVM 与分层架构</a><a class="sub" href="#arch-s2-1">2.1 MVVM 详解与架构对比</a><a class="" href="#arch-s3">3. 模块化：Framework / XCFramework / XCFramework 打包</a><a class="sub" href="#arch-s3-1">3.1 静态库与动态库</a><a class="sub" href="#arch-s3-2">3.2 发布包防逆向：剥离局部符号</a><a class="sub" href="#arch-s3-3">3.3 二进制交付</a><a class="" href="#arch-s4">4. Swift Concurrency：actor / async-await</a><a class="sub" href="#arch-s4-1">4.1 Task 与 Swift Concurrency</a><a class="" href="#arch-s5">5. UI 与性能：Core Animation / Auto Layout / Modifier / 预加载预渲染</a><a class="" href="#arch-s6">6. 网络与数据：URLSession / NWListener / HTTP/1.1 / CoreData</a><a class="" href="#arch-s7">7. 依赖管理与组件分发</a><a class="sub" href="#arch-s7-1">7.1 OC 库接入 SwiftPM</a><a class="sub" href="#arch-s7-2">7.2 私有 Pod</a><a class="" href="#arch-s8">8. 其他技术栈（知道即可，不主动展开）</a><a class="" href="#arch-s13">相关</a></div></details>
 </aside>
 <main>
@@ -369,6 +369,8 @@ strip -S libMySDK.a</code></pre>
 <tr><td><strong>依赖治理</strong></td><td>依赖单向、尽量零依赖</td><td>基础库只依赖系统框架；需要宿主能力时定义 protocol 注入；三方库不暴露到公开 API；注意静态重复符号与动态版本冲突</td></tr>
 <tr><td><strong>签名与分发</strong></td><td>产物可追溯、可回滚</td><td>制品库按版本存 xcframework + dSYM + checksum；release notes；接入文档 / 示例；出问题能回退到上一版</td></tr>
 </tbody></table>
+<blockquote><p>证书与描述文件配对、发布检查清单与审核常识见 <a href="详情-发布与审核.html">发布与审核</a>，本文不展开。</p></blockquote>
+
 <p><strong>兼容策略分三层</strong>：</p>
 <ul>
 <li><strong>源码兼容</strong>：业务不改调用代码就能编译通过；</li>

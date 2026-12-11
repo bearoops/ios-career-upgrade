@@ -48,7 +48,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../简历-李招雄-iOS工程师.html">← 返回中文简历</a>
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
-<details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html" style="color:var(--accent);font-weight:600">人寿 App 实践</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
+<details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html" style="color:var(--accent);font-weight:600">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
 <details open><summary><a href="#doc-life">人寿 App 实践</a></summary><div class="toc-group"><a href="#life-s1">1. 人寿 App 网络层</a><a href="#life-s2">2. 登录认证与 SSO</a><a class="sub" href="#life-s2-1">2.1 表单校验方案：轻量 schema</a><a href="#life-s3">3. 掩码输入控件与脱敏标识符</a><a href="#life-s4">4. SwiftUI 设计系统</a><a href="#life-s5">5. 推送、角标与点击通知到 H5</a><a href="#life-s6">6. 通用链接</a><a class="sub" href="#life-s6-1">6.1 通用链接常识</a><a class="sub" href="#life-s6-2">6.2 项目里的实现</a></div></details>
 </aside>
 <main>
@@ -64,19 +64,39 @@ a:hover{color:var(--accent)}
 </ul>
 <p><strong>详情（面试官追问时这样展开）</strong>：</p>
 <ul>
+<li><strong>三层各自干什么</strong>：<code>Request</code> 描述入参、签名规则和加解密开关；<code>Response</code> 描述返回字段映射和业务错误码；<code>BaseAPIRepo</code> 负责选数据源（先本地快照后网络）、组装 Request、把 Response 转成业务模型并统一抛错。业务 ViewModel 只调 Repo 方法，不直接碰网络。</li>
+<li><strong>统一错误码怎么映射</strong>：网络层把 HTTP 状态、业务 code、加解密失败统一归一成内部错误枚举，上层只 switch 枚举决定「重试 / 跳登录 / 弹提示 / 用缓存兜底」；新增接口自动继承这套映射，不用各页面重复写判断。</li>
+<li><strong>20+ 接口怎么保持不失控</strong>：接口定义用模板 / 协议统一生成，新增接口只需补 Request/Response 模型；「全链路加密」由统一入口兜底，所以接口数量增长不会带来加密遗漏的审查负担。</li>
+<li><strong>并发与优先级怎么做</strong>：请求入口先过 actor 实现的并发限制器（默认 4 个许可），满额时按 priority 排序、同优先级按到达顺序 FIFO 等待；释放许可时直接交给下一个等待者，不回池再抢，避免高优请求饿死。</li>
+<li><strong>重试策略怎么定</strong>：只对瞬时错误重试——超时、连接丢失、无网络、DNS / 连不上主机等 URL 错误，以及 429 / 5xx；401/403/400 直接失败。退避是 <code>0.5 × 2^n</code> 上限 8s，再加最多 20% 随机抖动；按接口设置超时（普通 12s，长任务 60/120s）。</li>
+<li><strong>登录态超时怎么算</strong>：用 1 秒定时器累计活跃时长，进后台记时间戳、回前台把后台秒数补进计数；超过 15 分钟无操作就登出并提示。这样后台停留不会被误记为活跃，也不会因切后台绕过超时。</li>
+<li><strong>统一请求模型长什么样</strong>：请求体分请求头 / 请求体——头部带语言、加密标记、流水号和时间戳，Body 放业务入参。Repo 只需声明 endpoint、Request、Response，调用方统一走 <code>APIService.makeRequest(repo:)</code>，新增接口不重复写 URL、加密和错误分支。</li>
+<li><strong>请求体加密怎么做</strong>：随机生成一次性对称密钥加密业务 Body，再用当前环境的公钥加密这把密钥，连同密文一起提交；明文 Body 不进网络请求。公钥按环境从资源包加载并缓存，切换环境时同步切换，避免测试包和生产包串用。</li>
+<li><strong>H5 请求怎么复用 Native 链路</strong>：H5 通过桥发起通用请求，Native 把它包装成动态 Repo 走同一个 <code>APIService</code>；所以加密、重试、超时、错误码映射对原生页面和 H5 页面是一致的，不会出现「H5 自己发一条裸请求」的旁路。</li>
+</ul>
+<hr>
+<h2 id="life-s2">2. 登录认证与 SSO</h2>
+<p>（这是人寿 App 的登录链路，与 Hybrid 桥接无关。）</p>
+<ul>
+<li>完整链路：账密登录（前端端到端加密）、注册、忘记密码、SSO、FIDO 设备绑定 / 生物识别、掩码格式输入框、图形 / 短信验证码（含语音播报）；</li>
+<li>SSO 由外部 App 通过 URL 回传 token / 握手 token，App 解析参数后调用服务端换登录态；</li>
+<li>登录态存本地存储中心；服务端返回设备绑定状态，驱动 FIDO 注册、重绑或认证分支；</li>
+<li>生物识别走 FIDO 本地授权，生物特征不上传，敏感数据不落盘。</li>
+</ul>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
 <li><strong>SSO 怎么接</strong>：外部 App 通过 URL 回调带 token 和 握手 token；App 在统一 URL 入口解析参数，先拉功能开关决定是否展示 SSO 入口，再用 token 换登录态。登录响应里的设备绑定状态决定后续分支：未绑定走注册页、异账号同设备走重绑提示、已绑定则认证后进首页。</li>
 <li><strong>登录态与会话怎么管</strong>：用户对象存本地存储中心，退出登录时同时清空缓存容器与 WebView 页面。会话超时由网络层统一累计：活跃时每秒 +1，进后台记时间戳、回前台补算后台秒数，超过阈值就登出并提示。</li>
 <li><strong>生物识别的正确定位</strong>：Face ID / Touch ID 用于本地授权生成一次性认证码，服务端只认 FIDO 校验结果；不是把生物特征当密码上传，也不是简单的「解锁 Keychain token」。失败按业务码回退到密码或系统密码。</li>
-<li><strong>敏感输入与验证码播报怎么讲</strong>：掩码格式输入框按「输入时规范格式、明文不进日志/缓存」讲；对外展示的脱敏 ID 按「可见位数受控」讲。图形/短信验证码由服务端校验，语音播报走无障碍通道，不把验证码回显到可回放的日志里。这条的重点是登录链路的敏感信息处理，不是某个控件的 API。</li>
-<li><strong>密码端到端加密怎么做</strong>：登录前先向服务端取一次性公钥、随机数和会话标识，前端按 RSA-OAEP / SHA-256 在本地加密密码后再提交，明文密码不进请求体；FIDO 设备标识随登录请求上报，服务端据此判断设备绑定状态。面试按「挑战 → 前端加密 → 服务端验签/验密」讲，不展开内部字段名。</li>
+<li><strong>敏感输入与验证码播报怎么讲</strong>：掩码格式输入框按「输入时规范格式、明文不进日志 / 缓存」讲；对外展示的脱敏 ID 按「可见位数受控」讲。图形 / 短信验证码由服务端校验，语音播报走无障碍通道，不把验证码回显到可回放的日志里。这条的重点是登录链路的敏感信息处理，不是某个控件的 API。</li>
+<li><strong>密码端到端加密怎么做</strong>：登录前先向服务端取一次性公钥、随机数和会话标识，前端按 RSA-OAEP / SHA-256 在本地加密密码后再提交，明文密码不进请求体；FIDO 设备标识随登录请求上报，服务端据此判断设备绑定状态。面试按「挑战 → 前端加密 → 服务端验签 / 验密」讲，不展开内部字段名。</li>
 <li><strong>FIDO / 生物识别怎么闭环</strong>：注册走「本地初始化 → 服务端下挑战 → 本地注册 → 回传结果 → 绑定设备标识」；认证走「本地授权生成一次性码 → 服务端校验 → 返回客户端标识」。服务端按设备绑定状态分流：未绑定走注册页，异账号同设备走重绑提示，已绑定则认证后进入首页。Face ID / Touch ID 只是本地解锁手段，生物特征不上传。</li>
-<li><strong>敏感输入的 UX 细节</strong>：证件号输入框默认遮蔽、提供显示/隐藏切换；大写规范化只在值真的变化时赋值，避免光标跳动；动态字体与本地化提示跟随全局配置。验证码限制 4 位、支持语音播报和刷新，视图消失时主动释放焦点，避免输入焦点残留。</li>
+<li><strong>敏感输入的 UX 细节</strong>：证件号输入框默认遮蔽、提供显示 / 隐藏切换；大写规范化只在值真的变化时赋值，避免光标跳动；动态字体与本地化提示跟随全局配置。验证码限制 4 位、支持语音播报和刷新，视图消失时主动释放焦点，避免输入焦点残留。</li>
 <li><strong>登录表单怎么校验</strong>：用轻量 schema 只做必填和邮箱格式校验，提交前一次性解析出「字段 → 错误」，有错就不发请求；错误通过输入框下方的 inline error 就地展示，不在页面里散落 <code>if (code == ...)</code>。</li>
-<li><strong>验证码生命周期怎么管</strong>：进入页面且没有图片时拉取验证码；图片在后台解码，不阻塞主线程；刷新或登录失败时先清空旧图片、旧 key 和错误，再强制重新拉取，避免用旧验证码重试。登录请求带上 <code>验证码标识 / 验证码输入</code>，由服务端做最终校验。</li>
+<li><strong>验证码生命周期怎么管</strong>：进入页面且没有图片时拉取验证码；图片在后台解码，不阻塞主线程；刷新或登录失败时先清空旧图片、旧 key 和错误，再强制重新拉取，避免用旧验证码重试。登录请求带上验证码标识 / 验证码输入，由服务端做最终校验。</li>
 <li><strong>H5 注册与 FIO 绑定闭环怎么做</strong>：设备未绑定时，Native 推一个 H5 绑定页并带上必要的用户上下文；H5 需要生物识别能力时通过桥调用 Native，Native 完成注册 / 认证 / 解绑后把状态回给 H5；注册成功后把临时登录升级为正式登录并预渲染主页。用户信息回写走统一的会话数据通道，H5 后续可以读回同一份数据；Native 不因为一次回写就直接写「已登录」，状态仍由正式登录流程推进。</li>
 <li><strong>密码加密的注入边界</strong>：加密脚本在隐藏 WebView 中执行，先等待 crypto ready，再以 JSON 序列化参数调用，避免把密码直接拼进 JavaScript 字符串；明文密码只存在于输入框和加密前的内存里。</li>
 </ul>
-<hr>
 <h3 id="life-s2-1">2.1 表单校验方案：轻量 schema</h3>
 <p><strong>方案</strong>：把「必填 / 格式」声明成 schema，提交时一次 <code>parse</code>，得到 <code>isValid</code> 和「字段 → 错误」字典；View 只读错误字典渲染 inline error，业务代码不再散落 <code>if field.isEmpty / if !isEmail</code>。新增字段只改 schema 和错误文案，调用点不变。</p>
 <p><strong>为什么适合登录表单</strong>：</p>
@@ -117,6 +137,7 @@ await login(username: username, password: password, captcha: captchaInput)</code
 <li><strong>输入状态怎么收口</strong>：密码变化时清空上次的登录错误，避免用户改了密码还看到旧提示；点击表单空白处收起键盘，提交时先清空焦点；用户名限制邮箱键盘、关闭自动大写与纠正、限制最大长度，验证码限制 4 位并支持图片 / 语音 / 刷新。</li>
 </ul>
 <p><strong>边界</strong>：schema 只管本地格式校验，密码是否正确、验证码是否有效、账号是否注册都由服务端判定；本地规则报错不发请求，服务端报错写到表单底部的 <code>loginError</code>。两者不要混成一套错误码。</p>
+<hr>
 <h2 id="life-s3">3. 掩码输入控件与脱敏标识符</h2>
 <p><strong>掩码输入控件与脱敏 ID 是两件不同的事</strong>，做法完全不同——一个是输入侧，一个是输出侧，面试不要混着讲。</p>
 <table><thead><tr><th>类别</th><th>语境</th><th>含义</th><th>典型形态</th></tr></thead><tbody><tr><td>① 掩码格式输入控件</td><td>iOS 自定义输入控件</td><td>通过<strong>输入掩码（Mask）</strong>强制用户按指定格式录入 ID</td><td><code>mask = "000-00-0000"</code>：只接受 9 位数字、中间用连字符分隔；本项目用 <code>XXX-XX-XXXX</code></td></tr><tr><td>② 脱敏标识符</td><td>API 设计、数据安全</td><td>一个<strong>已脱敏的 ID 字符串</strong>，在不暴露真实 ID 的前提下引用某条记录</td><td>Hapi Cloud 的证件字段 <code>7709yyuFUFU98OP</code>；SAP 支付卡脱敏 ID 如 <code>99341*********77</code></td></tr></tbody></table>
