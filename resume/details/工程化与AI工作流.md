@@ -116,17 +116,26 @@ flowchart TB
 
 ---
 
-## 5. Git Hooks 门禁与一键发布
+## 5. 提交门禁、CI 与规范检查
 
-- `pre-commit` / `commit-msg` 钩子做提交门禁（格式、规范检查）；
-- 打包发布脚本把手工步骤收敛成一条命令；
-- 与 SemVer 配合，SDK 发布可追溯、可回滚。
+- `pre-commit` / `commit-msg` 钩子做提交门禁——格式 / lint、敏感信息与大文件拦截、提交信息规范；
+- CI：push / PR 触发，PR 全绿才合并；本地命令和 CI 命令保持同源；
+- SwiftLint：静态代码规范检查，`lint --strict` 让 warning 也失败；本地 pre-commit 增量、CI 全量；
+- 打包发布脚本把手工步骤收敛成一条命令，与 SemVer 配合，SDK 发布可追溯、可回滚。
+
+> 组件分发与接入方式（私有 Pod / SwiftPM / XCFramework）见 [iOS架构与工程实践.md](iOS架构与工程实践.md) §3、§7，这里只讲流程与门禁。
 
 **详情（面试官追问时这样展开）**：
 
-- **pre-commit 检查什么**：代码格式 / lint、提交信息规范、禁止大文件和敏感信息误提交；commit-msg 校验格式（类型、scope、描述），不合规范直接拒绝提交。
-- **一键发布脚本做什么**：校验工作区干净 → 跑测试 → 按 SemVer bump 版本 → 构建 framework/xcframework → 打 tag → 推送制品 / Spec；任一步失败中止，避免发布半成品。
+- **pre-commit 检查什么**：代码格式 / lint、禁止大文件和敏感信息误提交、必要的快速单测；目标是秒级反馈，重测试留给 CI。`commit-msg` 校验 `type(scope): description`，不合规范直接拒绝提交。
+- **为什么本地 + CI 双份**：Hooks 可以用 `--no-verify` 绕过，也可以被删掉，所以 CI 才是**最终门禁**；本地 Hooks 只是把反馈提前，减少无效提交。
+- **CI 跑什么**：checkout → 选 Xcode 版本 → 依赖缓存 → Lint → 单测 → 构建 framework / xcframework → 上传制品与 dSYM → 打 tag。开源项目用 GitHub Actions 同时跑 `swift test`（Swift Testing，`@Test` + `#expect`，92 个用例）与 `xcodebuild` 构建 framework；任一失败不允许合并。
+- **simulator destination 跑测试**：PR 阶段用 simulator 目标跑 `xcodebuild test`，不需要代码签名；签名相关检查放到发布 job。
+- **SwiftLint 怎么收敛**：`.swiftlint.yml` 写 `included` / `excluded` 和规则阈值；`format` 本地自动改、`lint` 只报告不改代码；规则少而明确，优先禁 force unwrap、隐式解包、超长文件，历史债用基线逐步清零。
+- **一键发布脚本做什么**：校验工作区干净 → 跑测试 → 按 SemVer bump 版本 → 构建 framework / xcframework → 打 tag → 推送制品 / Spec；任一步失败中止，避免发布半成品。
 - **怎么可追溯可回滚**：每次发布对应一个版本 tag 和 commit，Spec 版本号与 tag 对齐；出问题按 tag 回退版本、切回上一个制品即可，不用重新构建历史版本。
+
+**面试一句话**：「流程治理是三层：本地 Hooks 提前挡、CI 做不可绕过的门禁、发布脚本把版本与制品串成一条可追溯的链；SwiftLint 让 review 聚焦逻辑，变异测试验证断言不是摆设。组件怎么分发是另一条线，放在架构专题讲。」
 
 ---
 

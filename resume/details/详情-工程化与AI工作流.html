@@ -48,8 +48,8 @@ a:hover{color:var(--accent)}
 <a class="back" href="../简历-李招雄-iOS工程师.html">← 返回中文简历</a>
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
-<details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html" style="color:var(--accent);font-weight:600">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-eng">工程化与 AI 工作流</a></summary><div class="toc-group"><a class="" href="#eng-s1">1. SDD / spec → plan → code 工作流</a><a class="" href="#eng-s2">2. OpenSpec 与规范驱动</a><a class="" href="#eng-s3">3. 自动化测试</a><a class="" href="#eng-s4">4. 变异测试：验证断言是否真的有效</a><a class="" href="#eng-s5">5. Git Hooks 门禁与一键发布</a><a class="" href="#eng-s6">6. 高频追问与答案</a><a class="" href="#eng-s7">相关</a></div></details>
+<details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html">人寿 App 实践</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html" style="color:var(--accent);font-weight:600">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
+<details open><summary><a href="#doc-eng">工程化与 AI 工作流</a></summary><div class="toc-group"><a class="" href="#eng-s1">1. SDD / spec → plan → code 工作流</a><a class="" href="#eng-s2">2. OpenSpec 与规范驱动</a><a class="" href="#eng-s3">3. 自动化测试</a><a class="" href="#eng-s4">4. 变异测试：验证断言是否真的有效</a><a class="" href="#eng-s5">5. 提交门禁、CI 与规范检查</a><a class="" href="#eng-s6">6. 高频追问与答案</a><a class="" href="#eng-s7">相关</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-eng"><h1>工程化与 AI 工作流</h1><blockquote><p>说明：本文件从过往工作经历中提炼<strong>面试可讲的技术要点</strong>，已脱敏——不含客户名称、内部仓库名、内部文档路径与内部工具代号。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用。</p></blockquote>
@@ -144,18 +144,25 @@ a:hover{color:var(--accent)}
 <li><strong>和 AI 生成测试的关系</strong>：AI 生成的用例最容易写出「永远为真」的断言（比如只断言不崩溃、只断言返回值非空）。用变异测试过一遍，就能把这类注水断言筛掉，比人眼逐条审更快。</li>
 </ul>
 <hr>
-<h2 id="eng-s5">5. Git Hooks 门禁与一键发布</h2>
+<h2 id="eng-s5">5. 提交门禁、CI 与规范检查</h2>
 <ul>
-<li><code>pre-commit</code> / <code>commit-msg</code> 钩子做提交门禁（格式、规范检查）；</li>
-<li>打包发布脚本把手工步骤收敛成一条命令；</li>
-<li>与 SemVer 配合，SDK 发布可追溯、可回滚。</li>
+<li><code>pre-commit</code> / <code>commit-msg</code> 钩子做提交门禁——格式 / lint、敏感信息与大文件拦截、提交信息规范；</li>
+<li>CI：push / PR 触发，PR 全绿才合并；本地命令和 CI 命令保持同源；</li>
+<li>SwiftLint：静态代码规范检查，<code>lint --strict</code> 让 warning 也失败；本地 pre-commit 增量、CI 全量；</li>
+<li>打包发布脚本把手工步骤收敛成一条命令，与 SemVer 配合，SDK 发布可追溯、可回滚。</li>
 </ul>
+<blockquote><p>组件分发与接入方式（私有 Pod / SwiftPM / XCFramework）见 <a href="详情-iOS架构与工程实践.html#arch-s7">iOS 架构与工程实践 §7</a> 与 §3，这里只讲流程与门禁。</p></blockquote>
 <p><strong>详情（面试官追问时这样展开）</strong>：</p>
 <ul>
-<li><strong>pre-commit 检查什么</strong>：代码格式 / lint、提交信息规范、禁止大文件和敏感信息误提交；commit-msg 校验格式（类型、scope、描述），不合规范直接拒绝提交。</li>
+<li><strong>pre-commit 检查什么</strong>：代码格式 / lint、禁止大文件和敏感信息误提交、必要的快速单测；目标是秒级反馈，重测试留给 CI。<code>commit-msg</code> 校验 <code>type(scope): description</code>，不合规范直接拒绝提交。</li>
+<li><strong>为什么本地 + CI 双份</strong>：Hooks 可以用 <code>--no-verify</code> 绕过，也可以被删掉，所以 CI 才是<strong>最终门禁</strong>；本地 Hooks 只是把反馈提前，减少无效提交。</li>
+<li><strong>CI 跑什么</strong>：checkout → 选 Xcode 版本 → 依赖缓存 → Lint → 单测 → 构建 framework / xcframework → 上传制品与 dSYM → 打 tag。开源项目用 GitHub Actions 同时跑 <code>swift test</code>（Swift Testing，<code>@Test</code> + <code>#expect</code>，92 个用例）与 <code>xcodebuild</code> 构建 framework；任一失败不允许合并。</li>
+<li><strong>simulator destination 跑测试</strong>：PR 阶段用 simulator 目标跑 <code>xcodebuild test</code>，不需要代码签名；签名相关检查放到发布 job。</li>
+<li><strong>SwiftLint 怎么收敛</strong>：<code>.swiftlint.yml</code> 写 <code>included</code> / <code>excluded</code> 和规则阈值；<code>format</code> 本地自动改、<code>lint</code> 只报告不改代码；规则少而明确，优先禁 force unwrap、隐式解包、超长文件，历史债用基线逐步清零。</li>
 <li><strong>一键发布脚本做什么</strong>：校验工作区干净 → 跑测试 → 按 SemVer bump 版本 → 构建 framework/xcframework → 打 tag → 推送制品 / Spec；任一步失败中止，避免发布半成品。</li>
 <li><strong>怎么可追溯可回滚</strong>：每次发布对应一个版本 tag 和 commit，Spec 版本号与 tag 对齐；出问题按 tag 回退版本、切回上一个制品即可，不用重新构建历史版本。</li>
 </ul>
+<p><strong>面试一句话</strong>：「流程治理是三层：本地 Hooks 提前挡、CI 做不可绕过的门禁、发布脚本把版本与制品串成一条可追溯的链；SwiftLint 让 review 聚焦逻辑，变异测试验证断言不是摆设。组件怎么分发是另一条线，放在架构专题讲。」</p>
 <hr>
 <h2 id="eng-s6">6. 高频追问与答案</h2>
 <p><strong>Q：AI 辅助会不会写出你讲不清的代码？</strong> A：会遇到，但不会合并。AI 一次生成大段代码时，出现我没完全看懂的片段是常态，我的规则是「讲不清就不合并」。具体三道关：一是按 spec / plan 拆小，一次只让它改一个点，避免大块产出；二是逐行读 diff，说不清为什么这么写的，要么拆开重写、要么自己写；三是行为靠测试兜底，核心模块再用变异测试验证断言不是摆设。真正的风险不是「AI 写错」，而是「没看懂却合并了」——所以卡的是「能不能讲清」，不是「跑不跑得通」。</p>

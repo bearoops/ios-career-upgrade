@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人寿 App 实践 · 详情速查</title>
+<style>
+:root{--ink:#1a1a1a;--ink2:#4a4a4a;--line:#e3e3e3;--brand:#0d4a7a;--accent:#0f7a6f;--bg:#fff;--chip:#f4f6f8;--side:#f7f9fb;}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.65;background:#eef1f4}
+.layout{display:flex;max-width:1400px;margin:18px auto;background:var(--bg);border-radius:8px;box-shadow:0 2px 18px rgba(0,0,0,.08);overflow:hidden}
+aside{width:300px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:18px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h2{font-size:14px;margin:0 0 10px;color:var(--brand)}
+aside .back{display:block;margin-bottom:12px;font-size:12px;color:var(--accent)}
+aside input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:12px;margin-bottom:12px}
+details{margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;font-size:12.5px;color:#102f46}
+.toc-group{display:flex;flex-direction:column;margin-top:5px;padding-left:8px;border-left:2px solid #dce7ee}
+aside a{display:block;padding:2px 0;color:#34576d;text-decoration:none;font-size:12px}
+aside a.sub{padding-left:12px;color:#5a7180;font-size:11.5px}
+aside a:hover{color:var(--accent);text-decoration:underline}
+main{padding:28px 36px 60px;min-width:0;flex:1}
+main>section{margin-bottom:52px;border-top:2px solid var(--brand);padding-top:10px}
+main h1{font-size:20px;color:var(--brand);margin:6px 0 16px}
+main h2{font-size:16px;margin:26px 0 8px;padding-left:9px;border-left:4px solid var(--accent);color:#102f46;scroll-margin-top:12px}
+main h3{font-size:14px;margin:20px 0 6px;color:#17435f;scroll-margin-top:12px}
+main h4{font-size:13px;margin:16px 0 5px;color:#17435f}
+p{margin:6px 0}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11.8px;background:var(--chip);padding:1px 4px;border-radius:3px;color:#17435f}
+pre{background:#0f1e2a;color:#dbe7ef;padding:12px 14px;border-radius:8px;overflow:auto;font-size:11.8px;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+pre.mermaid{background:var(--chip);color:#34576d;border:1px dashed #b9c9d6;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:12.3px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--chip);color:#102f46}
+blockquote{margin:10px 0;padding:8px 12px;background:#f5faf9;border-left:3px solid var(--accent);color:#334}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9}
+a:hover{color:var(--accent)}
+@media print{body{background:#fff}.layout{display:block;box-shadow:none;margin:0}aside{display:none}main{padding:0}pre.mermaid{display:none}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+<h2>人寿 App 实践</h2>
+<a class="back" href="../详情速查.html">← 详情速查总目录</a>
+<a class="back" href="../简历-李招雄-iOS工程师.html">← 返回中文简历</a>
+<a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
+<input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
+<details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html" style="color:var(--accent);font-weight:600">人寿 App 实践</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
+<details open><summary><a href="#doc-life">人寿 App 实践</a></summary><div class="toc-group"><a href="#life-s1">1. 人寿 App 网络层</a><a href="#life-s2">2. 登录认证与 SSO</a><a class="sub" href="#life-s2-1">2.1 掩码输入控件与脱敏标识符</a><a href="#life-s3">3. SwiftUI 设计系统</a><a href="#life-s4">4. 推送、角标与点击通知到 H5</a><a href="#life-s5">5. 通用链接</a><a class="sub" href="#life-s5-1">5.1 通用链接常识</a><a class="sub" href="#life-s5-2">5.2 项目里的实现</a></div></details>
+</aside>
+<main>
+<section class="doc" id="doc-life"><h1>人寿 App 实践</h1><blockquote><p>本页从「iOS 架构与工程实践」中拆出人寿 App 相关实现，按网络层 → 登录 → UI → 推送 → 通用链接组织。内容已脱敏；通用架构主题见 <a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a>。</p></blockquote>
+<hr>
+<h2 id="life-s1">1. 人寿 App 网络层（APIService + 三层抽象）</h2>
+<p>（这属于人寿 App，不是 Hybrid 桥接。）</p>
+<ul>
+<li>单一 <code>APIService</code> 请求入口；</li>
+<li><code>BaseAPIRepo</code> / <code>Request</code> / <code>Response</code> 三层抽象；</li>
+<li>统一错误码与提示映射，覆盖 20+ 业务接口；</li>
+<li>与证书、加密链路组合成端到端安全方案。</li>
+</ul>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>三层各自干什么</strong>：<code>Request</code> 描述入参、签名规则和加解密开关；<code>Response</code> 描述返回字段映射和业务错误码；<code>BaseAPIRepo</code> 负责选数据源（先本地快照后网络）、组装 Request、把 Response 转成业务模型并统一抛错。业务 ViewModel 只调 Repo 方法，不直接碰网络。</li>
+<li><strong>统一错误码怎么映射</strong>：网络层把 HTTP 状态、业务 code、加解密失败统一归一成内部错误枚举，上层只 switch 枚举决定「重试 / 跳登录 / 弹提示 / 用缓存兜底」；新增接口自动继承这套映射，不用各页面重复写判断。</li>
+<li><strong>20+ 接口怎么保持不失控</strong>：接口定义用模板/协议统一生成，新增接口只需补 Request/Response 模型；「全链路加密」由统一入口兜底，所以接口数量增长不会带来加密遗漏的审查负担。</li>
+<li><strong>并发与优先级怎么做</strong>：请求入口先过 actor 实现的并发限制器（默认 4 个许可），满额时按 priority 排序、同优先级按到达顺序 FIFO 等待；释放许可时直接交给下一个等待者，不回池再抢，避免高优请求饿死。</li>
+<li><strong>重试策略怎么定</strong>：只对瞬时错误重试——超时、连接丢失、无网络、DNS/连不上主机等 URL 错误，以及 429 / 5xx；401/403/400 直接失败。退避是 <code>0.5 × 2^n</code> 上限 8s，再加最多 20% 随机抖动；按接口设置超时（普通 12s，长任务 60/120s）。</li>
+<li><strong>登录态超时怎么算</strong>：用 1 秒定时器累计活跃时长，进后台记时间戳、回前台把后台秒数补进计数；超过 15 分钟无操作就登出并弹提示。这样后台停留不会被误记为活跃，也不会因切后台绕过超时。</li>
+</ul>
+
+<h2 id="life-s2">2. 登录认证与 SSO</h2>
+<p>（这是中银人寿 App 的登录链路，与 Hybrid 桥接无关。）</p>
+<ul>
+<li>完整链路：账密登录（前端端到端加密）、注册、忘记密码、SSO、FIDO 设备绑定 / 生物识别、掩码格式输入框、图形 / 短信验证码（含语音播报）；</li>
+<li>SSO 由外部 App 通过 URL 回传 token / handshake token，App 解析参数后调用服务端换登录态；</li>
+<li>登录态存本地存储中心；服务端返回设备绑定状态，驱动 FIDO 注册、重绑或认证分支；</li>
+<li>生物识别走 FIDO 本地授权，生物特征不上传，敏感数据不落盘。</li>
+</ul>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>SSO 怎么接</strong>：外部 App 通过 URL 回调带 token 和 handshake token；App 在统一 URL 入口解析参数，先拉功能开关决定是否展示 SSO 入口，再用 token 换登录态。登录响应里的设备绑定状态决定后续分支：未绑定走注册页、异账号同设备走重绑提示、已绑定则认证后进首页。</li>
+<li><strong>登录态与会话怎么管</strong>：用户对象存本地存储中心，退出登录时同时清空缓存容器与 WebView 页面。会话超时由网络层统一累计：活跃时每秒 +1，进后台记时间戳、回前台补算后台秒数，超过阈值就登出并提示。</li>
+<li><strong>生物识别的正确定位</strong>：Face ID / Touch ID 用于本地授权生成一次性认证码，服务端只认 FIDO 校验结果；不是把生物特征当密码上传，也不是简单的「解锁 Keychain token」。失败按业务码回退到密码或系统密码。</li>
+<li><strong>敏感输入与验证码播报怎么讲</strong>：掩码格式输入框按「输入时规范格式、明文不进日志/缓存」讲；对外展示的脱敏 ID 按「可见位数受控」讲。图形/短信验证码由服务端校验，语音播报走无障碍通道，不把验证码回显到可回放的日志里。这条的重点是登录链路的敏感信息处理，不是某个控件的 API。</li>
+<li><strong>密码端到端加密怎么做</strong>：登录前先向服务端取一次性公钥、随机数和会话标识，前端按 RSA-OAEP / SHA-256 在本地加密密码后再提交，明文密码不进请求体；FIDO 设备标识随登录请求上报，服务端据此判断设备绑定状态。面试按「挑战 → 前端加密 → 服务端验签/验密」讲，不展开内部字段名。</li>
+<li><strong>FIDO / 生物识别怎么闭环</strong>：注册走「本地初始化 → 服务端下挑战 → 本地注册 → 回传结果 → 绑定设备标识」；认证走「本地授权生成一次性码 → 服务端校验 → 返回客户端标识」。服务端按设备绑定状态分流：未绑定走注册页，异账号同设备走重绑提示，已绑定则认证后进入首页。Face ID / Touch ID 只是本地解锁手段，生物特征不上传。</li>
+<li><strong>敏感输入的 UX 细节</strong>：证件号输入框默认遮蔽、提供显示/隐藏切换；大写规范化只在值真的变化时赋值，避免光标跳动；动态字体与本地化提示跟随全局配置。验证码限制 4 位、支持语音播报和刷新，视图消失时主动释放焦点，避免输入焦点残留。</li>
+</ul>
+<h3 id="life-s2-1">2.1 掩码输入控件与脱敏标识符</h3>
+<p><strong>掩码输入控件与脱敏 ID 是两件不同的事</strong>，做法完全不同——一个是输入侧，一个是输出侧，面试不要混着讲。</p>
+<table><thead><tr><th>类别</th><th>语境</th><th>含义</th><th>典型形态</th></tr></thead><tbody><tr><td>① 掩码格式输入控件</td><td>iOS 自定义输入控件</td><td>通过<strong>输入掩码（Mask）</strong>强制用户按指定格式录入 ID</td><td><code>mask = "000-00-0000"</code>：只接受 9 位数字、中间用连字符分隔；本项目用 <code>XXX-XX-XXXX</code></td></tr><tr><td>② 脱敏标识符</td><td>API 设计、数据安全</td><td>一个<strong>已脱敏的 ID 字符串</strong>，在不暴露真实 ID 的前提下引用某条记录</td><td>Hapi Cloud 的证件字段 <code>7709yyuFUFU98OP</code>；SAP 支付卡脱敏 ID 如 <code>99341*********77</code></td></tr></tbody></table>
+<p><strong>核心区别</strong>：①是<strong>输入阶段的控制</strong>，目标是规范格式、减少后续校验；②是<strong>输出阶段的数据形态</strong>，目标是减少暴露面。两者可以出现在同一条链路里——用户用 ① 录入，系统对外用 ② 展示。</p>
+<h4 id="life-s2-1-1">① 掩码格式输入控件</h4>
+<p>掩码里的 <code>X</code> 表示「必须是一位数字」，其余字符（这里是 <code>-</code>）由控件自动插入。它的价值是<strong>把格式约束前移到输入时</strong>：用户打完就是合法格式，后端不必再写一堆格式清洗。不同控件库的占位符写法不同——上面 Xamarin 示例用 <code>0</code>（<code>000-00-0000</code>），这里项目里用 <code>X</code>（<code>XXX-XX-XXXX</code>），语义相同。</p>
+<p>原生 iOS 没有对应的内置控件，用 <code>UITextFieldDelegate</code> 自己实现。掩码抽成 <code>MaskedTextField</code> 的属性，换格式只改一处：</p>
+<pre><code class="language-swift">final class MaskedTextField: UITextField {
+    private let mask = "XXX-XX-XXXX"
+
+    /// 按掩码排版纯数字串：X = 必填数字，其余字符作为分隔符原样插入
+    private func applyMask(to digits: String) -&gt; String {
+        var result = ""
+        var digitIndex = digits.startIndex
+
+        for char in mask {
+            guard digitIndex &lt; digits.endIndex else { break }
+            if char == "X" {
+                result.append(digits[digitIndex])
+                digitIndex = digits.index(after: digitIndex)
+            } else {
+                result.append(char)
+            }
+        }
+        return result
+    }
+}
+
+/// 光标前有多少个数字——格式化后按这个数字把光标放回逻辑位置
+private func cursorDigitCount(range: NSRange, currentText: String, string: String) -&gt; Int {
+    // 光标前的原始文本
+    let prefixRange = NSRange(location: 0, length: range.location)
+    guard let prefix = Range(prefixRange, in: currentText) else { return 0 }
+    let textBeforeCursor = String(currentText[prefix])
+
+    // 加上本次插入的字符（如果是删除则 string 为空）
+    let combined = textBeforeCursor + string
+
+    // 计算其中数字的个数
+    return combined.filter { $0.isNumber }.count
+}
+
+private func restoreCursor(in textField: UITextField, digitsBeforeCursor: Int) {
+    guard let text = textField.text else { return }
+    var digitCount = 0
+    var cursorOffset = 0
+
+    for (index, char) in text.enumerated() {
+        if digitCount &gt;= digitsBeforeCursor { break }
+        if char.isNumber { digitCount += 1 }
+        cursorOffset = index + 1
+    }
+
+    // 如果光标前没有数字，定位到第一个数字前
+    if digitsBeforeCursor == 0 {
+        cursorOffset = 0
+    }
+
+    if let position = textField.position(from: textField.beginningOfDocument, offset: cursorOffset) {
+        textField.selectedTextRange = textField.textRange(from: position, to: position)
+    }
+}</code></pre>
+<p>核心的 delegate 方法：</p>
+<pre><code class="language-swift">extension MaskedTextField: UITextFieldDelegate {
+func textField(
+_ textField: UITextField,
+shouldChangeCharactersIn range: NSRange,
+replacementString string: String
+) -&gt; Bool {
+    // 1. 获取当前文本并应用变更
+    let currentText = textField.text ?? ""
+    guard let stringRange = Range(range, in: currentText) else { return false }
+    let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
+    // 2. 只保留数字（去掉分隔符）
+    let digits = updatedText.filter { $0.isNumber }
+    // 3. 按掩码重新格式化
+    let formatted = applyMask(to: digits)
+    // 4. 如果格式化后与当前文本相同，说明是无效操作（如输入到最大长度后继续按数字）
+    if formatted == currentText &amp;&amp; !string.isEmpty {
+        return false
+    }
+    // 5. 设置新文本并恢复光标位置
+    textField.text = formatted
+    restoreCursor(in: textField, digitsBeforeCursor: cursorDigitCount(range: range, currentText: currentText, string: string))
+    return false // 已经手动设置了文本，返回 false 阻止系统默认行为
+}
+}</code></pre>
+<p><strong>为什么这样写</strong>：先算出「变更后的完整文本」而不是只看 <code>string</code>，才能正确处理中间插入和粘贴；<code>isNumber</code> 过滤 + <code>applyMask</code> 保证写进文本框的永远是合法格式，掩码存在 <code>mask</code> 属性里，格式变更只改一处；光标按<strong>数字个数</strong>而不是字符位置还原——连字符是自动插入的，字符索引会漂移，数字索引不会。</p>
+<p><strong>几个容易踩的坑</strong>：</p>
+<ul>
+<li><strong>不要用 <code>.editingChanged</code></strong>：在里面改 <code>text</code> 会触发递归调用，光标也难控制。<code>shouldChangeCharactersIn</code> 能在文本真正改变前拦截并重算，是更稳的做法。</li>
+<li><strong>粘贴天然支持</strong>：粘贴同样走这个代理方法，<code>string</code> 就是粘贴内容，过滤成纯数字后重新格式化。</li>
+<li><strong>最大长度</strong>：数字位数达到掩码里 <code>X</code> 的数量后继续输入，由第 4 步 <code>formatted == currentText &amp;&amp; !string.isEmpty</code> 拦掉。</li>
+<li><strong>删除分隔符</strong>：退格删掉 <code>-</code> 时 <code>updatedText</code> 会同时少一个数字，重新格式化后光标自然落到前一个数字后，不需要特判。</li>
+<li><strong>国际化</strong>：如果分隔符随地区变化（比如日期），把 <code>mask</code> 做成可配置参数，不要写死在方法里。</li>
+</ul>
+<blockquote><p>代码细节：<code>restoreCursor</code> 里的 <code>cursorOffset</code> 用的是 <code>enumerated()</code> 的字符下标，掩码只有 ASCII 数字和连字符时等价于 UTF-16 offset；若掩码可能含多字节字符，要改用 <code>String.Index</code> 换算 <code>utf16.count</code>。</p></blockquote>
+<p><strong>现成方案</strong>：<code>InputMask</code>（<code>InputMask(format: "[000]-[00]-[0000]")</code>）支持声明式掩码；<code>AnyFormatKit</code> 支持格式化与反向解析，适合既要展示又要取回原始值的场景。自己手写的好处是逻辑透明、没有第三方依赖。</p>
+<p><strong>SwiftUI 侧</strong>：思路相同，但 <code>TextField</code> 的 <code>onChange</code> + <code>Binding</code> setter 对光标的控制能力弱，建议用 <code>UIViewRepresentable</code> 包装上面的 <code>UITextField</code> 方案。</p>
+<h4 id="life-s2-1-2">② 脱敏后的标识符</h4>
+<p>这一类不是控件，是<strong>数据</strong>。两种常见形态：</p>
+<ul>
+<li><strong>令牌式</strong>：<code>7709yyuFUFU98OP</code> 这种不可读的串，本质是替代标识符，由服务端维护与真实 ID 的映射；从串本身推不回原文。</li>
+<li><strong>部分遮蔽式</strong>：<code>99341*********77</code> 这种保留头尾、中间打星号，让人能核对末几位，但不足以还原完整 ID。</li>
+</ul>
+<p>客户端的通用展示函数只负责「按规则把字符串画出来」，不掌握也不可能反推出原文：</p>
+<pre><code class="language-swift">/// 保留前 head 位、后 tail 位，中间用 * 补齐；长度不足时按实际长度遮蔽
+func redactedID(_ id: String, head: Int, tail: Int) -&gt; String {
+    let chars = Array(id)
+    let keptHead = min(max(head, 0), chars.count)
+    let keptTail = min(max(tail, 0), chars.count - keptHead)
+    let hidden = chars.count - keptHead - keptTail
+    return String(chars.prefix(keptHead))
+         + String(repeating: "*", count: hidden)
+         + String(chars.suffix(keptTail))
+}</code></pre>
+<p><strong>四条工程约束</strong>：</p>
+<ol>
+<li>脱敏在<strong>服务端</strong>生成，客户端只拿到已脱敏结果；如果把明文下发到端上再遮蔽，等于没脱敏；</li>
+<li>保留几位要按场景定义（用户自己核对、客服工单、对外 API 各不相同），不要一个规则走天下；</li>
+<li><strong>不能当唯一键用</strong>：多个真实 ID 可能落到同一个脱敏 ID，它只能展示，不能做关联查询或去重；</li>
+<li>日志与埋点只记脱敏 ID，不记明文。</li>
+</ol>
+<p><strong>面试怎么答</strong>：「掩码输入控件用输入掩码把格式约束前移到输入时，典型写法是给掩码属性设 <code>000-00-0000</code> 或 <code>XXX-XX-XXXX</code>；脱敏 ID 是 API 侧的展示数据，可能是令牌串，也可能是保留头尾的星号串。前者解决格式合规，后者解决暴露面——一个是输入侧，一个是输出侧，不能混着讲。」</p>
+<hr>
+<h2 id="life-s3">3. SwiftUI 设计系统</h2>
+<p>（这是中银人寿 App 的 UI 架构与组件体系，与 Hybrid 桥接无关。）</p>
+<ul>
+<li>抽象 UI 与视觉规范，建立可复用组件体系；</li>
+<li>统一弹窗、全局 Loading，被后续业务页直接复用；</li>
+</ul>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>组件怎么被业务复用</strong>：把颜色、字号、间距、圆角抽成统一的 Design Token，组件只读 Token 不写魔法数字；统一弹窗和全局 Loading 做成单例入口（如 <code>Toast.show(...)</code>），业务页一行调用即接入，视觉改一处全量生效。</li>
+<li><strong>SwiftUI 与 UIKit 混用怎么讲</strong>：需要精细手势/列表控制的场景仍用 UIKit，新业务页用 SwiftUI；双向桥接用 <code>UIHostingController</code> 承载 SwiftUI 页面、<code>UIViewRepresentable</code> 包装 UIKit 组件，视觉统一靠同一套 Design Token。按「按场景选型 + 统一视觉规范」讲，不把混编说成技术债。</li>
+<li><strong>导航怎么在 SwiftUI / UIKit 间统一</strong>：封装一个导航工具，遍历前台场景的 window（keyWindow 优先）并递归查找可见 <code>UINavigationController</code>，包含 presented 链；早期启动时拿不到就按固定间隔重试（10 次 × 60ms）。SwiftUI 页面用 <code>UIHostingController</code> 包一层再 push，业务侧不用各自写遍历逻辑。</li>
+</ul>
+<hr>
+<h2 id="life-s4">4. 推送、角标与点击通知到 H5</h2>
+<p><strong>场景</strong>：App 要接收系统推送、维护应用图标角标，并在用户点击通知后把页面带到对应的 H5 内容（如通知中心）；冷启动或未登录时点击也不能丢。</p>
+<p><strong>做法</strong>：</p>
+<ul>
+<li><strong>注册与 token</strong>：<code>didRegisterForRemoteNotificationsWithDeviceToken</code> 把 device token 交给推送组件，存到 AppState，由 H5 通过桥上传业务服务端；注册失败单独处理，不影响其他登录流程。</li>
+<li><strong>收通知与角标</strong>：前台收到 <code>UNNotification</code> 交给组件；后台 / 冷启动拿到 payload，解析 <code>aps.badge</code>——iOS 17+ 用 <code>UNUserNotificationCenter.setBadgeCount</code>，低版本用 <code>applicationIconBadgeNumber</code>；角标以服务端下发为准，进入对应页面后再重算或清零。</li>
+<li><strong>点击分发</strong>：<code>UNNotificationResponse</code> 先交给统一 AppState；如果未登录（没有 user / clientId），把 response 存成 <code>pendingNotification</code>，登录完成后补处理，避免点击丢失。</li>
+<li><strong>带到 H5</strong>：按 payload 里的 <code>routeId</code> / <code>actionId</code> 打开对应离线包页面（如通知中心），参数随页面 URL 传入，H5 按参数定位内容；如果页面已经打开，则通过 Native 消息中心事件 / JSBridge 通知页面刷新，不重复开容器。</li>
+<li><strong>页面侧订阅</strong>：H5 SDK 支持订阅 Native 消息中心事件，推送点击是其中一个事件源；用保留事件名避免和业务自定义事件冲突。</li>
+</ul>
+<p><strong>关键代码形态</strong>（脱敏）：</p>
+<pre><code class="language-swift">// 角标：iOS 17+ 与低版本分路
+if let aps = payload["aps"] as? [String: Any], let badge = aps["badge"] as? Int {
+    if #available(iOS 17, *) {
+        UNUserNotificationCenter.current().setBadgeCount(badge, withCompletionHandler: nil)
+    } else {
+        UIApplication.shared.applicationIconBadgeNumber = badge
+    }
+}
+
+// 点击：未登录先暂存
+func handleNotification(_ response: UNNotificationResponse) {
+    guard LoginManager.shared.user?.clientId != nil else {
+        pendingNotification = response
+        return
+    }
+    // 按 payload 路由到 H5 通知中心，带 routeId / actionId
+}</code></pre>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>为什么要 pendingNotification</strong>：点击推送时用户可能还没登录，此时无法构造带用户态的 H5 页面；把 response 暂存，等登录完成后在恢复流程里统一处理，并在页面栈就绪后再跳转，避免跳到一半被登录页盖掉。</li>
+<li><strong>为什么要延迟一点再处理</strong>：冷启动后 root 还是 splash / 容器未就绪时直接 push，页面会被后续流程覆盖；所以登录后等一个短暂间隔再消费 pendingNotification。</li>
+<li><strong>角标为什么要分版本 API</strong>：iOS 17 起推荐 <code>UNUserNotificationCenter.setBadgeCount</code>，旧系统只能用 <code>applicationIconBadgeNumber</code>；两条路都要以服务端 badge 为准，避免本地加一减一和服务端不一致。</li>
+<li><strong>点击是「开页面」还是「发事件」</strong>：两者结合。页面没开就按 payload 打开对应离线页并带参数；页面已开就通过消息中心事件通知 H5 刷新，避免重复打开容器。</li>
+<li><strong>怎么保证 H5 能收到</strong>：H5 SDK 在初始化时向 Native 注册消息中心事件订阅；Native 只发约定事件名和参数，页面按事件更新未读列表或跳转到具体通知。</li>
+</ul>
+<p><strong>面试一句话</strong>：「推送这块不是只注册的 token，而是把角标、点击、页面路由做成一条链：token 给 H5 上传，badge 按系统版本分路且以服务端为准；点击先过 AppState，未登录暂存、登录后补处理；页面没开就按 payload 打开 H5，已开就走消息中心事件通知页面刷新。」</p>
+
+<h2 id="life-s5">5. 通用链接（Universal Links）</h2>
+<h3 id="life-s5-1">5.1 通用链接常识</h3>
+<p><strong>是什么</strong>：通用链接就是一个普通的 <code>https</code> 链接。装了 App 时系统直接打开 App 并把 URL 交给它；没装时正常打开网页。它用<strong>域名所有权</strong>证明「这个链接属于这个 App」，所以别的 App 抢不走。</p>
+<p><strong>前置条件</strong>：</p>
+<table><thead><tr><th>条件</th><th>说明</th></tr></thead><tbody>
+<tr><td>App 侧</td><td><code>Associated Domains</code> entitlement 里配 <code>applinks:&lt;域名&gt;</code></td></tr>
+<tr><td>网站侧</td><td><code>https://&lt;域名&gt;/.well-known/apple-app-site-association</code>（或根目录同名文件）提供 AASA JSON</td></tr>
+<tr><td>AASA 内容</td><td><code>applinks.apps</code> 写 TeamID + BundleID；<code>details</code> 写 <code>paths</code> 白名单</td></tr>
+<tr><td>网络</td><td>AASA 必须 HTTPS、证书有效、<strong>不能重定向</strong>、返回正确 JSON；系统安装 / 首次启动时会拉取并缓存</td></tr>
+</tbody></table>
+<p><strong>AASA 文件结构</strong>（脱敏示例）：</p>
+<pre><code class="language-json">{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "&lt;TeamID&gt;.&lt;BundleID&gt;",
+        "paths": ["/app/", "/app/page.html", "/app/*", "NOT /app/private/*"]
+      }
+    ]
+  }
+}</code></pre>
+<ul>
+<li><code>apps</code>：iOS 通常写空数组，真正生效的是 <code>details</code>；</li>
+<li><code>details</code>：可以配多组，每组一个 <code>appID</code> 对应一组 <code>paths</code>；</li>
+<li><code>appID</code>：TeamID + BundleID，必须和 installed App 完全匹配，SIT / UAT / 生产是不同 appID；</li>
+<li><code>paths</code>：必须以 <code>/</code> 开头，支持 <code>*</code> 通配、<code>?</code> 单字符、<code>NOT </code> 前缀排除；系统按出现顺序匹配，命中即停；</li>
+<li><code>components</code>：可选，做更细的片段 / query 匹配，不常用。</li>
+</ul>
+<p><strong>缓存可查</strong>：</p>
+<table><thead><tr><th>位置</th><th>地址</th><th>用途</th></tr></thead><tbody>
+<tr><td>源站</td><td><code>https://&lt;域名&gt;/.well-known/apple-app-site-association</code>（或根目录同名文件）</td><td>Web 团队维护的真实文件</td></tr>
+<tr><td>Apple CDN</td><td><code>https://app-site-association.cdn-apple.com/a/v1/&lt;域名&gt;</code></td><td>Apple 抓取后的缓存副本，可随时查看</td></tr>
+</tbody></table>
+<p>排查时<strong>两边都看</strong>：CDN 和源站不一致说明 Apple 还没刷新；源站和 CDN 都对但手机仍不生效，多半是 App / 系统本地缓存了旧 AASA，重装 App 可刷新。Apple CDN 不能手动清除，只能等系统重新抓取。</p>
+<p><strong>工作流程</strong>：用户点 <code>https</code> 链接 → 系统查已缓存的 AASA → 域名和路径命中 → 打开 App 并回调 URL → App 解析参数做业务；未安装或用户长按选「在 Safari 打开」→ 走网页。</p>
+<p><strong>和 URL Scheme 的区别</strong>：</p>
+<table><thead><tr><th></th><th>通用链接</th><th>URL Scheme</th></tr></thead><tbody>
+<tr><td>形式</td><td>正常 https 链接</td><td><code>myapp://...</code></td></tr>
+<tr><td>未安装</td><td>回退网页</td><td>无反应或报错</td></tr>
+<tr><td>归属</td><td>域名所有权绑定，别人抢不走</td><td>任何 App 都能声明同一 scheme</td></tr>
+<tr><td>用户提示</td><td>无弹窗，系统静默打开</td><td>部分场景有确认弹窗</td></tr>
+<tr><td>路径匹配</td><td>AASA 的 <code>paths</code> 限定</td><td>无系统级路径校验</td></tr>
+</tbody></table>
+<p><strong>常见坑</strong>：</p>
+<ul>
+<li>AASA 被重定向或 CDN 返回 HTML → 校验失败，链接只会打开网页；</li>
+<li>entitlement 配了域名但 AASA 里的 appID / paths 不匹配 → 同样不生效；</li>
+<li>调试 / UAT / 生产的域名不同，每个环境的 entitlements 都要单独配；</li>
+<li>系统缓存 AASA，<strong>改完网站要重装 App 才会刷新</strong>；</li>
+<li>微信等内置浏览器不一定遵守通用链接，常被拦成网页；</li>
+<li>参数来自 URL，必须校验 host / path，并用服务端校验 token，不能只信 query。</li>
+<li><code>paths</code> 少了开头 <code>/</code> 大概率不命中；AASA 里缺少生产 appID，生产包就不会被唤起；重复 path 无害但说明配置不干净。</li>
+</ul>
+<h3 id="life-s5-2">5.2 项目里的实现</h3>
+<p><strong>链路</strong>：</p>
+<ul>
+<li>各环境 entitlements 配不同 <code>applinks:</code> 域名，网站侧由 Web 团队维护 AASA；</li>
+<li>SwiftUI 入口用 <code>.onOpenURL { url in ... }</code> 接通用链接和自定义 scheme，转给统一的 <code>AppState.handleOpen(url:)</code>；</li>
+<li>冷启动时 root 还是 splash，链接不能立刻处理——先存 <code>pendingOpenUrl</code>，等进入主界面后在恢复流程里短暂延迟再消费，避免被启动流程覆盖；</li>
+<li>参数解析优先取 <code>params</code> 里的 percent-encoded JSON，失败再退回 query dictionary；字段包括 <code>returnCode</code>、token、业务 token、<code>policyNum</code>、<code>source</code>；</li>
+<li>按 <code>returnCode</code> 分流：<code>0</code> 未登录则带参数走 SSO 登录，已登录则刷新首页 WebView 让页面自己读取 <code>policyNum</code>；<code>16</code> 弹提示；<code>17</code> 引导注册；其他忽略。</li>
+</ul>
+<p><strong>关键代码形态</strong>（脱敏）：</p>
+<pre><code class="language-swift">.onOpenURL { url in
+    Task { await AppState.shared.handleOpen(url: url) }
+}
+
+func handleOpen(url: URL) async {
+    if root == .splash {
+        pendingOpenUrl = url
+        return
+    }
+    guard let params = URLParams(url: url) else { return }
+    switch params.returnCode {
+    case "0":
+        if loginManager.user == nil {
+            await loginManager.ssoLogin(params: params)
+        } else {
+            homeWebViewController?.webView.reload()
+        }
+    default:
+        break
+    }
+}</code></pre>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>为什么等 root 变成 main 才处理</strong>：冷启动时页面栈还没就绪，直接 push 或 reload 会被后续的启动流程盖掉；存到 <code>pendingOpenUrl</code>，等主界面 ready 后再消费，并留一个短延迟。</li>
+<li><strong>为什么已登录时只刷新首页 WebView</strong>：<code>policyNum</code> 这类业务数据最终由 H5 页面消费；Native 直接开详情页容易和页面自己的路由状态冲突，刷新首页让 H5 从 URL 参数读取更稳。</li>
+<li><strong>params 为什么要做两种解析</strong>：服务端下发的链接有时把全部参数塞进一个 JSON 字符串再编码，有时直接放 query；两种兼容，避免服务端改动就导致 App 打不开链接。</li>
+<li><strong>怎么保证安全</strong>：先校验 host / path 在预期范围，再校验 token；<code>returnCode=0</code> 触发 SSO 时仍走正常登录链路，不能因为链接里有 token 就直接写登录态。</li>
+<li><strong>多环境怎么配</strong>：debug / UAT / 生产分别配 entitlement 域名和 AASA；切包时最容易漏配，排查先看 entitlement 和 AASA 是否匹配，再看系统是否缓存了旧 AASA。</li>
+</ul>
+<p><strong>面试一句话</strong>：「通用链接不是自定义 scheme，而是域名 ownership 绑定的 https 链接：App 配 Associated Domains，域名提供 AASA，系统验证后静默打开 App。项目里用 <code>.onOpenURL</code> 统一接链接，冷启动先暂存、首页就绪后消费；参数兼容 JSON 和 query 两种形态，按 returnCode 分流到 SSO、注册引导或首页刷新，并做 host/path 与 token 校验。」</p>
+
+
+<hr>
+<h2 id="life-related">相关</h2>
+<ul>
+<li><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a>：MVVM、模块化、Swift Concurrency、工程化。</li>
+<li><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a>：容器、JSBridge、离线包。</li>
+<li><a href="../简历条目-详细内容速查.md">简历条目-详细内容速查</a>：按关键词定位。</li>
+</ul>
+</section>
+</main>
+</div>
+</body>
+</html>
