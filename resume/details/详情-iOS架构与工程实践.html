@@ -49,7 +49,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html" style="color:var(--accent);font-weight:600">iOS 架构与工程实践</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-arch">iOS 架构与工程实践</a></summary><div class="toc-group"><a class="" href="#arch-s1">1. 协议化 TDD（最高频、最容易被追问）</a><a class="sub" href="#arch-s1-1">定义（面试怎么讲）</a><a class="sub" href="#arch-s1-2">真实佐证（可现场打开代码）</a><a class="sub" href="#arch-s1-3">一句话答案</a><a class="sub" href="#arch-s1-4">详情（面试官追问时这样展开）</a><a class="sub" href="#arch-s1-5">高频追问</a><a class="" href="#arch-s2">2. MVVM 与分层架构</a><a class="sub" href="#arch-s2-1">人寿 App 的网络层（APIService + 三层抽象）</a><a class="" href="#arch-s3">3. 模块化：Framework / XCFramework / XCFramework 打包</a><a class="sub" href="#arch-s3-1">3.1 静态库与动态库</a><a class="sub" href="#arch-s3-2">3.2 发布包防逆向：剥离局部符号</a><a class="sub" href="#arch-s3-3">3.3 二进制交付</a><a class="" href="#arch-s4">4. Swift Concurrency：actor / async-await</a><a class="sub" href="#arch-s4-1">4.1 Task 与 Swift Concurrency</a><a class="" href="#arch-s5">5. UI 与性能：Core Animation / Auto Layout / Modifier / 预加载预渲染</a><a class="" href="#arch-s6">6. 网络与数据：URLSession / NWListener / HTTP/1.1 / CoreData</a><a class="" href="#arch-s7">7. 工程化：CocoaPods / 私有 Pod / Git Hooks / SwiftPM / CI / SwiftLint</a><a class="sub" href="#arch-s7-1">7.1 OC 库接入 SwiftPM</a><a class="sub" href="#arch-s7-2">7.2 私有 Pod</a><a class="sub" href="#arch-s7-3">7.3 Git Hooks</a><a class="sub" href="#arch-s7-4">7.4 CI</a><a class="sub" href="#arch-s7-5">7.5 SwiftLint</a><a class="" href="#arch-s8">8. 其他技术栈（知道即可，不主动展开）</a><a class="" href="#arch-s9">9. 人寿 App 登录认证与 SSO</a><a class="sub" href="#arch-s9-1">9.1 掩码输入控件与脱敏标识符</a><a class="" href="#arch-s10">10. 人寿 App SwiftUI 设计系统</a><a class="" href="#arch-s11">11. 人寿 App 推送、角标与点击通知到 H5</a><a class="" href="#arch-s12">相关</a></div></details>
+<details open><summary><a href="#doc-arch">iOS 架构与工程实践</a></summary><div class="toc-group"><a class="" href="#arch-s1">1. 协议化 TDD（最高频、最容易被追问）</a><a class="sub" href="#arch-s1-1">定义（面试怎么讲）</a><a class="sub" href="#arch-s1-2">真实佐证（可现场打开代码）</a><a class="sub" href="#arch-s1-3">一句话答案</a><a class="sub" href="#arch-s1-4">详情（面试官追问时这样展开）</a><a class="sub" href="#arch-s1-5">高频追问</a><a class="" href="#arch-s2">2. MVVM 与分层架构</a><a class="sub" href="#arch-s2-1">人寿 App 的网络层（APIService + 三层抽象）</a><a class="" href="#arch-s3">3. 模块化：Framework / XCFramework / XCFramework 打包</a><a class="sub" href="#arch-s3-1">3.1 静态库与动态库</a><a class="sub" href="#arch-s3-2">3.2 发布包防逆向：剥离局部符号</a><a class="sub" href="#arch-s3-3">3.3 二进制交付</a><a class="" href="#arch-s4">4. Swift Concurrency：actor / async-await</a><a class="sub" href="#arch-s4-1">4.1 Task 与 Swift Concurrency</a><a class="" href="#arch-s5">5. UI 与性能：Core Animation / Auto Layout / Modifier / 预加载预渲染</a><a class="" href="#arch-s6">6. 网络与数据：URLSession / NWListener / HTTP/1.1 / CoreData</a><a class="" href="#arch-s7">7. 工程化：CocoaPods / 私有 Pod / Git Hooks / SwiftPM / CI / SwiftLint</a><a class="sub" href="#arch-s7-1">7.1 OC 库接入 SwiftPM</a><a class="sub" href="#arch-s7-2">7.2 私有 Pod</a><a class="sub" href="#arch-s7-3">7.3 Git Hooks</a><a class="sub" href="#arch-s7-4">7.4 CI</a><a class="sub" href="#arch-s7-5">7.5 SwiftLint</a><a class="" href="#arch-s8">8. 其他技术栈（知道即可，不主动展开）</a><a class="" href="#arch-s9">9. 人寿 App 登录认证与 SSO</a><a class="sub" href="#arch-s9-1">9.1 掩码输入控件与脱敏标识符</a><a class="" href="#arch-s10">10. 人寿 App SwiftUI 设计系统</a><a class="" href="#arch-s11">11. 人寿 App 推送、角标与点击通知到 H5</a><a class="" href="#arch-s12">12. 人寿 App 通用链接（Universal Links）</a><a class="sub" href="#arch-s12-1">12.1 通用链接常识</a><a class="sub" href="#arch-s12-2">12.2 项目里的实现</a><a class="" href="#arch-s13">相关</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-arch"><h1>iOS 架构与工程实践</h1><blockquote><p>说明：本文件补齐简历「核心能力与技能」里偏架构/工程化的术语，给出<strong>面试能展开的定义 + 真实项目佐证</strong>，已脱敏。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用。 佐证来自本人开源项目：<code>demo-flutter</code>、<code>BearHttpServer</code>（可直接引用）。</p></blockquote>
@@ -792,7 +792,76 @@ func handleNotification(_ response: UNNotificationResponse) {
 </ul>
 <p><strong>面试一句话</strong>：「推送这块不是只注册的 token，而是把角标、点击、页面路由做成一条链：token 给 H5 上传，badge 按系统版本分路且以服务端为准；点击先过 AppState，未登录暂存、登录后补处理；页面没开就按 payload 打开 H5，已开就走消息中心事件通知页面刷新。」</p>
 
-<h2 id="arch-s12">相关</h2>
+<h2 id="arch-s12">12. 人寿 App 通用链接（Universal Links）</h2>
+<h3 id="arch-s12-1">12.1 通用链接常识</h3>
+<p><strong>是什么</strong>：通用链接就是一个普通的 <code>https</code> 链接。装了 App 时系统直接打开 App 并把 URL 交给它；没装时正常打开网页。它用<strong>域名所有权</strong>证明「这个链接属于这个 App」，所以别的 App 抢不走。</p>
+<p><strong>前置条件</strong>：</p>
+<table><thead><tr><th>条件</th><th>说明</th></tr></thead><tbody>
+<tr><td>App 侧</td><td><code>Associated Domains</code> entitlement 里配 <code>applinks:&lt;域名&gt;</code></td></tr>
+<tr><td>网站侧</td><td><code>https://&lt;域名&gt;/.well-known/apple-app-site-association</code>（或根目录同名文件）提供 AASA JSON</td></tr>
+<tr><td>AASA 内容</td><td><code>applinks.apps</code> 写 TeamID + BundleID；<code>details</code> 写 <code>paths</code> 白名单</td></tr>
+<tr><td>网络</td><td>AASA 必须 HTTPS、证书有效、<strong>不能重定向</strong>、返回正确 JSON；系统安装 / 首次启动时会拉取并缓存</td></tr>
+</tbody></table>
+<p><strong>工作流程</strong>：用户点 <code>https</code> 链接 → 系统查已缓存的 AASA → 域名和路径命中 → 打开 App 并回调 URL → App 解析参数做业务；未安装或用户长按选「在 Safari 打开」→ 走网页。</p>
+<p><strong>和 URL Scheme 的区别</strong>：</p>
+<table><thead><tr><th></th><th>通用链接</th><th>URL Scheme</th></tr></thead><tbody>
+<tr><td>形式</td><td>正常 https 链接</td><td><code>myapp://...</code></td></tr>
+<tr><td>未安装</td><td>回退网页</td><td>无反应或报错</td></tr>
+<tr><td>归属</td><td>域名所有权绑定，别人抢不走</td><td>任何 App 都能声明同一 scheme</td></tr>
+<tr><td>用户提示</td><td>无弹窗，系统静默打开</td><td>部分场景有确认弹窗</td></tr>
+<tr><td>路径匹配</td><td>AASA 的 <code>paths</code> 限定</td><td>无系统级路径校验</td></tr>
+</tbody></table>
+<p><strong>常见坑</strong>：</p>
+<ul>
+<li>AASA 被重定向或 CDN 返回 HTML → 校验失败，链接只会打开网页；</li>
+<li>entitlement 配了域名但 AASA 里的 appID / paths 不匹配 → 同样不生效；</li>
+<li>调试 / UAT / 生产的域名不同，每个环境的 entitlements 都要单独配；</li>
+<li>系统缓存 AASA，<strong>改完网站要重装 App 才会刷新</strong>；</li>
+<li>微信等内置浏览器不一定遵守通用链接，常被拦成网页；</li>
+<li>参数来自 URL，必须校验 host / path，并用服务端校验 token，不能只信 query。</li>
+</ul>
+<h3 id="arch-s12-2">12.2 项目里的实现</h3>
+<p><strong>链路</strong>：</p>
+<ul>
+<li>各环境 entitlements 配不同 <code>applinks:</code> 域名，网站侧由 Web 团队维护 AASA；</li>
+<li>SwiftUI 入口用 <code>.onOpenURL { url in ... }</code> 接通用链接和自定义 scheme，转给统一的 <code>AppState.handleOpen(url:)</code>；</li>
+<li>冷启动时 root 还是 splash，链接不能立刻处理——先存 <code>pendingOpenUrl</code>，等进入主界面后在恢复流程里短暂延迟再消费，避免被启动流程覆盖；</li>
+<li>参数解析优先取 <code>params</code> 里的 percent-encoded JSON，失败再退回 query dictionary；字段包括 <code>returnCode</code>、token、业务 token、<code>policyNum</code>、<code>source</code>；</li>
+<li>按 <code>returnCode</code> 分流：<code>0</code> 未登录则带参数走 SSO 登录，已登录则刷新首页 WebView 让页面自己读取 <code>policyNum</code>；<code>16</code> 弹提示；<code>17</code> 引导注册；其他忽略。</li>
+</ul>
+<p><strong>关键代码形态</strong>（脱敏）：</p>
+<pre><code class="language-swift">.onOpenURL { url in
+    Task { await AppState.shared.handleOpen(url: url) }
+}
+
+func handleOpen(url: URL) async {
+    if root == .splash {
+        pendingOpenUrl = url
+        return
+    }
+    guard let params = URLParams(url: url) else { return }
+    switch params.returnCode {
+    case "0":
+        if loginManager.user == nil {
+            await loginManager.ssoLogin(params: params)
+        } else {
+            homeWebViewController?.webView.reload()
+        }
+    default:
+        break
+    }
+}</code></pre>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>为什么等 root 变成 main 才处理</strong>：冷启动时页面栈还没就绪，直接 push 或 reload 会被后续的启动流程盖掉；存到 <code>pendingOpenUrl</code>，等主界面 ready 后再消费，并留一个短延迟。</li>
+<li><strong>为什么已登录时只刷新首页 WebView</strong>：<code>policyNum</code> 这类业务数据最终由 H5 页面消费；Native 直接开详情页容易和页面自己的路由状态冲突，刷新首页让 H5 从 URL 参数读取更稳。</li>
+<li><strong>params 为什么要做两种解析</strong>：服务端下发的链接有时把全部参数塞进一个 JSON 字符串再编码，有时直接放 query；两种兼容，避免服务端改动就导致 App 打不开链接。</li>
+<li><strong>怎么保证安全</strong>：先校验 host / path 在预期范围，再校验 token；<code>returnCode=0</code> 触发 SSO 时仍走正常登录链路，不能因为链接里有 token 就直接写登录态。</li>
+<li><strong>多环境怎么配</strong>：debug / UAT / 生产分别配 entitlement 域名和 AASA；切包时最容易漏配，排查先看 entitlement 和 AASA 是否匹配，再看系统是否缓存了旧 AASA。</li>
+</ul>
+<p><strong>面试一句话</strong>：「通用链接不是自定义 scheme，而是域名 ownership 绑定的 https 链接：App 配 Associated Domains，域名提供 AASA，系统验证后静默打开 App。项目里用 <code>.onOpenURL</code> 统一接链接，冷启动先暂存、首页就绪后消费；参数兼容 JSON 和 query 两种形态，按 returnCode 分流到 SSO、注册引导或首页刷新，并做 host/path 与 token 校验。」</p>
+
+<h2 id="arch-s13">相关</h2>
 <ul>
 <li><a href="../简历条目-详细内容速查.md">简历条目-详细内容速查</a></li>
 <li><a href="../../jobs/面试题库-中英双语.md">面试题库</a></li>

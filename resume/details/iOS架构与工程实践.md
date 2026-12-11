@@ -897,6 +897,88 @@ func handleNotification(_ response: UNNotificationResponse) {
 
 ---
 
+## 12. 人寿 App 通用链接（Universal Links）
+
+### 12.1 通用链接常识
+
+**是什么**：通用链接就是一个普通的 `https` 链接。装了 App 时系统直接打开 App 并把 URL 交给它；没装时正常打开网页。它用**域名所有权**证明「这个链接属于这个 App」，所以别的 App 抢不走。
+
+**前置条件**：
+
+| 条件 | 说明 |
+|---|---|
+| App 侧 | `Associated Domains` entitlement 里配 `applinks:<域名>` |
+| 网站侧 | `https://<域名>/.well-known/apple-app-site-association`（或根目录同名文件）提供 AASA JSON |
+| AASA 内容 | `applinks.apps` 写 TeamID + BundleID；`details` 写 `paths` 白名单 |
+| 网络 | AASA 必须 HTTPS、证书有效、**不能重定向**、返回正确 JSON；系统安装 / 首次启动时会拉取并缓存 |
+
+**工作流程**：用户点 `https` 链接 → 系统查已缓存的 AASA → 域名和路径命中 → 打开 App 并回调 URL → App 解析参数做业务；未安装或用户长按选「在 Safari 打开」→ 走网页。
+
+**和 URL Scheme 的区别**：
+
+| | 通用链接 | URL Scheme |
+|---|---|---|
+| 形式 | 正常 https 链接 | `myapp://...` |
+| 未安装 | 回退网页 | 无反应或报错 |
+| 归属 | 域名所有权绑定，别人抢不走 | 任何 App 都能声明同一 scheme |
+| 用户提示 | 无弹窗，系统静默打开 | 部分场景有确认弹窗 |
+| 路径匹配 | AASA 的 `paths` 限定 | 无系统级路径校验 |
+
+**常见坑**：
+- AASA 被重定向或 CDN 返回 HTML → 校验失败，链接只会打开网页；
+- entitlement 配了域名但 AASA 里的 appID / paths 不匹配 → 同样不生效；
+- 调试 / UAT / 生产的域名不同，每个环境的 entitlements 都要单独配；
+- 系统缓存 AASA，**改完网站要重装 App 才会刷新**；
+- 微信等内置浏览器不一定遵守通用链接，常被拦成网页；
+- 参数来自 URL，必须校验 host / path，并用服务端校验 token，不能只信 query。
+
+### 12.2 项目里的实现
+
+**链路**：
+- 各环境 entitlements 配不同 `applinks:` 域名，网站侧由 Web 团队维护 AASA；
+- SwiftUI 入口用 `.onOpenURL { url in ... }` 接通用链接和自定义 scheme，转给统一的 `AppState.handleOpen(url:)`；
+- 冷启动时 root 还是 splash，链接不能立刻处理——先存 `pendingOpenUrl`，等进入主界面后在 `handlePandingActions` 里短暂延迟再消费，避免被启动流程覆盖；
+- 参数解析优先取 `params` 里的 percent-encoded JSON，失败再退回 query dictionary；字段包括 `returnCode`、token、业务 token、`policyNum`、`source`；
+- 按 `returnCode` 分流：`0` 未登录则带参数走 SSO 登录，已登录则刷新首页 WebView 让页面自己读取 `policyNum`；`16` 弹提示；`17` 引导注册；其他忽略。
+
+**关键代码形态**（脱敏）：
+
+```swift
+.onOpenURL { url in
+    Task { await AppState.shared.handleOpen(url: url) }
+}
+
+func handleOpen(url: URL) async {
+    if root == .splash {
+        pendingOpenUrl = url
+        return
+    }
+    guard let params = URLParams(url: url) else { return }
+    switch params.returnCode {
+    case "0":
+        if loginManager.user == nil {
+            await loginManager.ssoLogin(params: params)
+        } else {
+            homeWebViewController?.webView.reload()
+        }
+    default:
+        break
+    }
+}
+```
+
+**详情（面试官追问时这样展开）**：
+
+- **为什么等 root 变成 main 才处理**：冷启动时页面栈还没就绪，直接 push 或 reload 会被后续的启动流程盖掉；存到 `pendingOpenUrl`，等主界面 ready 后再消费，并留一个短延迟。
+- **为什么已登录时只刷新首页 WebView**：`policyNum` 这类业务数据最终由 H5 页面消费；Native 直接开详情页容易和页面自己的路由状态冲突，刷新首页让 H5 从 URL 参数读取更稳。
+- **params 为什么要做两种解析**：服务端下发的链接有时把全部参数塞进一个 JSON 字符串再编码，有时直接放 query；两种兼容，避免服务端改动就导致 App 打不开链接。
+- **怎么保证安全**：先校验 host / path 在预期范围，再校验 token；`returnCode=0` 触发 SSO 时仍走正常登录链路，不能因为链接里有 token 就直接写登录态。
+- **多环境怎么配**：debug / UAT / 生产分别配 entitlement 域名和 AASA；切包时最容易漏配，排查先看 entitlement 和 AASA 是否匹配，再看系统是否缓存了旧 AASA。
+
+**面试一句话**：「通用链接不是自定义 scheme，而是域名 ownership 绑定的 https 链接：App 配 Associated Domains，域名提供 AASA，系统验证后静默打开 App。项目里用 `.onOpenURL` 统一接链接，冷启动先暂存、首页就绪后消费；参数兼容 JSON 和 query 两种形态，按 returnCode 分流到 SSO、注册引导或首页刷新，并做 host/path 与 token 校验。」
+
+---
+
 ## 相关
 
 - [简历条目-详细内容速查](../简历条目-详细内容速查.md)

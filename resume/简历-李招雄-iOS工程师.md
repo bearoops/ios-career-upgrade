@@ -49,6 +49,7 @@
 - **离线包下载安全**：由 Native 侧加密管理器保障——RSA-OAEP 交换密钥、zip 双层解密 + 签名验签后才解压；这是离线包链路，不经过 JS 桥。
 - **设计系统与组件**：建立 SwiftUI 设计系统，统一弹窗与全局 Loading 被后续业务页复用。
 - **推送与角标**：接入推送注册与 `badge` 同步（iOS 17 `setBadgeCount` / 低版本 `applicationIconBadgeNumber`）；点击通知按 payload 打开 H5 通知中心，未登录时暂存、登录后补处理，并通过桥接事件通知页面刷新。
+- **通用链接**：配置多环境 Associated Domains 与 AASA 校验，SwiftUI `.onOpenURL` 统一接链接；冷启动暂存 URL、首页就绪后消费，按 `params` JSON / query 解析 returnCode，驱动 SSO 登录、注册引导或首页刷新。
 
 ### 金融级 iOS SDK 组件库 · 架构负责人
 *2023.09 – 至今 ｜ 港中银项目*

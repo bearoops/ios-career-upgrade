@@ -41,6 +41,7 @@
 - Secured offline-bundle downloads in a native-only path: RSA-OAEP key exchange, double AES-CTR decryption and RSA signature verification before extraction. This path does not go through JSBridge.
 - Established the SwiftUI design system and shared components — unified dialogs and global loading — reused by subsequent business pages.
 - Integrated push registration and badge sync (`setBadgeCount` on iOS 17+, `applicationIconBadgeNumber` below); notification taps routed to the matching H5 notice-center page by payload, queued until login when needed, and forwarded to the page through the bridge.
+- Added Universal Links with per-environment Associated Domains and AASA verification; SwiftUI `.onOpenURL` routes into a single handler that queues cold-start URLs until the main screen is ready, parses params from JSON or query, and dispatches to SSO, registration or home refresh.
 
 ### Financial-Grade iOS SDK Library — Architecture Owner
 

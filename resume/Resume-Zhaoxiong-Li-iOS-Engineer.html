@@ -83,6 +83,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <li>Secured offline-bundle downloads in a native-only path: RSA-OAEP key exchange, double AES-CTR decryption and RSA signature verification before extraction. This path does not go through JSBridge.<a class="jump" href="details/详情-Hybrid与网络层.html#hybrid-s2">详情</a></li>
 <li>Established the SwiftUI design system and shared components — unified dialogs and global loading — reused by subsequent business pages.<a class="jump" href="details/详情-iOS架构与工程实践.html#arch-s10">详情</a></li>
 <li>Integrated push registration and badge sync (<code>setBadgeCount</code> on iOS 17+, <code>applicationIconBadgeNumber</code> below); notification taps routed to the matching H5 notice-center page by payload, queued until login when needed, and forwarded to the page through the bridge.<a class="jump" href="details/详情-iOS架构与工程实践.html#arch-s11">Details</a></li>
+<li>Added Universal Links with per-environment Associated Domains and AASA verification; SwiftUI <code>.onOpenURL</code> routes into a single handler that queues cold-start URLs until the main screen is ready, parses params from JSON or query, and dispatches to SSO, registration or home refresh.<a class="jump" href="details/详情-iOS架构与工程实践.html#arch-s12">Details</a></li>
 </ul>
 <h3>Financial-Grade iOS SDK Library — Architecture Owner</h3>
 <p><strong>Sep 2023 – Present ｜ Bank of China (Hong Kong) project</strong></p>
