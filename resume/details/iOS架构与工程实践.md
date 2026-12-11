@@ -841,16 +841,14 @@ func redactedID(_ id: String, head: Int, tail: Int) -> String {
 （这是中银人寿 App 的 UI 架构与组件体系，与 Hybrid 桥接无关。）
 
 - 抽象 UI 与视觉规范，建立可复用组件体系；
-- 动态高度 BottomSheet、统一弹窗、全局 Loading，被后续业务页直接复用；
+- 统一弹窗、全局 Loading，被后续业务页直接复用；
 - 选型 SwiftUI 的理由：提高开发效率与代码可读性 / 可维护性。
 
 **详情（面试官追问时这样展开）**：
 
-- **动态高度 BottomSheet 怎么实现**：内容用 `GeometryReader` / `ScrollView` 自撑高度，外层用 `Offset` + 拖拽手势控制展示比例，松手按速度/位置吸附到几个档位；比写死高度更能适配不同机型和字体缩放。
 - **组件怎么被业务复用**：把颜色、字号、间距、圆角抽成统一的 Design Token，组件只读 Token 不写魔法数字；统一弹窗和全局 Loading 做成单例入口（如 `Toast.show(...)`），业务页一行调用即接入，视觉改一处全量生效。
 - **为什么选 SwiftUI**：声明式写法让状态与 UI 一一对应，减少命令式更新遗漏；预览和组件复用降低多业务线并行迭代的成本。已知的坑（如 iOS 15 以下兼容、modifier 顺序影响 identity）通过最低版本约束和代码规范规避。
 - **SwiftUI 与 UIKit 混用怎么讲**：需要精细手势/列表控制的场景仍用 UIKit，新业务页用 SwiftUI；双向桥接用 `UIHostingController` 承载 SwiftUI 页面、`UIViewRepresentable` 包装 UIKit 组件，视觉统一靠同一套 Design Token。按「按场景选型 + 统一视觉规范」讲，不把混编说成技术债。
-- **动态高度 BottomSheet 的真实实现**：iOS 16.4+ 用 `presentationDetents`：外层 `GeometryReader` 读内容高度，取 `min(内容高, 屏高 - 上下安全区 - 50)` 作为主档；可展开时再给 `.large`，并同步控制拖拽指示器和背景交互。低版本只保留 GeometryReader 兜底，不强行用私有 API。
 - **导航怎么在 SwiftUI / UIKit 间统一**：封装一个导航工具，遍历前台场景的 window（keyWindow 优先）并递归查找可见 `UINavigationController`，包含 presented 链；早期启动时拿不到就按固定间隔重试（10 次 × 60ms）。SwiftUI 页面用 `UIHostingController` 包一层再 push，业务侧不用各自写遍历逻辑。
 - **目录分层怎么组织**：业务按 feature 纵向切分 Views / ViewModels / Models / Repo / Tests；DesignSystem 只放 Components / Modifiers / Tokens，不承载业务逻辑；导航封装抽到 Navigation 层。这样改视觉走 Token，改数据流走 Repo，互不串味。
 

@@ -80,7 +80,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <li><strong>网络层</strong>：APIService 统一请求入口 + BaseAPIRepo / Request / Response 三层抽象，统一错误码与提示映射，覆盖 <strong>20+ 业务接口</strong>。<a class="jump" href="details/详情-iOS架构与工程实践.html#arch-s2-1">详情</a></li>
 <li><strong>Hybrid 与安全评审</strong>：实现 <strong>25+ JSBridge 能力</strong>，关键不是数量而是<strong>安全边界</strong>——白名单限制可调用接口、参数校验转义、敏感能力单独授权，通过安全评审。<a class="jump" href="details/详情-Hybrid与网络层.html#hybrid-s1">详情</a></li>
 <li><strong>离线包下载安全</strong>：由 Native 侧加密管理器保障——RSA-OAEP 交换密钥、zip 双层解密 + 签名验签后才解压；这是离线包链路，不经过 JS 桥。<a class="jump" href="details/详情-Hybrid与网络层.html#hybrid-s2">详情</a></li>
-<li><strong>设计系统与组件</strong>：建立 SwiftUI 设计系统，动态高度 BottomSheet、统一弹窗与全局 Loading 被后续业务页复用（UI 细节不展开）。<a class="jump" href="details/详情-iOS架构与工程实践.html#arch-s10">详情</a></li>
+<li><strong>设计系统与组件</strong>：建立 SwiftUI 设计系统，统一弹窗与全局 Loading 被后续业务页复用。<a class="jump" href="details/详情-iOS架构与工程实践.html#arch-s10">详情</a></li>
 <li><strong>推送与角标</strong>：接入推送注册与 <code>badge</code> 同步（iOS 17 <code>setBadgeCount</code> / 低版本 <code>applicationIconBadgeNumber</code>）；点击通知按 payload 打开 H5 通知中心，未登录时暂存、登录后补处理，并通过桥接事件通知页面刷新。<a class="jump" href="details/详情-iOS架构与工程实践.html#arch-s11">详情</a></li>
 </ul>
 <h3>金融级 iOS SDK 组件库 · 架构负责人</h3>
