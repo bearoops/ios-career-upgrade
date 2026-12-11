@@ -22,20 +22,24 @@
 - **重试策略怎么定**：只对瞬时错误重试——超时、连接丢失、无网络、DNS/连不上主机等 URL 错误，以及 429 / 5xx；401/403/400 直接失败。退避是 `0.5 × 2^n` 上限 8s，再加最多 20% 随机抖动；按接口设置超时（普通 12s，长任务 60/120s）。
 - **登录态超时怎么算**：用 1 秒定时器累计活跃时长，进后台记时间戳、回前台把后台秒数补进计数；超过 15 分钟无操作就登出并弹提示。这样后台停留不会被误记为活跃，也不会因切后台绕过超时。
 
+- **统一请求模型长什么样**：请求体分 请求头 / 请求体——头部带语言、加密标记、流水号和时间戳，Body 放业务入参。Repo 只需声明 endpoint、Request、Response，调用方统一走 `APIService.makeRequest(repo:)`，新增接口不重复写 URL、加密和错误分支。
+- **请求体加密怎么做**：随机生成一次性对称密钥加密业务 Body，再用当前环境的公钥加密这把密钥，连同密文一起提交；明文 Body 不进网络请求。公钥按环境从资源包加载并缓存，切换环境时同步切换，避免测试包和生产包串用。
+- **H5 请求怎么复用 Native 链路**：H5 通过桥发起通用请求，Native 把它包装成动态 Repo 走同一个 `APIService`；所以加密、重试、超时、错误码映射对原生页面和 H5 页面是一致的，不会出现「H5 自己发一条裸请求」的旁路。
+
 ---
 
 ## 2. 登录认证与 SSO
 
-（这是中银人寿 App 的登录链路，与 Hybrid 桥接无关。）
+（这是人寿 App 的登录链路，与 Hybrid 桥接无关。）
 
 - 完整链路：账密登录（前端端到端加密）、注册、忘记密码、SSO、FIDO 设备绑定 / 生物识别、掩码格式输入框、图形 / 短信验证码（含语音播报）；
-- SSO 由外部 App 通过 URL 回传 token / handshake token，App 解析参数后调用服务端换登录态；
+- SSO 由外部 App 通过 URL 回传 token / 握手 token，App 解析参数后调用服务端换登录态；
 - 登录态存本地存储中心；服务端返回设备绑定状态，驱动 FIDO 注册、重绑或认证分支；
 - 生物识别走 FIDO 本地授权，生物特征不上传，敏感数据不落盘。
 
 **详情（面试官追问时这样展开）**：
 
-- **SSO 怎么接**：外部 App 通过 URL 回调带 token 和 handshake token；App 在统一 URL 入口解析参数，先拉功能开关决定是否展示 SSO 入口，再用 token 换登录态。登录响应里的设备绑定状态决定后续分支：未绑定走注册页、异账号同设备走重绑提示、已绑定则认证后进首页。
+- **SSO 怎么接**：外部 App 通过 URL 回调带 token 和 握手 token；App 在统一 URL 入口解析参数，先拉功能开关决定是否展示 SSO 入口，再用 token 换登录态。登录响应里的设备绑定状态决定后续分支：未绑定走注册页、异账号同设备走重绑提示、已绑定则认证后进首页。
 - **登录态与会话怎么管**：用户对象存本地存储中心，退出登录时同时清空缓存容器与 WebView 页面。会话超时由网络层统一累计：活跃时每秒 +1，进后台记时间戳、回前台补算后台秒数，超过阈值就登出并提示。
 - **生物识别的正确定位**：Face ID / Touch ID 用于本地授权生成一次性认证码，服务端只认 FIDO 校验结果；不是把生物特征当密码上传，也不是简单的「解锁 Keychain token」。失败按业务码回退到密码或系统密码。
 - **敏感输入与验证码播报怎么讲**：掩码格式输入框按「输入时规范格式、明文不进日志/缓存」讲；对外展示的脱敏 ID 按「可见位数受控」讲。图形/短信验证码由服务端校验，语音播报走无障碍通道，不把验证码回显到可回放的日志里。这条的重点是登录链路的敏感信息处理，不是某个控件的 API。
@@ -43,7 +47,60 @@
 - **FIDO / 生物识别怎么闭环**：注册走「本地初始化 → 服务端下挑战 → 本地注册 → 回传结果 → 绑定设备标识」；认证走「本地授权生成一次性码 → 服务端校验 → 返回客户端标识」。服务端按设备绑定状态分流：未绑定走注册页，异账号同设备走重绑提示，已绑定则认证后进入首页。Face ID / Touch ID 只是本地解锁手段，生物特征不上传。
 - **敏感输入的 UX 细节**：证件号输入框默认遮蔽、提供显示/隐藏切换；大写规范化只在值真的变化时赋值，避免光标跳动；动态字体与本地化提示跟随全局配置。验证码限制 4 位、支持语音播报和刷新，视图消失时主动释放焦点，避免输入焦点残留。
 
-### 2.1 掩码输入控件与脱敏标识符
+- **登录表单怎么校验**：用轻量 schema 只做必填和邮箱格式校验，提交前一次性解析出「字段 → 错误」，有错就不发请求；错误通过输入框下方的 inline error 就地展示，不在页面里散落 `if (code == ...)`。
+- **验证码生命周期怎么管**：进入页面且没有图片时拉取验证码；图片在后台解码，不阻塞主线程；刷新或登录失败时先清空旧图片、旧 key 和错误，再强制重新拉取，避免用旧验证码重试。登录请求带上 验证码标识 / 验证码输入，由服务端做最终校验。
+- **H5 注册与 FIO 绑定闭环怎么做**：设备未绑定时，Native 推一个 H5 绑定页并带上必要的用户上下文；H5 需要生物识别能力时通过桥调用 Native，Native 完成注册 / 认证 / 解绑后把状态回给 H5；注册成功后把临时登录升级为正式登录并预渲染主页。用户信息回写走统一的会话数据通道，H5 后续可以读回同一份数据；Native 不因为一次回写就直接写「已登录」，状态仍由正式登录流程推进。
+- **密码加密的注入边界**：加密脚本在隐藏 WebView 中执行，先等待 crypto ready，再以 JSON 序列化参数调用，避免把密码直接拼进 JavaScript 字符串；明文密码只存在于输入框和加密前的内存里。
+
+---
+
+### 2.1 表单校验方案：轻量 schema
+
+**方案**：把「必填 / 格式」声明成 schema，提交时一次 `parse`，得到 `isValid` 和「字段 → 错误」字典；View 只读错误字典渲染 inline error，业务代码不再散落 `if field.isEmpty / if !isEmail`。新增字段只改 schema 和错误文案，调用点不变。
+
+**为什么适合登录表单**：
+- **规则集中**：必填、邮箱格式、trim 顺序写在一处，避免每个页面各写一套；
+- **一次解析**：校验结果一次返回，能同时显示多个字段错误，而不是逐条弹窗；
+- **易测**：schema 是纯逻辑，不依赖 UIKit / SwiftUI，可直接单测各种输入组合；
+- **错误可本地化**：schema 返回错误类型，View 层再映射成当前语言的文案。
+
+**伪代码**（脱敏，不照抄内部实现）：
+
+```swift
+// 1. 声明规则
+let loginSchema = FormSchema([
+    "username": StringRule().required(message: .required).email(message: .invalidEmail),
+    "password": StringRule().required(message: .required),
+    "captcha":  StringRule().required(message: .required)
+])
+
+// 2. 提交时一次解析；required 内部先 trim 空白
+let result = loginSchema.parse([
+    "username": username,
+    "password": password,
+    "captcha": captchaInput
+])
+
+// 3. 有错就停，不发请求；错误按字段回填
+guard result.isValid else {
+    usernameError = result.errors["username"].map(localize)
+    passwordError = result.errors["password"].map(localize)
+    captchaError  = result.errors["captcha"].map(localize)
+    return
+}
+
+// 4. 无错才进入登录请求
+await login(username: username, password: password, captcha: captchaInput)
+```
+
+**详情（面试官追问时这样展开）**：
+
+- **输入校验怎么做**：ViewModel 用 `@MainActor ObservableObject` 持有用户名、密码、验证码输入以及四类错误状态；校验只启用必填和邮箱格式两条规则，`required` 会先 trim 空白，`parse` 返回 `isValid` 与「字段 → 错误」字典。任一字段有错直接 return，不发请求；错误通过字段下方的 inline error 显示，登录失败信息单独显示在表单底部。
+- **输入状态怎么收口**：密码变化时清空上次的登录错误，避免用户改了密码还看到旧提示；点击表单空白处收起键盘，提交时先清空焦点；用户名限制邮箱键盘、关闭自动大写与纠正、限制最大长度，验证码限制 4 位并支持图片 / 语音 / 刷新。
+
+**边界**：schema 只管本地格式校验，密码是否正确、验证码是否有效、账号是否注册都由服务端判定；本地规则报错不发请求，服务端报错写到表单底部的 `loginError`。两者不要混成一套错误码。
+
+## 3. 掩码输入控件与脱敏标识符
 
 **掩码输入控件与脱敏 ID 是两件不同的事**，做法完全不同——一个是输入侧，一个是输出侧，面试不要混着讲。
 
@@ -195,12 +252,14 @@ func redactedID(_ id: String, head: Int, tail: Int) -> String {
 
 ---
 
-## 3. SwiftUI 设计系统
+## 4. SwiftUI 设计系统
 
-（这是中银人寿 App 的 UI 架构与组件体系，与 Hybrid 桥接无关。）
+（这是人寿 App 的 UI 架构与组件体系，与 Hybrid 桥接无关。）
 
 - 抽象 UI 与视觉规范，建立可复用组件体系；
 - 统一弹窗、全局 Loading，被后续业务页直接复用；
+- 颜色 / 字号 / 尺寸抽成 Design Token，业务视图不写魔法数字；
+- 统一多语言与全局字体缩放，Native 与 H5 的文案、字号跟随同一份配置。
 
 **详情（面试官追问时这样展开）**：
 
@@ -208,7 +267,10 @@ func redactedID(_ id: String, head: Int, tail: Int) -> String {
 - **SwiftUI 与 UIKit 混用怎么讲**：需要精细手势/列表控制的场景仍用 UIKit，新业务页用 SwiftUI；双向桥接用 `UIHostingController` 承载 SwiftUI 页面、`UIViewRepresentable` 包装 UIKit 组件，视觉统一靠同一套 Design Token。按「按场景选型 + 统一视觉规范」讲，不把混编说成技术债。
 - **导航怎么在 SwiftUI / UIKit 间统一**：封装一个导航工具，遍历前台场景的 window（keyWindow 优先）并递归查找可见 `UINavigationController`，包含 presented 链；早期启动时拿不到就按固定间隔重试（10 次 × 60ms）。SwiftUI 页面用 `UIHostingController` 包一层再 push，业务侧不用各自写遍历逻辑。
 
-## 4. 推送、角标与点击通知到 H5
+- **Design Token 怎么分层**：语义色按用途命名而不是按色值命名；字体分别给 SwiftUI 与 UIKit 一套入口，业务只用 `.dynamicFont(...)` 这样的修饰器；尺寸常量集中管理。新增页面先选 Token，不允许直接写字面量，视觉改一处全量生效。
+- **多语言与字体缩放怎么贯通**：文案 key 按 `<模块>.<键>` 组织，模块映射到语言包页面；内置语言包 + 在线更新地址让文案不发版也能修正。语言变化通过消息中心通知到全局状态，Native 立即刷新；字体缩放写入持久化配置，同时同步给 H5，保证原生页和 WebView 里的字号一起变。
+
+## 5. 推送、角标与点击通知到 H5
 
 **场景**：App 要接收系统推送、维护应用图标角标，并在用户点击通知后把页面带到对应的 H5 内容（如通知中心）；冷启动或未登录时点击也不能丢。
 
@@ -216,7 +278,7 @@ func redactedID(_ id: String, head: Int, tail: Int) -> String {
 - **注册与 token**：`didRegisterForRemoteNotificationsWithDeviceToken` 把 device token 交给推送组件，存到 AppState，由 H5 通过桥上传业务服务端；注册失败单独处理，不影响其他登录流程。
 - **收通知与角标**：前台收到 `UNNotification` 交给组件；后台 / 冷启动拿到 payload，解析 `aps.badge`——iOS 17+ 用 `UNUserNotificationCenter.setBadgeCount`，低版本用 `applicationIconBadgeNumber`；角标以服务端下发为准，进入对应页面后再重算或清零。
 - **点击分发**：`UNNotificationResponse` 先交给统一 AppState；如果未登录（没有 user / clientId），把 response 存成 `pendingNotification`，登录完成后补处理，避免点击丢失。
-- **带到 H5**：按 payload 里的 `routeId` / `actionId` 打开对应离线包页面（如通知中心），参数随页面 URL 传入，H5 按参数定位内容；如果页面已经打开，则通过 Native 消息中心事件 / JSBridge 通知页面刷新，不重复开容器。
+- **带到 H5**：按 payload 里的 路由标识 / 动作标识 打开对应离线包页面（如通知中心），参数随页面 URL 传入，H5 按参数定位内容；如果页面已经打开，则通过 Native 消息中心事件 / JSBridge 通知页面刷新，不重复开容器。
 - **页面侧订阅**：H5 SDK 支持订阅 Native 消息中心事件，推送点击是其中一个事件源；用保留事件名避免和业务自定义事件冲突。
 
 **关键代码形态**（脱敏）：
@@ -237,7 +299,7 @@ func handleNotification(_ response: UNNotificationResponse) {
         pendingNotification = response
         return
     }
-    // 按 payload 路由到 H5 通知中心，带 routeId / actionId
+    // 按 payload 路由到 H5 通知中心，带路由标识与动作标识
 }
 ```
 
@@ -253,9 +315,9 @@ func handleNotification(_ response: UNNotificationResponse) {
 
 ---
 
-## 5. 通用链接（Universal Links）
+## 6. 通用链接（Universal Links）
 
-### 5.1 通用链接常识
+### 6.1 通用链接常识
 
 **是什么**：通用链接就是一个普通的 `https` 链接。装了 App 时系统直接打开 App 并把 URL 交给它；没装时正常打开网页。它用**域名所有权**证明「这个链接属于这个 App」，所以别的 App 抢不走。
 
@@ -320,14 +382,14 @@ func handleNotification(_ response: UNNotificationResponse) {
 - 参数来自 URL，必须校验 host / path，并用服务端校验 token，不能只信 query。
 - `paths` 少了开头 `/` 大概率不命中；AASA 里缺少生产 appID，生产包就不会被唤起；重复 path 无害但说明配置不干净。
 
-### 5.2 项目里的实现
+### 6.2 项目里的实现
 
 **链路**：
 - 各环境 entitlements 配不同 `applinks:` 域名，网站侧由 Web 团队维护 AASA；
 - SwiftUI 入口用 `.onOpenURL { url in ... }` 接通用链接和自定义 scheme，转给统一的 `AppState.handleOpen(url:)`；
 - 冷启动时 root 还是 splash，链接不能立刻处理——先存 `pendingOpenUrl`，等进入主界面后在 `handlePandingActions` 里短暂延迟再消费，避免被启动流程覆盖；
-- 参数解析优先取 `params` 里的 percent-encoded JSON，失败再退回 query dictionary；字段包括 `returnCode`、token、业务 token、`policyNum`、`source`；
-- 按 `returnCode` 分流：`0` 未登录则带参数走 SSO 登录，已登录则刷新首页 WebView 让页面自己读取 `policyNum`；`16` 弹提示；`17` 引导注册；其他忽略。
+- 参数解析优先取 `params` 里的 percent-encoded JSON，失败再退回 query dictionary；字段包括 业务返回码、token、业务 token、保单号、`source`；
+- 按 业务返回码 分流：`0` 未登录则带参数走 SSO 登录，已登录则刷新首页 WebView 让页面自己读取 保单号；`16` 弹提示；`17` 引导注册；其他忽略。
 
 **关键代码形态**（脱敏）：
 
@@ -342,7 +404,7 @@ func handleOpen(url: URL) async {
         return
     }
     guard let params = URLParams(url: url) else { return }
-    switch params.returnCode {
+    switch params.code {
     case "0":
         if loginManager.user == nil {
             await loginManager.ssoLogin(params: params)
@@ -358,12 +420,12 @@ func handleOpen(url: URL) async {
 **详情（面试官追问时这样展开）**：
 
 - **为什么等 root 变成 main 才处理**：冷启动时页面栈还没就绪，直接 push 或 reload 会被后续的启动流程盖掉；存到 `pendingOpenUrl`，等主界面 ready 后再消费，并留一个短延迟。
-- **为什么已登录时只刷新首页 WebView**：`policyNum` 这类业务数据最终由 H5 页面消费；Native 直接开详情页容易和页面自己的路由状态冲突，刷新首页让 H5 从 URL 参数读取更稳。
+- **为什么已登录时只刷新首页 WebView**：保单号 这类业务数据最终由 H5 页面消费；Native 直接开详情页容易和页面自己的路由状态冲突，刷新首页让 H5 从 URL 参数读取更稳。
 - **params 为什么要做两种解析**：服务端下发的链接有时把全部参数塞进一个 JSON 字符串再编码，有时直接放 query；两种兼容，避免服务端改动就导致 App 打不开链接。
-- **怎么保证安全**：先校验 host / path 在预期范围，再校验 token；`returnCode=0` 触发 SSO 时仍走正常登录链路，不能因为链接里有 token 就直接写登录态。
+- **怎么保证安全**：先校验 host / path 在预期范围，再校验 token；`业务返回码为 0` 触发 SSO 时仍走正常登录链路，不能因为链接里有 token 就直接写登录态。
 - **多环境怎么配**：debug / UAT / 生产分别配 entitlement 域名和 AASA；切包时最容易漏配，排查先看 entitlement 和 AASA 是否匹配，再看系统是否缓存了旧 AASA。
 
-**面试一句话**：「通用链接不是自定义 scheme，而是域名 ownership 绑定的 https 链接：App 配 Associated Domains，域名提供 AASA，系统验证后静默打开 App。项目里用 `.onOpenURL` 统一接链接，冷启动先暂存、首页就绪后消费；参数兼容 JSON 和 query 两种形态，按 returnCode 分流到 SSO、注册引导或首页刷新，并做 host/path 与 token 校验。」
+**面试一句话**：「通用链接不是自定义 scheme，而是域名 ownership 绑定的 https 链接：App 配 Associated Domains，域名提供 AASA，系统验证后静默打开 App。项目里用 `.onOpenURL` 统一接链接，冷启动先暂存、首页就绪后消费；参数兼容 JSON 和 query 两种形态，按业务返回码分流到 SSO、注册引导或首页刷新，并做 host/path 与 token 校验。」
 
 ---
 

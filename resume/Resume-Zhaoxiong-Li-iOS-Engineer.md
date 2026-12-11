@@ -37,6 +37,7 @@
 **Sep 2023 – Present ｜ Bank of China (Hong Kong) project**
 
 - Delivered the full authentication flow: login, registration, password reset, **SSO**, Face ID / Touch ID, masked-format ID fields, image and SMS CAPTCHA with voice readout.
+- Built login-form validation with a lightweight schema: required and email checks, all field-level errors resolved before submit and shown inline; invalid input blocks the request, and failures refresh CAPTCHA and clear the field.
 - Architected the network layer around a single `APIService` entry with BaseAPIRepo / Request / Response tiers and unified error-code mapping across **20+ business APIs**.
 - Implemented **25+ JSBridge capabilities** (app info, logout, font scaling, localization, permissions, contacts, offline-package metadata, PDF opening, native navigation, sharing, dialogs, MFA, file upload, logging) with whitelist-based authorization and parameter validation; passed the security review.
 - Secured offline-bundle downloads in a native-only path: RSA-OAEP key exchange, double AES-CTR decryption and RSA signature verification before extraction. This path does not go through JSBridge.
