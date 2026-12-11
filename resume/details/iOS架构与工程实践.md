@@ -388,6 +388,49 @@ strip -S libMySDK.a
 - **async/await 的价值**：异步代码写成线性顺序，可读性好；结构化并发下父任务取消会传播到子任务，配合取消处理器统一清理 socket / timer 资源。
 - **NSLock → actor 重构怎么保证不回归**：先把受锁保护的状态收拢进 actor，再逐个把同步调用点改成 `await`，最后用并发场景测试（多任务同时读写同一状态）验证无竞态；依赖完整的 Swift Testing 用例集守住行为不变。
 
+### 4.1 Task 是什么，和 Swift Concurrency 什么关系
+
+**一句话**：`async` 函数定义「能怎么异步」，`Task` 决定「什么时候、在哪个隔离域里跑」。`Task` 是一段异步工作的**句柄 + 调度单元**，不是线程。
+
+**它到底是什么**：
+- `Task { ... }` 从同步上下文启动一段异步工作，返回 `Task<Success, Failure>` 句柄；
+- 句柄可以 `await task.value` 取结果、`try await task.result` 拿 `Result`、`task.cancel()` 请求取消；
+- 具体跑在哪个线程由 runtime 的 cooperative thread pool 决定，**不保证主线程**；碰 UI 要 `@MainActor`。
+
+**和 Swift Concurrency 的关系**：
+
+| 概念 | 角色 |
+|---|---|
+| `async` / `await` | 语法层：把异步代码写成顺序 |
+| `Task` | 入口 / 句柄：从同步世界启动异步工作，并管理它的生命周期 |
+| `actor` | 隔离层：保护共享可变状态 |
+| `async let` / `TaskGroup` | 结构化并发：父子任务自动等待、取消传播 |
+| `AsyncSequence` | 异步数据流 |
+| `Sendable` | 跨隔离域传递时的安全检查 |
+
+**结构化 vs 非结构化**：
+- `async let`、`withTaskGroup` 是**结构化**：父任务会等子任务，父任务取消会传播给子任务；
+- `Task { }` 是**非结构化**：没有父子等待关系，作用域结束不会自动取消，必须自己保存句柄并 `cancel()`；
+- `Task.detached` 更彻底：不继承 actor 隔离、优先级、`TaskLocal`，适合确实要脱离当前上下文的后台工作。
+
+**继承规则**：
+- `Task { }` 会继承创建时的 actor 隔离、任务优先级和 `TaskLocal` 值；
+- `Task.detached { }` 不继承，需要显式指定优先级或 `@MainActor`；
+- 在 actor 内创建 `Task { }`，闭包默认继承该 actor 的隔离，可以直接访问 actor 状态。
+
+**取消是协作式的**：
+- `cancel()` 只是把任务标记为取消，**不会强杀**；
+- 任务内部要检查 `Task.isCancelled` 或 `try Task.checkCancellation()`；
+- 阻塞式 API（`sleep`、同步 IO）不会自动被打断，要自己响应取消。
+
+**常见坑**：
+- `Task` 不 `await` 也会跑，生命周期不受作用域约束；不保存句柄就永远取消不了；
+- 在 `Task` 里直接改 UI 可能不在主线程，必须 `@MainActor`；
+- `Task.detached` 里访问 actor 状态要 `await`，不能假设继承隔离；
+- SwiftUI 的 `.task` 会随视图消失自动取消；自己写的 `Task { }` 不会。
+
+**面试一句话**：「Task 是 Swift Concurrency 的调度入口和句柄，不是线程。async 函数只是定义异步能力，真正跑起来要靠 Task；Task {} 是非结构化的，不继承父子等待关系，必须自己保存句柄、自己取消；结构化并发用 async let / TaskGroup，取消会传播。取消是协作式的，任务内部要主动检查。」
+
 ---
 
 ## 5. UI 与性能：Core Animation / Auto Layout / Modifier / 预加载预渲染
@@ -447,6 +490,164 @@ strip -S libMySDK.a
 - **Git Hooks 门禁怎么做**：`pre-commit` 跑格式化 / lint、拦截敏感信息和大文件；`commit-msg` 校验提交信息格式，不合规直接拒绝，问题在提交阶段就被挡住。
 - **CI 跑什么**：开源项目用 GitHub Actions 同时跑 `swift test`（Swift Testing，`@Test` + `#expect`）和 `xcodebuild` 构建 framework，SwiftLint 纳入门禁；任一失败不允许合并。
 - **AI 产出怎么管**：和人写的代码同一套门禁——单测、Lint、Review 一个不少；AI 生成的用例要人审断言是否有效，不因来自 AI 就降低标准。
+
+### 7.1 Objective-C 库怎么用 SwiftPM 集成
+
+**先分两条路**：
+
+| 形态 | 适用 | 做法 |
+|---|---|---|
+| 源码集成 | 自己维护的 OC 库、开源库 | `.target` + `include/` 公开头 + SwiftPM 自动生成 module map |
+| 二进制集成 | 闭源 / 预编译 `.xcframework` | `.binaryTarget(path:)` 或 `url + checksum` |
+
+**源码集成的目录结构**：
+
+```text
+MyOCLib/
+├── Package.swift
+└── Sources/MyOCLib/
+    ├── include/
+    │   ├── MyOCLib.h          # umbrella header：只 import 公开头
+    │   └── MyPublicClass.h
+    ├── Internal/
+    │   └── MyPrivate.h        # 私有头，不放在 include
+    └── MyPublicClass.m
+```
+
+**`Package.swift`**：
+
+```swift
+// swift-tools-version: 5.9
+import PackageDescription
+
+let package = Package(
+    name: "MyOCLib",
+    platforms: [.iOS(.v13)],
+    products: [
+        .library(name: "MyOCLib", targets: ["MyOCLib"])
+    ],
+    targets: [
+        .target(
+            name: "MyOCLib",
+            path: "Sources/MyOCLib",
+            publicHeadersPath: "include",
+            cSettings: [
+                .headerSearchPath("Internal"),
+                .define("MYOCLIB_EXPORTS")
+            ],
+            linkerSettings: [
+                .linkedFramework("UIKit"),
+                .linkedLibrary("z")
+            ]
+        )
+    ]
+)
+```
+
+**umbrella header**：
+
+```objc
+// include/MyOCLib.h
+#import <Foundation/Foundation.h>
+#import "MyPublicClass.h"
+```
+
+SwiftPM 会为 Clang target 自动生成 module map，module 名就是 target 名，业务侧直接 `import MyOCLib`。
+
+**二进制集成**：
+
+```swift
+.binaryTarget(name: "MyOCLib", path: "Vendor/MyOCLib.xcframework")
+```
+
+远程包则用 `url` + `checksum`，校验和用 `swift package compute-checksum MyOCLib.zip` 生成。二进制 target 必须是 `.xcframework`（或 zip 包），不能直接塞一个 `.framework`。
+
+**OC + Swift 混合**：SwiftPM 的一个 target 不能同时混 `.m` 和 `.swift`，要拆成两个 target，Swift target 依赖 OC target：
+
+```swift
+.target(name: "MyOCLib"),
+.target(name: "MyOCLibSwift", dependencies: ["MyOCLib"])
+```
+
+**几个容易踩的坑**：
+- 公开头必须放在 `include/`，私有头放外面；否则 Swift 侧 `No such module` 或看不到类型；
+- umbrella header 要 import 全部公开头，漏一个 Swift 就少一个类型；
+- target 名不要和类名 / 其他 module 重名，`import` 会歧义；
+- OC category 在静态库里有被裁掉的风险，需要 `-ObjC`；SwiftPM 里可用 `.unsafeFlags(["-ObjC"])`，但作为远程依赖时优先在宿主 target 配，避免 unsafe flags 限制；
+- `platforms` 要声明 iOS，否则命令行 `swift build` 会按 macOS 编，UIKit 直接失败；
+- 带资源用 `resources: [.process("Resources")]`，代码里用 `Bundle.module`；
+- 给 Swift 用的 OC API 加 `NS_ASSUME_NONNULL_BEGIN` / `NS_SWIFT_NAME`，减少隐式可选和难读的方法名。
+
+**面试一句话**：「OC 库接 SwiftPM 分源码和二进制两条路。源码集成把公开头放 `include/`、umbrella header 汇总、`publicHeadersPath` 指过去，SwiftPM 自动生成 module map；预编译库用 `.binaryTarget` 接 xcframework。OC 和 Swift 不能混在同一个 target，要拆两个 target 做依赖。」
+
+### 7.2 私有 Pod
+
+**场景**：内部 SDK / 组件不公开到公网，通过私有 Spec 仓库分发，业务侧只声明版本。
+
+**发布侧**：
+- 组件仓库里写 `.podspec`：`name` / `version` / `source`（tag）/ `dependency` / `vendored_frameworks` 或 `source_files`；
+- 校验：`pod lib lint`（本地）、`pod spec lint`（远程 tag 可访问）；
+- 推送：`pod repo push <私有Spec仓库> MySDK.podspec`，失败则不入库。
+
+**接入侧**：
+
+```ruby
+source 'https://github.com/CocoaPods/Specs.git'
+source 'https://your-domain/specs.git'   # 私有 Spec 仓库
+
+target 'App' do
+  use_frameworks! :linkage => :static   # 静态链接，避免绕开网络层加密入口
+  pod 'MySDK', '~> 2.3'
+end
+```
+
+**关键点**：`~>` 控制升级范围；业务不直接依赖组件内部实现；传递依赖在 spec 里声明清楚；静态/动态链接要按 SDK 形态选择。
+
+**常见坑**：Spec 仓库没同步导致找不到版本；`source` 指向不可达 tag；私有仓库权限没配；多个组件传递依赖同一库时版本冲突。
+
+**面试一句话**：「私有 Pod 的价值是把组件分发变成版本声明：发布侧 lint + push 进私有 Spec，接入侧声明版本号；用 `~>` 控制升级范围，依赖和链接方式在 spec 里说清。」
+
+### 7.3 Git Hooks 门禁
+
+**两个钩子**：`pre-commit` 在提交前跑，`commit-msg` 校验提交信息。
+
+**`pre-commit` 查什么**：格式 / lint、敏感信息与大文件拦截、必要的快速单测；目标是**秒级反馈**，重测试留到 CI。
+
+**`commit-msg` 查什么**：`type(scope): description` 这类格式，不合规直接拒绝提交。
+
+**为什么本地 + CI 双份**：Hooks 可以用 `--no-verify` 绕过，也可以被删掉，所以 CI 才是**最终门禁**；本地 Hooks 只是把反馈提前，减少无效提交。
+
+**一键发布串联**：工作区干净 → 跑测试 → 按 SemVer bump → 构建 framework / xcframework → 打 tag → 推制品 / Spec；任一步失败立刻中止，避免半成品发布。
+
+**面试一句话**：「Hooks 把问题挡在提交前，CI 才是不可绕过的门禁；一键发布把版本、构建、tag、制品串成一条命令，出错即停。」
+
+### 7.4 CI
+
+**触发**：push / PR 触发；PR 必须全绿才允许合并。
+
+**iOS 项目典型步骤**：checkout → 选 Xcode 版本 → 依赖缓存 → Lint → 单测 → 构建 framework / xcframework → 上传制品与 dSYM → 打 tag 发布。
+
+** simulator destination 跑测试**：PR 阶段用 simulator 目标跑 `xcodebuild test`，不需要代码签名；签名相关的检查放到发布 job。
+
+**用 BearHttpServer 举例**：CI 同时跑 `swift test`（Swift Testing，`@Test` + `#expect`，92 个用例）与 `xcodebuild` 构建 framework，SwiftLint 纳入门禁；任一失败不允许合并。
+
+**关键点**：CI 命令要和本地命令同源，否则「本地绿、CI 红」；制品带版本号和 checksum；dSYM 与二进制一起归档，便于线上符号化。
+
+**面试一句话**：「CI 不只是跑测试，而是把 Lint、测试、构建、制品、dSYM 串成一条可重复的链；PR 全绿才合并，本地命令和 CI 命令保持同源。」
+
+### 7.5 SwiftLint
+
+**做什么**：静态代码规范检查——行宽、命名、force unwrap、文件长度等；`swiftlint lint --strict` 让 warning 也失败。
+
+**配置**：`.swiftlint.yml` 里写 `included` / `excluded`、禁用与自定义规则阈值。
+
+**本地 + CI 双跑**：pre-commit 跑增量检查给即时反馈；CI 跑全量检查作为最终门禁。
+
+**lint 与 format 分开**：`swiftlint format` 会自动改代码，适合本地修格式；`lint` 只报告、不改代码，适合 CI 把关。
+
+**规则怎么收敛**：规则少而明确，优先禁真正会出问题的（force unwrap、隐式解包、超长文件）；历史项目用基线逐步清零，别一次开几百条 warning。
+
+**面试一句话**：「SwiftLint 的价值是让 review 聚焦逻辑而不是格式；规则少而明确、本地 pre-commit 给即时反馈、CI 全量把关，历史债用基线逐步收敛。」
 
 ---
 
@@ -652,6 +853,49 @@ func redactedID(_ id: String, head: Int, tail: Int) -> String {
 - **动态高度 BottomSheet 的真实实现**：iOS 16.4+ 用 `presentationDetents`：外层 `GeometryReader` 读内容高度，取 `min(内容高, 屏高 - 上下安全区 - 50)` 作为主档；可展开时再给 `.large`，并同步控制拖拽指示器和背景交互。低版本只保留 GeometryReader 兜底，不强行用私有 API。
 - **导航怎么在 SwiftUI / UIKit 间统一**：封装一个导航工具，遍历前台场景的 window（keyWindow 优先）并递归查找可见 `UINavigationController`，包含 presented 链；早期启动时拿不到就按固定间隔重试（10 次 × 60ms）。SwiftUI 页面用 `UIHostingController` 包一层再 push，业务侧不用各自写遍历逻辑。
 - **目录分层怎么组织**：业务按 feature 纵向切分 Views / ViewModels / Models / Repo / Tests；DesignSystem 只放 Components / Modifiers / Tokens，不承载业务逻辑；导航封装抽到 Navigation 层。这样改视觉走 Token，改数据流走 Repo，互不串味。
+
+## 11. 人寿 App 推送、角标与点击通知到 H5
+
+**场景**：App 要接收系统推送、维护应用图标角标，并在用户点击通知后把页面带到对应的 H5 内容（如通知中心）；冷启动或未登录时点击也不能丢。
+
+**做法**：
+- **注册与 token**：`didRegisterForRemoteNotificationsWithDeviceToken` 把 device token 交给推送组件，存到 AppState，由 H5 通过桥上传业务服务端；注册失败单独处理，不影响其他登录流程。
+- **收通知与角标**：前台收到 `UNNotification` 交给组件；后台 / 冷启动拿到 payload，解析 `aps.badge`——iOS 17+ 用 `UNUserNotificationCenter.setBadgeCount`，低版本用 `applicationIconBadgeNumber`；角标以服务端下发为准，进入对应页面后再重算或清零。
+- **点击分发**：`UNNotificationResponse` 先交给统一 AppState；如果未登录（没有 user / clientId），把 response 存成 `pendingNotification`，登录完成后补处理，避免点击丢失。
+- **带到 H5**：按 payload 里的 `routeId` / `actionId` 打开对应离线包页面（如通知中心），参数随页面 URL 传入，H5 按参数定位内容；如果页面已经打开，则通过 Native 消息中心事件 / JSBridge 通知页面刷新，不重复开容器。
+- **页面侧订阅**：H5 SDK 支持订阅 Native 消息中心事件，推送点击是其中一个事件源；用保留事件名避免和业务自定义事件冲突。
+
+**关键代码形态**（脱敏）：
+
+```swift
+// 角标：iOS 17+ 与低版本分路
+if let aps = payload["aps"] as? [String: Any], let badge = aps["badge"] as? Int {
+    if #available(iOS 17, *) {
+        UNUserNotificationCenter.current().setBadgeCount(badge, withCompletionHandler: nil)
+    } else {
+        UIApplication.shared.applicationIconBadgeNumber = badge
+    }
+}
+
+// 点击：未登录先暂存
+func handleNotification(_ response: UNNotificationResponse) {
+    guard LoginManager.shared.user?.clientId != nil else {
+        pendingNotification = response
+        return
+    }
+    // 按 payload 路由到 H5 通知中心，带 routeId / actionId
+}
+```
+
+**详情（面试官追问时这样展开）**：
+
+- **为什么要 pendingNotification**：点击推送时用户可能还没登录，此时无法构造带用户态的 H5 页面；把 response 暂存，等登录完成后在恢复流程里统一处理，并在页面栈就绪后再跳转，避免跳到一半被登录页盖掉。
+- **为什么要延迟一点再处理**：冷启动后 root 还是 splash / 容器未就绪时直接 push，页面会被后续流程覆盖；所以登录后等一个短暂间隔再消费 pendingNotification。
+- **角标为什么要分版本 API**：iOS 17 起推荐 `UNUserNotificationCenter.setBadgeCount`，旧系统只能用 `applicationIconBadgeNumber`；两条路都要以服务端 badge 为准，避免本地加一减一和服务端不一致。
+- **点击是「开页面」还是「发事件」**：两者结合。页面没开就按 payload 打开对应离线页并带参数；页面已开就通过消息中心事件通知 H5 刷新，避免重复打开容器。
+- **怎么保证 H5 能收到**：H5 SDK 在初始化时向 Native 注册消息中心事件订阅；Native 只发约定事件名和参数，页面按事件更新未读列表或跳转到具体通知。
+
+**面试一句话**：「推送这块不是只注册的 token，而是把角标、点击、页面路由做成一条链：token 给 H5 上传，badge 按系统版本分路且以服务端为准；点击先过 AppState，未登录暂存、登录后补处理；页面没开就按 payload 打开 H5，已开就走消息中心事件通知页面刷新。」
 
 ---
 
