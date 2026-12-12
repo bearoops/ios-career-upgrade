@@ -115,6 +115,7 @@ a:hover{color:var(--accent)}
 <p><strong>详情（面试官追问时这样展开）</strong>：</p>
 <ul>
 <li><strong>预加载和预渲染怎么选</strong>：预加载是提前创建 WebView 并完成页面加载，解决初始化耗时；预渲染是提前把页面渲染好放缓存，解决首帧耗时。两者都是「一次性消费」——取走后缓存即失效，并马上补预热下一个，避免同一实例被重复使用导致状态污染。</li>
+<li><strong>离线网页预加载省的是什么</strong>：本地离线包打开时<strong>没有请求网络资源的时间</strong>，所以预加载不是「省 HTTP 往返」，而是提前完成 WebView 初始化与公共资源（vendor / common JS / CSS）的<strong>本地读取、解析与编译</strong>；打开时复用已预热实例，把这部分时间前移。</li>
 <li><strong>四态开关怎么裁决</strong>：强制全开 / 强制全关直接短路，忽略页面子开关；普通开 / 关下，页面子开关有明确值就听子开关，未设置才继承总开关；未初始化默认「关」，未知枚举值按安全侧不预加载。运行期改总开关只影响下一次「是否复用」，不影响已产出的预热产物——所以它能紧急止血，但不是撤销预热。</li>
 <li><strong>为什么按 host 匹配</strong>：同一域名下的多个页面共享一个预热实例最经济；跨域名复用会带错登录态和缓存，所以按 host 找预加载器，而不是全局共用一个。</li>
 </ul>
@@ -131,7 +132,7 @@ a:hover{color:var(--accent)}
 <li><strong>性能数据落盘怎么做</strong>：同一天多次上报追加到同一个 JSON 文件，用串行队列 + 文件句柄在末尾插入，避免整文件反复重写；文件损坏时回退重建；App 生命周期内只做一次 7 天过期清理。导出时拷到临时文件再分享，避免暴露沙箱路径。</li>
 </ul>
 <h3 id="hybrid-s5-1">5.1 离线包里 JS 怎么拆：单包 vs 按功能分包</h3>
-<p><strong>前提先摆正</strong>：命中离线包后<strong>不走 HTTP</strong>。<code>WKURLSchemeHandler</code> / <code>URLProtocol</code> 拦下 WebView 的资源请求，Native 按「域名 + 路径」去当前生效版本目录找文件，直接返回本地 data 和 MIME——没有 DNS / TCP / TLS / 状态码，也没有 <code>Range</code>、<code>If-Range</code> 这些 HTTP 语义。所以「请求数多会不会慢」在离线包场景下不是主要矛盾；打开一个 JS 的成本只有三块：<strong>本地路径查找 + 文件读取、JS 解析与编译、执行</strong>。其中解析编译是移动端大头，且跟代码体积近似线性相关。</p>
+<p><strong>前提先摆正</strong>：命中离线包后<strong>不走 HTTP</strong>。<code>WKURLSchemeHandler</code> / <code>URLProtocol</code> 拦下 WebView 的资源请求，Native 按「域名 + 路径」去当前生效版本目录找文件，直接返回本地 data 和 MIME——没有 DNS / TCP / TLS / 状态码，也没有 <code>Range</code>、<code>If-Range</code> 这些 HTTP 语义。所以「请求数多会不会慢」在离线包场景下不是主要矛盾；打开一个 JS 的成本只有三块：<strong>本地路径查找 + 文件读取、JS 解析与编译、执行</strong>。其中解析编译是移动端大头，且跟代码体积近似线性相关。<strong>离线网页预加载针对的正是这部分</strong>：把公共资源的本地读取与解析编译前移，省的不是网络请求时间。</p>
 <p><strong>Vue 的拆包是构建期决定的，不是框架自动按功能模块拆</strong>：</p>
 <table><thead><tr><th>产物</th><th>来源</th></tr></thead><tbody><tr><td>入口 chunk <code>index-xxx.js</code></td><td>启动必需代码</td></tr><tr><td>vendor chunk</td><td><code>vue</code> / <code>vue-router</code> 等稳定依赖，由 <code>manualChunks</code> / <code>splitChunks</code> 拆出</td></tr><tr><td>异步 chunk</td><td>路由 <code>() =&gt; import('./views/Trade.vue')</code> 或 <code>defineAsyncComponent</code> 才生成</td></tr><tr><td>runtime chunk</td><td>webpack 的运行时清单，Vue CLI 默认会拆</td></tr></tbody></table>
 <p>普通静态 <code>import</code> 的代码仍然会被打进同一个 chunk。</p>

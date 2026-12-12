@@ -224,13 +224,14 @@ if let etag { request.setValue(etag, forHTTPHeaderField: "If-Range") }</code></p
 <li>拆包不是 Vue 自动完成的，是构建期由 import 方式决定的：入口 chunk、vendor（<code>manualChunks</code>）、异步 chunk（动态 <code>import()</code> / <code>defineAsyncComponent</code>）、runtime。普通静态 <code>import</code> 仍打进同一个 chunk。</li>
 <li>拆了也可能白拆：同步 <code>&lt;script src&gt;</code> 会让所有 JS 都被加载；Vite 自动注入的 <code>modulepreload</code> 把异步 chunk 全 preload 回来，等于变回单包只是文件多了几个。</li>
 </ol>
+<p><strong>预加载的位置</strong>：离线网页预加载针对的正是第 2 点——把公共资源的本地读取与解析编译前移，打开时复用已预热 WebView；它省的不是网络请求，因为离线打开本来就不走 HTTP。</p>
 <p><strong>怎么解</strong>：按<strong>路由 / 业务域</strong>拆，打开交易详情只加载 <code>index.js</code> + <code>trade.js</code>。多出来的一次本地文件读取远小于省下来的解析开销，低端安卓机上差距更明显。</p>
 <table><thead><tr><th>方案</th><th>打开交易详情的实际成本</th></tr></thead><tbody><tr><td>一个大 <code>index.js</code></td><td>读 1 个文件，但解析 + 编译<strong>所有功能</strong>的代码</td></tr><tr><td><code>index.js</code> + <code>trade.js</code></td><td>读 2 个文件（本地读很便宜），只解析入口 + 交易详情</td></tr></tbody></table>
 <p><strong>三个必须成立的前提</strong>：<code>trade.js</code> 是真异步 <code>import()</code> 而不是同步 script；不全量 preload；接受 <code>import()</code> 引入的一个异步 tick（离线场景下这个代价很小）。</p>
 <p><strong>边界与取舍</strong>：功能单一、几乎所有 JS 每次都要用的页面，单包反而更省事；也不要按组件碎切——chunk 越细，manifest 的 hash 清单和 <code>cur / new / old</code> 版本一致性管理成本越高，可能超过解析收益。</p>
 <p><strong>怎么验证</strong>：在目标机型上量 TTI / TBT，而不是只看构建体积或请求数；同时检查产物里 <code>trade.js</code> 是否被同步引用、是否被 preload 全量拉回。</p>
-<p><strong>面试一句话</strong>：「离线包打开不走 HTTP，成本主要在 JS 解析执行，而解析成本跟体积线性相关。所以按路由把交易详情拆成 <code>trade.js</code>，打开时只加载入口和交易模块，比包含所有功能的大 <code>index.js</code> 更快；前提是不能同步 script 或全量 preload。粒度按路由而不是按组件，否则离线包版本清单会过碎。」</p>
-<p><strong>整段面试一句话</strong>：「离线包分下载管理和打开使用两段：下载侧保证同 group 的 module 版本配套、单模块原子切换与可回滚；打开侧接受 new 切 cur 时仍有 module 没下载完，先配套校验、缺则补下并转圈等待，验签通过才渲染；再往后才是 JS 拆包和解析成本的优化。」</p>
+<p><strong>面试一句话</strong>：「离线包打开不走 HTTP，也没有网络请求时间可省，成本主要在公共资源的本地读取和 JS 解析执行。所以一边用离线网页预加载把公共资源的读取解析前移，一边按路由把交易详情拆成 <code>trade.js</code>，打开时只加载入口和交易模块；前提是不能同步 script 或全量 preload。粒度按路由而不是按组件，否则离线包版本清单会过碎。」</p>
+<p><strong>整段面试一句话</strong>：「离线包分下载管理和打开使用两段：下载侧保证同 group 的 module 版本配套、单模块原子切换与可回滚；打开侧接受 new 切 cur 时仍有 module 没下载完，先配套校验、缺则补下并转圈等待，验签通过才渲染；然后用离线网页预加载把公共资源的读取解析前移、按路由拆包降低解析成本。」</p>
 <p><strong>展开见</strong>：<a href="详情-Hybrid与网络层.html#doc-hybrid">Hybrid与网络层.md</a> §5.1（产物构成、拆包对照表、三个前提的完整说明）。</p>
 <hr>
 <h2 id="difficulty-s4">3. 接口全链路加密 100% 覆盖</h2>
