@@ -88,7 +88,7 @@ a:hover{color:var(--accent)}
 <li><strong>灰度下发</strong>：服务端按用户比例 / 白名单分配版本；</li>
 <li><strong>原子切换</strong>：new 验签通过并落盘后，按 <code>cur → old</code>、<code>new → cur</code> 重命名并保存版本信息，旧包保留，无需重新下载；</li>
 <li><strong>回滚</strong>：按整套版本回退到上一版 old 快照，<strong>不做单个 module 回滚</strong>；old 至少保留一套完整回退点，避免混搭版本；</li>
-<li>附加处理：版本兼容（包版本 vs Native API 版本）、完整性校验（签名 / 哈希）；<strong>弱网断点续传尚未实现</strong>，规划方案见 <a href="详情-项目难点与解法.html#doc-difficulty">项目难点与解法.md</a> §2.3。</li>
+<li>附加处理：版本兼容（包版本 vs Native API 版本）、完整性校验（签名 / 哈希）；拆分后单包不大，<strong>不做断点续传</strong>，弱网失败直接重下缺失 module。</li>
 </ul>
 <p><strong>详情（面试官追问时这样展开）</strong>：</p>
 <ul>
@@ -98,7 +98,7 @@ a:hover{color:var(--accent)}
 <li><strong>灰度下发怎么做</strong>：服务端按用户 ID 哈希取模或白名单分配目标版本，客户端仍按版本规则判定是否需要更新；同一 group 的公共模块版本不齐时整体不可用，避免「新业务包配旧公共包」。</li>
 <li><strong>两段难点怎么分</strong>：离线包问题分成<strong>下载管理</strong>与<strong>打开使用</strong>两段。下载侧保证同 group 各 module 版本配套、单模块原子切换，回滚按整套做；打开侧接受 new 切 cur 时仍有 module 没下载完，按 group 做配套校验，缺哪个 module 就补下哪个并转圈等待，验签通过才渲染。完整拆解见 <a href="详情-项目难点与解法.html#doc-difficulty">项目难点与解法.md</a> §2。</li>
 <li><strong>回滚怎么做</strong>：按整套版本切回上一版 old 快照，<strong>不做单个 module 回滚</strong>；整组一起回退才能避免「新业务包 + 旧公共包」的混搭。回滚不依赖网络，old 至少保留一套完整回退点。</li>
-<li><strong>弱网下载与断点续传（现状 / 规划）</strong>：当前下载失败走重下，没有实现断点续传。规划方案是先用 <code>HEAD</code> 探测 <code>Accept-Ranges</code> 与 <code>ETag</code>，续传时带 <code>Range: bytes=&lt;offset&gt;-</code> + <code>If-Range</code>，用 <code>.part</code> 文件加 sidecar 元数据记进度；<code>206</code> 追加、<code>200</code> 表示资源已变从头下、<code>416</code> 表示 offset 越界清体重下。下载完成后仍按原有解密 + 验签链路，通过才进入 new 目录，避免半成品被激活。完整流程与测试点见 <a href="详情-项目难点与解法.html#doc-difficulty">项目难点与解法.md</a> §2.3。</li>
+<li><strong>弱网下载怎么处理</strong>：拆分后单包不大，不做断点续传；下载失败按 module 重下，解密、验签后才进入 new 目录，半成品不激活。</li>
 <li><strong>下载安全怎么保证（密钥交换 → 双层解密 → 验签）</strong>：拉元信息时把本地 AES 密钥用服务端公钥按 RSA-OAEP 加密上传，同时带当前公钥版本与支持的版本列表；服务端为新包返回<strong>包级加密密钥、签名和公钥版本</strong>。下载完 zip 后，先用本地 AES 密钥以 CTR 模式解出包级密钥（数据前段是 IV），再用包级密钥同样方式解出 zip 内容；随后按包携带的公钥版本取本地公钥，用 RSA-PKCS1v15/SHA-256 验证解密后字节的签名。验签通过才把明文 zip 落盘并进入解压；失败则标记解密失败、删除密文文件，走重下。密钥与验签全在原生完成，不经过 JS 桥。</li>
 </ul>
 <hr>
