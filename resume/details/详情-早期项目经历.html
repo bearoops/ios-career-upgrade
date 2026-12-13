@@ -75,6 +75,88 @@ a:hover{color:var(--accent)}
 <li><strong>推荐流与图文发布怎么讲</strong>：按内容流处理——分页拉取、按 ID 增量合并去重，发布失败保留草稿重试；和本节的弱网机制是同一套思路。不主动展开推荐算法或后台接口；被追问就讲客户端如何保证「可见、不重、不丢」。</li>
 <li><strong>消息操作与回执怎么讲</strong>：转发 / 收藏 / 撤回 / 删除 / 引用回复都归为「带消息 ID 的状态变更」——本地先更新保证交互跟手，服务端确认后再收敛，失败按 ID 回滚或重试；已读回执、未读角标与消息统计共用同一份状态源，避免各页面各算一遍导致数字对不上。</li>
 </ul>
+<p><strong>连接服务示例（Swift）</strong>：把心跳、重连、去重、待发队列收在一个连接服务里，避免散落在各个页面。</p>
+<pre><code class="language-swift">final class IMConnectionService {
+    private var socket: WebSocket?
+    private var heartbeatTimer: Timer?
+    private var state: State = .idle
+    private var retryDelay: TimeInterval = 1
+    private var pending: [Outbound] = []
+    private var seenMessageIDs = Set&lt;String&gt;()
+    private var lastDeliveredID: String?
+
+    enum State { case idle, connected, reconnecting }
+
+    func connect() {
+        // 建连后立刻按 lastDeliveredID 补断线期间的增量，不做全量拉取
+        socket = WebSocket(url: endpoint)
+        socket?.onMessage = { [weak self] text in self?.receive(text) }
+        socket?.onClose = { [weak self] in self?.handleDisconnect(intentional: false) }
+        state = .connected
+        startHeartbeat()
+    }
+
+    private func startHeartbeat() {
+        heartbeatTimer?.invalidate()
+        heartbeatTimer = Timer.scheduledTimer(withTimeInterval: 25, repeats: true) { [weak self] _ in
+            guard let self, self.state == .connected else { return }
+            self.missedPong += 1
+            if self.missedPong &gt;= 3 {              // 连续 3 个周期没 pong 判定连接已死
+                self.handleDisconnect(intentional: false)
+                return
+            }
+            self.socket?.send(#"{"type":"ping"}"#)   // 应用层心跳，卡在 NAT 超时之内
+        }
+    }
+
+    private var missedPong = 0
+
+    private func receive(_ text: String) {
+        if isPong(text) { missedPong = 0; return }
+        guard let id = messageID(from: text) else { return }
+        // 去重和渲染走同一入口，避免「集合加过了但 UI 又画一遍」
+        guard seenMessageIDs.insert(id).inserted else { return }
+        lastDeliveredID = id
+        deliver(text)
+    }
+
+    func send(_ body: Data, id: String) {
+        pending.append(Outbound(id: id, body: body))   // 断网先入本地队列
+        guard state == .connected else { return }
+        socket?.send(body) { [weak self] error in
+            if error == nil { self?.removePending(id) } // 服务端按消息 ID 幂等
+        }
+    }
+
+    private func handleDisconnect(intentional: Bool) {
+        heartbeatTimer?.invalidate(); heartbeatTimer = nil
+        socket?.close(); socket = nil
+        guard !intentional else { state = .idle; return }
+        state = .reconnecting
+        let delay = retryDelay * (0.8 + Double.random(in: 0...0.4)) // 退避 + ±20% 抖动
+        retryDelay = min(retryDelay * 2, 30)
+        DispatchQueue.global().asyncAfter(deadline: .now() + delay) { [weak self] in
+            guard let self, self.state == .reconnecting else { return }
+            self.connect()                            // 重连后按最后一条 ID 补增量
+            self.flushPending()                       // 待发队列按序重放
+        }
+    }
+
+    private func flushPending() {
+        pending.forEach { outbound in
+            socket?.send(outbound.body) { [weak self] _ in self?.removePending(outbound.id) }
+        }
+    }
+
+    private func removePending(_ id: String) { pending.removeAll { $0.id == id } }
+    private func isPong(_ text: String) -&gt; Bool { text.contains("\"type\":\"pong\"") }
+    private func messageID(from text: String) -&gt; String? { /* 按协议解析消息 ID */ nil }
+    private func deliver(_ text: String) { /* 更新未读 / 角标并回调 UI */ }
+
+    private struct Outbound { let id: String; let body: Data }
+    private let endpoint = URL(string: "wss://example.invalid/im")!
+}</code></pre>
+<blockquote><p>示例只演示「建连 → 心跳 → 断线退避重连 → 按最后一条消息 ID 补增量 → 待发队列重放」主链路；帧格式、鉴权、服务端幂等和草稿落表要按实际协议补。</p></blockquote>
 <hr>
 <h2 id="early-s2">2. 行情 / 数据推送</h2>
 <p><strong>场景</strong>：金融行情类页面，首屏不能空白，数据要实时。</p>
