@@ -49,7 +49,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html" style="color:var(--accent);font-weight:600">iOS 架构与工程实践</a><a href="详情-人寿App实践.html">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-arch">iOS 架构与工程实践</a></summary><div class="toc-group"><a class="" href="#arch-s1">1. 协议化 TDD（最高频、最容易被追问）</a><a class="sub" href="#arch-s1-1">定义（面试怎么讲）</a><a class="sub" href="#arch-s1-2">真实佐证（可现场打开代码）</a><a class="sub" href="#arch-s1-3">一句话答案</a><a class="sub" href="#arch-s1-4">详情（面试官追问时这样展开）</a><a class="sub" href="#arch-s1-5">高频追问</a><a class="" href="#arch-s2">2. MVVM 与分层架构</a><a class="sub" href="#arch-s2-1">2.1 MVVM 详解与架构对比</a><a class="" href="#arch-s3">3. 模块化：Framework / XCFramework / XCFramework 打包</a><a class="sub" href="#arch-s3-1">3.1 静态库与动态库</a><a class="sub" href="#arch-s3-2">3.2 发布包防逆向：剥离局部符号</a><a class="sub" href="#arch-s3-3">3.3 二进制交付</a><a class="" href="#arch-s4">4. Swift Concurrency：actor / async-await</a><a class="sub" href="#arch-s4-1">4.1 Task 与 Swift Concurrency</a><a class="" href="#arch-s5">5. UI 与性能：Core Animation / Auto Layout / Modifier / 预加载预渲染</a><a class="" href="#arch-s6">6. 网络与数据：URLSession / NWListener / HTTP/1.1 / CoreData</a><a class="" href="#arch-s7">7. 依赖管理与组件分发</a><a class="sub" href="#arch-s7-1">7.1 OC 库接入 SwiftPM</a><a class="sub" href="#arch-s7-2">7.2 私有 Pod</a><a class="" href="#arch-s8">8. 其他技术栈（知道即可，不主动展开）</a><a class="" href="#arch-s13">相关</a></div></details>
+<details open><summary><a href="#doc-arch">iOS 架构与工程实践</a></summary><div class="toc-group"><a class="" href="#arch-s1">1. 协议化 TDD（最高频、最容易被追问）</a><a class="sub" href="#arch-s1-1">定义（面试怎么讲）</a><a class="sub" href="#arch-s1-2">真实佐证（可现场打开代码）</a><a class="sub" href="#arch-s1-3">一句话答案</a><a class="sub" href="#arch-s1-4">详情（面试官追问时这样展开）</a><a class="sub" href="#arch-s1-5">高频追问</a><a class="" href="#arch-s2">2. MVVM 与分层架构</a><a class="sub" href="#arch-s2-1">2.1 MVVM 详解与架构对比</a><a class="" href="#arch-s3">3. 模块化：Framework / XCFramework / XCFramework 打包</a><a class="sub" href="#arch-s3-1">3.1 静态库与动态库</a><a class="sub" href="#arch-s3-2">3.2 发布包防逆向：剥离局部符号</a><a class="sub" href="#arch-s3-3">3.3 二进制交付</a><a class="" href="#arch-s4">4. Swift Concurrency：actor / async-await</a><a class="sub" href="#arch-s4-1">4.1 Task 与 Swift Concurrency</a><a class="" href="#arch-s5">5. UI 与性能：Core Animation / Auto Layout / Modifier / 预加载预渲染</a><a class="" href="#arch-s6">6. 网络与数据：URLSession / NWListener / HTTP/1.1 / CoreData</a><a class="" href="#arch-s7">7. 依赖管理与组件分发</a><a class="sub" href="#arch-s7-1">7.1 OC 库接入 SwiftPM</a><a class="sub" href="#arch-s7-2">7.2 私有 Pod</a><a class="sub" href="#arch-s7-3">7.3 生产环境排除 Debug 专用 SDK</a><a class="" href="#arch-s8">8. 其他技术栈（知道即可，不主动展开）</a><a class="" href="#arch-s13">相关</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-arch"><h1>iOS 架构与工程实践</h1><blockquote><p>说明：本文件补齐简历「核心能力与技能」里偏架构/工程化的术语，给出<strong>面试能展开的定义 + 真实项目佐证</strong>，已脱敏。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用。 佐证来自本人开源项目：<code>demo-flutter</code>、<code>BearHttpServer</code>（可直接引用）。</p></blockquote>
@@ -579,6 +579,45 @@ end</code></pre>
 <p><strong>关键点</strong>：<code>~&gt;</code> 控制升级范围；业务不直接依赖组件内部实现；传递依赖在 spec 里声明清楚；静态 / 动态链接要按 SDK 形态选择。</p>
 <p><strong>常见坑</strong>：Spec 仓库没同步导致找不到版本；<code>source</code> 指向不可达 tag；私有仓库权限没配；多个组件传递依赖同一库时版本冲突。</p>
 <p><strong>面试一句话</strong>：「私有 Pod 的价值是把组件分发变成版本声明：发布侧 lint + push 进私有 Spec，接入侧声明版本号；用 <code>~&gt;</code> 控制升级范围，依赖和链接方式在 spec 里说清。」</p>
+<h3 id="arch-s7-3">7.3 生产环境排除 Debug 专用 SDK（以 FLEX 为例）</h3>
+<p>FLEX 这类调试工具不能进 Release 包。目标不是「运行时不用」，而是<strong>编译、链接、打包三个阶段都不进生产产物</strong>。</p>
+<p><strong>做法</strong>：</p>
+<ol>
+<li>把 <code>FLEX.xcframework</code> 拖进项目，但<strong>不要勾选 “Add to targets” 的主 App 目标</strong>——先让它只作为文件存在于工程里；</li>
+<li><strong>Framework Search Paths</strong>：只在 <code>Debug</code> 配置下添加 FLEX 所在的本地路径，<code>Release</code> 不配；</li>
+<li><strong>Other Linker Flags</strong>：只在 <code>Debug</code> 配置下添加 <code>-framework FLEX</code>，<code>Release</code> 不配。</li>
+</ol>
+<p>这样 Debug 能链接到 FLEX，Release 既找不到、也不会链接它。</p>
+<p><strong>为什么不用 <code>#if DEBUG</code> 就够了</strong>：<code>#if DEBUG</code> 只能控制代码分支，控制不了「库被链接进二进制」。如果 Release 仍然配了 Search Paths 和 <code>-framework FLEX</code>，即使代码不调用，链接器仍可能把库带进去；配置隔离才是真正的边界。</p>
+<p><strong>怎么验证</strong>：</p>
+<ul>
+<li>对 Release 产物执行 <code>otool -L</code>，确认依赖列表里没有 FLEX；</li>
+<li>检查 Archive 的 <code>Frameworks/</code> 目录，确认没有 FLEX 的 framework；</li>
+<li>在 Xcode Build Settings 里分别切到 Debug / Release，确认 <code>Framework Search Paths</code> 和 <code>Other Linker Flags</code> 只在 Debug 有值；</li>
+<li>如果配置写在 <code>.xcconfig</code> 里，确认 Release 的 xcconfig 没有继承 Debug 的 <code>-framework FLEX</code>。</li>
+</ul>
+<p><strong>CocoaPods 配置</strong>：</p>
+<pre><code class="language-ruby">target 'App' do
+  pod 'FLEX', '~&gt; 5.0', :configurations =&gt; ['Debug']
+end</code></pre>
+<p><code>:configurations =&gt; ['Debug']</code> 让 FLEX 只出现在 Debug 的 <code>Pods-App.debug.xcconfig</code>，Release 不会链接；本地 pod 用 <code>:path</code> 时同样加这个参数。</p>
+<p><strong>SPM 配置</strong>：</p>
+<p>如果依赖声明在 <code>Package.swift</code> 里（本地 wrapper 包或包目标），用 <code>condition</code> 限定配置：</p>
+<pre><code class="language-swift">.target(
+    name: "App",
+    dependencies: [
+        .product(name: "FLEX", package: "FLEX", condition: .when(configuration: .debug))
+    ]
+)</code></pre>
+<p>如果是在 Xcode target 里直接 “Add Package Dependency”，UI 没有 per-configuration 开关；这种场景不要用 SPM 直接链主 App，改用「xcframework + Debug-only Search Paths / Other Linker Flags」，或用 CocoaPods 的 <code>:configurations</code>。</p>
+<p><strong>常见坑</strong>：</p>
+<ul>
+<li>拖库时顺手勾了主 App target，或开了 <code>Embed &amp; Sign</code>，Release 会直接带进去；</li>
+<li>只在代码里包 <code>#if DEBUG</code>，但链接配置是全局的；</li>
+<li>用 CocoaPods / SPM 引入时，忘了把依赖限定到 Debug configuration；</li>
+<li>多个 xcconfig 叠加时，Release 继承了 Debug 的 <code>OTHER_LDFLAGS</code>。</li>
+</ul>
+<p><strong>面试一句话</strong>：「Debug 专用 SDK 的边界要落在构建配置上：文件不进 target，Search Paths 和 <code>-framework</code> 只在 Debug 配；Release 不链接、不嵌入，再用 <code>otool -L</code> 和 <code>Frameworks/</code> 目录验证。只靠 <code>#if DEBUG</code> 挡不住链接器。」</p>
 <h2 id="arch-s8">8. 其他技术栈（知道即可，不主动展开）</h2>
 <table><thead><tr><th>术语</th><th>一句话定位</th><th>佐证</th></tr></thead><tbody><tr><td>Objective-C</td><td>老代码维护与runtime 特性，与 Swift 混编</td><td>早期项目与组件库</td></tr><tr><td>JavaScript / TypeScript</td><td>Hybrid 桥接层与 H5 模块</td><td><a href="详情-Hybrid与网络层.html#doc-hybrid">Hybrid与网络层</a> §1</td></tr><tr><td>Python（脚本）</td><td>构建/发布脚本、AI 辅助工具链</td><td>工程化实践</td></tr><tr><td>微信小程序</td><td>独立交付商家售后与工具类小程序</td><td><a href="详情-早期项目经历.html#doc-early">早期项目经历</a> §5</td></tr><tr><td>AVFoundation / PDFKit</td><td>扫码、PDF 预览</td><td><a href="详情-组件库与SDK.html#doc-components">组件库与SDK</a> §2</td></tr></tbody></table>
 <p><strong>详情（面试官追问时这样展开）</strong>：这些属于「知道即可、不主动展开」的栈，但被随机抽到要能接住——Objective-C 讲清与 Swift 混编的桥接头和 runtime 场景；JS/TS 指 Hybrid 桥接层；Python 用于构建/发布脚本和 AI 辅助工具链；微信小程序独立交付过商家售后与工具类；AVFoundation / PDFKit 分别对应扫码和 PDF 预览。每条按上表一句话定位到对应 details 文档再展开，不要在现场从头编。</p>

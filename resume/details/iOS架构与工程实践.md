@@ -627,6 +627,61 @@ end
 
 ---
 
+### 7.3 生产环境排除 Debug 专用 SDK（以 FLEX 为例）
+
+FLEX 这类调试工具不能进 Release 包。目标不是「运行时不用」，而是**编译、链接、打包三个阶段都不进生产产物**。
+
+**做法**：
+
+1. 把 `FLEX.xcframework` 拖进项目，但**不要勾选 "Add to targets" 的主 App 目标**——先让它只作为文件存在于工程里；
+2. **Framework Search Paths**：只在 `Debug` 配置下添加 FLEX 所在的本地路径，`Release` 不配；
+3. **Other Linker Flags**：只在 `Debug` 配置下添加 `-framework FLEX`，`Release` 不配。
+
+这样 Debug 能链接到 FLEX，Release 既找不到、也不会链接它。
+
+**为什么不用 `#if DEBUG` 就够了**：`#if DEBUG` 只能控制代码分支，控制不了「库被链接进二进制」。如果 Release 仍然配了 Search Paths 和 `-framework FLEX`，即使代码不调用，链接器仍可能把库带进去；配置隔离才是真正的边界。
+
+**怎么验证**：
+
+- 对 Release 产物执行 `otool -L`，确认依赖列表里没有 FLEX；
+- 检查 Archive 的 `Frameworks/` 目录，确认没有 FLEX 的 framework；
+- 在 Xcode Build Settings 里分别切到 Debug / Release，确认 `Framework Search Paths` 和 `Other Linker Flags` 只在 Debug 有值；
+- 如果配置写在 `.xcconfig` 里，确认 Release 的 xcconfig 没有继承 Debug 的 `-framework FLEX`。
+
+**CocoaPods 配置**：
+
+```ruby
+target 'App' do
+  pod 'FLEX', '~> 5.0', :configurations => ['Debug']
+end
+```
+
+`:configurations => ['Debug']` 让 FLEX 只出现在 Debug 的 `Pods-App.debug.xcconfig`，Release 不会链接；本地 pod 用 `:path` 时同样加这个参数。
+
+**SPM 配置**：
+
+如果依赖声明在 `Package.swift` 里（本地 wrapper 包或包目标），用 `condition` 限定配置：
+
+```swift
+.target(
+    name: "App",
+    dependencies: [
+        .product(name: "FLEX", package: "FLEX", condition: .when(configuration: .debug))
+    ]
+)
+```
+
+如果是在 Xcode target 里直接 “Add Package Dependency”，UI 没有 per-configuration 开关；这种场景不要用 SPM 直接链主 App，改用「xcframework + Debug-only Search Paths / Other Linker Flags」，或用 CocoaPods 的 `:configurations`。
+
+**常见坑**：
+
+- 拖库时顺手勾了主 App target，或开了 `Embed & Sign`，Release 会直接带进去；
+- 只在代码里包 `#if DEBUG`，但链接配置是全局的；
+- 用 CocoaPods / SPM 引入时，忘了把依赖限定到 Debug configuration；
+- 多个 xcconfig 叠加时，Release 继承了 Debug 的 `OTHER_LDFLAGS`。
+
+**面试一句话**：「Debug 专用 SDK 的边界要落在构建配置上：文件不进 target，Search Paths 和 `-framework` 只在 Debug 配；Release 不链接、不嵌入，再用 `otool -L` 和 `Frameworks/` 目录验证。只靠 `#if DEBUG` 挡不住链接器。」
+
 ## 8. 其他技术栈（知道即可，不主动展开）
 
 | 术语 | 一句话定位 | 佐证 |
