@@ -42,10 +42,8 @@
 
 **详情（面试官追问时这样展开）**：
 
-- **加解密怎么落地**：AES 对称加密用系统的 `CCCryptorCreateWithMode` 创建加密器，按块 `CCCryptorUpdate` + `CCCryptorFinal` 分段处理，输出缓冲预留一个 AES 块大小；密钥用 `SecRandomCopyBytes` 随机生成、存 Keychain、不硬编码。RSA 侧每个操作前先用 `SecKeyIsAlgorithmSupported` 校验算法与用途，再走 `SecKeyCreateEncryptedData / SecKeyCreateDecryptedData / SecKeyCreateSignature / SecKeyVerifySignature`；加密用 OAEP（`kSecKeyAlgorithmRSAEncryptionOAEPSHA256`），签名用 PKCS1v15（`kSecKeyAlgorithmRSASignatureMessagePKCS1v15SHA256`）。PEM 证书解析用正则去掉头尾标记后做 Base64 解码，DER 则直接读字节；算法常量全用系统常量，避免自造实现。
 - **QRCode 的 GBK 解码怎么做**：系统默认按 UTF-8 解码二维码字节流，遇到 GBK 内容会得到乱码或失败；做法是保留扫描出的原始字节，按约定的 `CFStringEncoding`（GBK / GB18030）重新解码，仍失败则通过 `decodeStringFailed` 回调把原始 model 抛给业务兜底；多码同屏识别靠一次扫描返回多个结果，物件识别用元数据里的坐标/类型区分。
 - **乱码根因与内容还原（排查实录）**：同事反馈扫码乱码、微信也提示无法识别但「复制」出来文字正确，判断是编码问题；难点在于系统接口只给**纠错后的数据**，需按二维码编码规则（模式指示 → 字符长度 → 按模式编码 → 结束符 / 对齐 / 填充）自行从比特流还原内容数据——关键是「从任意 bit 偏移读取任意长度数值」（`readBitsWithOffset:length:`）；网上示例只支持 Byte 模式，我补齐了 Numeric / Alphanumeric / Byte 三种模式的解码；还原后用 `GB_18030_2000` 成功解码，组件化时先探测 GBK、命中则用 GBK 解码，否则走 UTF-8。
-- **扫码的自动变焦与弱光 / 发热降频怎么做**：双输出——系统元数据输出负责常规码识别，视频帧输出交给端侧识别库做二维码物件检测；原生 descriptor 里能取到纠错后的原始字节再按编码解码。自动变焦是端侧给出候选码四角点 → 换算成预览层坐标 → 码过小或过大且位于画面中间时，连续命中两次后用 `rampToVideoZoomFactor` 平滑拉近；用户手动 pinch 缩放过就不再自动变焦，缩放后 1 秒内也暂停检测。弱光用 `CIAreaAverage` 取画面平均亮度，连续多次低于阈值才回调，避免单帧抖动误报；设备发热或扫描超过一定时长就放宽检测间隔来降频省电。多码场景用 0.2 秒窗口聚合结果，数量稳定后再显示可点选的位置按钮。
 - **Agreement 滚动到底校验怎么做**：用 PDFKit 渲染协议，监听 scrollView 的 contentOffset，到底部（末尾一页可见且滚动到阈值）才允许「确认已阅读」按钮可点；原生确认动作通过 JS 桥接暴露给 H5，H5 页面也能触发原生校验。
 - **手写签名怎么做**：自定义 View 用 `CGMutablePathRef` 记录笔迹，`touchesMoved` 时取上一个点与当前点的中点，用二次贝塞尔（`addQuadCurveToPoint`）把折线抹平，`drawRect` 里描边渲染。导出图片时先取笔迹 boundingBox 与画布求交，支持两种尺寸口径——整块画布尺寸，或笔迹尺寸向外扩一个线宽；用 `UIGraphicsImageRenderer` 把 layer 渲染出来。重签即重建路径；还做了无障碍：滑入 / 滑出画布边界时用 `UIAccessibilityAnnouncementNotification` 播报提示。
 - **Certificate 的批量证书包怎么处理**：证书更新走批量下载，拿到的是 `tar.gzip` 归档；组件先把下载文件落到本地，gzip 解压得到 tar，再 tar 解包到目标目录，最后从解包目录加载证书项。解压/解包属于 Certificate 组件，不在业务网络层或 Hybrid 桥接里。
@@ -57,8 +55,6 @@
 **Q：怎么保证 8 个 SDK 升级时业务不用改代码？**
 A：三个手段——稳定协议抽象（业务只依赖协议）、SemVer 控制升级节奏、新能力用可选参数/扩展方法并保留旧接口做废弃过渡。再配 Git Hooks 门禁和一键发布脚本，发布成本也降下来。
 
-**Q：加密为什么用 OAEP、签名用 PKCS1v15？**
-A：PKCS#1 v1.5 填充存在已知的 chosen-ciphertext 攻击风险，加密用更安全的 OAEP；PKCS1v15 在签名场景没有 OAEP 要防的解密 oracle 问题，且实现广泛、确定性，所以签名用它。
 
 **Q：GBK 解码为什么要单独处理？**
 A：系统默认的字符串解码按 UTF-8，遇到 GBK 编码的二维码内容会解码失败。我们保留原始字节，允许指定 `CFStringEncoding`（GBK / GB18030）重新解码，失败时通过回调把原始 model 抛给业务层处理。
@@ -284,6 +280,33 @@ A：系统默认的字符串解码按 UTF-8，遇到 GBK 编码的二维码内�
 ## 8. 扫码组件：二维码识别与乱码排查
 
 > 这一节把散落在 §2 / §3 的扫码要点集中成独立章节，面试被问到「扫码组件 / 二维码 SDK」时按本节回答。已脱敏——不含客户名称、内部仓库名、业务接口与具体项目代号。
+
+**二维码识别常识**：
+
+- **结构**：二维码由定位图形（三个角）、时序图形、校正图形、数据区与静区组成；静区被裁掉或角度太斜会直接降低识别率。
+- **版本与容量**：Version 1–40，边长模块数 = `17 + 4 × version`；版本越高容量越大、单点越小，采集质量要求也越高。
+- **纠错级别**：L / M / Q / H 大约可恢复 7% / 15% / 25% / 30% 的码字；不是「多印几份」，而是 Reed-Solomon 冗余。中间放 Logo 通常用 H，长文本追求容量可用 M / L。
+- **编码模式**：Numeric / Alphanumeric / Byte / Kanji。中文按 GBK / GB18030 编码属于 Byte 模式，扫出来本质是一串字节，不是天然 UTF-8 字符串。
+- **识别流程**：定位 → 透视校正 → 按网格采样 → 读格式 / 版本信息 → 去掩码 → Reed-Solomon 纠错 → 按模式解析内容。
+- **系统输出边界**：系统元数据输出通常给「纠错后的字符串」，不保留原始字节；要处理非 UTF-8 内容，必须取 descriptor 里的原始数据或用视频帧输出自解。
+
+**示例**：
+
+```swift
+// 1) 生成二维码时选择纠错级别：中间叠 Logo 用 H
+let filter = CIFilter(name: "CIQRCodeGenerator")
+filter?.setValue(Data(text.utf8), forKey: "inputMessage")
+filter?.setValue("H", forKey: "inputCorrectionLevel")
+
+// 2) 识别中文：拿到原始字节后按约定字符集解（伪代码）
+// rawBytes 来自 descriptor / 端侧识别库；不要用已被 UTF-8 解坏的 stringValue 反推
+let gb18030 = String.Encoding(rawValue: CFStringEncoding(CFStringEncodings.GB_18030_2000.rawValue))
+if let decoded = String(data: rawBytes, encoding: gb18030) {
+    // decoded 为按 GB18030 还原的中文
+}
+```
+
+> 示例只说明判断路径：先确认内容是否为 Byte 模式，再拿到原始字节按约定字符集解；不要对已经按 UTF-8 解坏的字符串再做一次转码。
 
 ### 8.1 能力范围与采集链路
 

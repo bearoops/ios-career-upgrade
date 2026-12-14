@@ -400,6 +400,16 @@ strip -S libMySDK.a</code></pre>
 <li><strong>NSLock → actor 重构怎么保证不回归</strong>：先把受锁保护的状态收拢进 actor，再逐个把同步调用点改成 <code>await</code>，最后用并发场景测试（多任务同时读写同一状态）验证无竞态；依赖完整的 Swift Testing 用例集守住行为不变。</li>
 </ul>
 <hr>
+<p><strong>NSLock 什么时候仍然合适</strong>：</p>
+<p>actor 是默认选择，但 NSLock 在这些场景更直接：</p>
+<ul>
+<li><strong>同步上下文不能 <code>await</code></strong>：ObjC / C 回调、必须同步返回的属性或协议方法，没法把调用点改成 <code>await</code>，用 NSLock 保护临界区最实用；</li>
+<li><strong>临界区极短且纯 CPU</strong>：计数器、布尔开关、小型缓存的读写，只有几行代码不涉及挂起，锁的开销比切到 actor 更低；</li>
+<li><strong>与 OC / C 层共享状态</strong>：actor 对 Objective-C 不友好，跨语言边界的可变状态用锁更稳；</li>
+<li><strong>需要条件 / 递归语义</strong>：<code>NSCondition</code>、<code>NSConditionLock</code>、<code>NSRecursiveLock</code> 有明确的同步原语，actor 不直接替代；</li>
+<li><strong>性能热点已测量</strong>：确认 actor hop 是瓶颈，且临界区可控时，用细粒度锁更合适。</li>
+</ul>
+<p><strong>边界</strong>：锁内不要做 <code>await</code>、网络 / 磁盘 IO 或外部回调；用 <code>defer { unlock() }</code> 保证异常路径释放；多把锁固定加序，避免死锁。如果状态跨越多个异步步骤，优先 actor，不要为了「快」把锁链路拉长。</p>
 <h3 id="arch-s4-1">4.1 Task 是什么，和 Swift Concurrency 什么关系</h3>
 <p><strong>一句话</strong>：<code>async</code> 函数定义「能怎么异步」，<code>Task</code> 决定「什么时候、在哪个隔离域里跑」。<code>Task</code> 是一段异步工作的<strong>句柄 + 调度单元</strong>，不是线程。</p>
 <p><strong>它到底是什么</strong>：</p>

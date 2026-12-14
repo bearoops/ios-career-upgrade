@@ -44,6 +44,37 @@
 
 ## 3. 自动化测试
 
+### 3.1 端到端执行链路：Mac 脚本 → iPhone 页面
+
+```text
+Mac / TestNG + Maven
+  → 启动 Appium Server（Node.js，监听 4723，暴露 W3C WebDriver HTTP 接口）
+  → 创建 IOSDriver（caps: platformName=iOS / udid / automationName=XCUITest / bundleId）
+  → IOSDriver 发 W3C WebDriver 请求给 Appium Server
+  → Appium 的 XCUITest driver 把命令翻译成 WDA 协议，转发到 iPhone 上的 WDA HTTP Server
+     （通常监听 8100，Mac 通过 iproxy 做 USB 端口转发）
+  → WDA 作为 XCTest Runner 调用 XCUITest API：按 accessibilityIdentifier / 元素树查找、点击、输入、滑动
+  → 元素树 / 截图 / 日志经 WDA → Appium → WebDriver 响应回到 Mac 断言
+  → 测试结束 quit Driver，收集截图、page source、日志，清理会话
+```
+
+**各层职责**：
+
+| 层 | 位置 | 职责 |
+|---|---|---|
+| 测试用例 | Mac | TestNG + Maven 组织用例、断言、报告；脚本只描述「点什么、验什么」 |
+| Appium Server | Mac | 暴露 W3C WebDriver 接口，XCUITest driver 把命令翻译成 WDA 协议；管理 session 与多端路由 |
+| WebDriverAgent | iPhone | 作为 XCTest Runner 并启动 HTTP Server（常见 8100），调用 XCUITest 真正操作页面 |
+| iPhone App | iPhone | Native 用 accessibilityIdentifier 定位；WebView 用 `data-testid` 稳定定位 |
+| 产物 | Mac | 失败截图、page source、日志回传后归档，便于复现 |
+
+**关键前提**：
+
+- iPhone 开发者模式开启、USB 信任、WDA 用有效签名安装；WDA 的 8100 端口通过 iproxy 做 USB 转发更稳；
+- bundleId / udid / WDA 端口写进 CI 环境，不在用例里硬编码设备；
+- Native 上下文与 WebView 上下文通过 `getContextHandles()` 统一切换，用例不直接碰 handle；
+- 断言失败时先保留现场再清理会话，否则截图和 page source 拿不到。
+
 **技术栈（面试可讲）**：
 - Appium（UiAutomator2 / XCUITest）做 Native 与 WebView 场景的端到端自动化；
 - Selenium + chromedriver 处理 H5 元素定位；
