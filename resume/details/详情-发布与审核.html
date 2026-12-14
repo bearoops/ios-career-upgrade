@@ -49,7 +49,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html">人寿 App 实践</a><a href="详情-发布与审核.html" style="color:var(--accent);font-weight:600">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-release">发布与审核</a></summary><div class="toc-group"><a href="#release-s1">1. 证书与描述文件配对</a><a href="#release-s2">2. 发布方式与分发渠道</a><a href="#release-s3">3. 从 Archive 到上架</a><a href="#release-s4">4. 发布前检查清单</a><a href="#release-s5">5. 审核关注点</a><a href="#release-s6">6. 常见拒因与处理</a><a href="#release-s7">7. 架构组要守的边界</a><a href="#release-s8">8. 删除发布证书会影响线上 App 吗？</a></div></details>
+<details open><summary><a href="#doc-release">发布与审核</a></summary><div class="toc-group"><a href="#release-s1">1. 证书与描述文件配对</a><a href="#release-s2">2. 发布方式与分发渠道</a><a href="#release-s3">3. 从 Archive 到上架</a><a href="#release-s4">4. 发布前检查清单</a><a href="#release-s5">5. 审核关注点</a><a href="#release-s6">6. 常见拒因与处理</a><a href="#release-s7">7. 架构组要守的边界</a><a href="#release-s8">8. 删除发布证书会影响线上 App 吗？</a><a href="#release-s9">9. 安全审计与发布前门禁</a><a href="#release-s10">10. 逆向分析防护</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-release"><h1>发布与审核</h1><blockquote><p>本页记录发布、签名与审核相关常识。架构组不负责 App 发布，这里用于集成排障和面试问答，不展开具体发布操作；内容已脱敏。</p></blockquote>
@@ -143,6 +143,78 @@ a:hover{color:var(--accent)}
 <tr><td>Enterprise（In-House）</td><td>已安装 App 可能无法启动</td><td>企业分发不经过 Apple 重签，设备会实时校验证书 / 描述文件有效性</td></tr>
 </tbody></table>
 <p>所以删除发布证书后，App Store 线上版本不受影响，唯一失去的是「重新创建证书之前无法上传新版本」；但企业分发不能套用这个结论。</p>
+<h2 id="release-s9">9. 安全审计与发布前门禁</h2>
+<p><strong>审计维度</strong>：</p>
+<table><thead><tr><th>维度</th><th>看什么</th><th>整改方向</th></tr></thead><tbody>
+<tr><td>二进制</td><td>调试框架、网络测试桩、符号暴露、加固状态</td><td>Debug 配置隔离、Release 不链接、符号裁剪、加固评估</td></tr>
+<tr><td>资源</td><td>调试页面、测试配置、历史证书、日志文件</td><td>发布前资源扫描、白名单、历史版本清理</td></tr>
+<tr><td>配置</td><td>测试端点、UAT scheme、环境 plist / xcconfig</td><td>环境变量注入、Release 剥离、配置基线</td></tr>
+<tr><td>网络</td><td>硬编码地址、明文 HTTP、证书钉扎</td><td>端点收敛、HTTPS、钉扎清单与到期监控</td></tr>
+<tr><td>权限</td><td>entitlements、Keychain access group、定位权限</td><td>最小权限、按业务收敛、权限用途复核</td></tr>
+</tbody></table>
+<p><strong>典型问题（只讲类别，不展开具体漏洞）</strong>：</p>
+<ul>
+<li>二进制里残留调试框架、网络测试桩或调试开关；</li>
+<li>生产包夹带测试端点、UAT scheme、开发环境配置；</li>
+<li>硬编码地址、密钥或证书，历史版本未清理；</li>
+<li>证书钉扎没有清单和到期监控，过期后可能降级放行；</li>
+<li>entitlements / Keychain access group 过宽，权限超出业务场景；</li>
+<li>缺少反调试 / 加固，或只做了可被 Hook 绕过的检测。</li>
+</ul>
+<p><strong>整改策略</strong>：</p>
+<ol>
+<li><strong>构建配置隔离</strong>：Debug 专用依赖只在 Debug 链接，Release 不配 Search Paths / <code>-framework</code>；FLEX 这类工具的具体做法见 §7.3；</li>
+<li><strong>环境变量注入</strong>：端点、环境配置不写死在代码里，按构建环境注入，生产包只保留生产值；</li>
+<li><strong>发布前残留扫描</strong>：把调试框架、测试端点、UAT scheme、过期证书做成 CI 扫描项，命中即阻断；</li>
+<li><strong>证书清单与轮换</strong>：钉扎证书建立版本、到期时间、负责人清单，到期前告警，禁止无清单的「多版本都塞进去」；</li>
+<li><strong>最小权限</strong>：entitlements、Keychain access group、定位权限按业务收敛，权限用途文案与实际使用一致；</li>
+<li><strong>反调试与加固评估</strong>：越狱检测、反注入、调试附加检测按风险等级评估，不把「有检测」当成「不可绕过」。</li>
+</ol>
+<p><strong>验证方式</strong>：</p>
+<ul>
+<li>对 Release 产物执行 <code>otool -L</code> / <code>strings</code> / <code>nm</code>，检查调试框架、测试符号和敏感字符串；</li>
+<li>遍历 Archive 的资源目录，检查调试页面、测试配置、历史证书；</li>
+<li>对比 Debug / Release 的 Build Settings 与 xcconfig，确认配置没有互相继承；</li>
+<li>在 CI 里跑残留扫描，把「发布前检查」变成门禁，而不是靠人记得。</li>
+</ul>
+<p><strong>边界</strong>：密钥归属、吊销、轮换由安全团队决策；架构组负责集成层配置、构建隔离、扫描门禁和交接清单，不替安全团队做密钥生命周期判断。</p>
+<p><strong>面试一句话</strong>：「安全审计不是列一堆漏洞，而是把问题拆成二进制、资源、配置、网络、权限五类，再用构建隔离、环境注入、残留扫描、证书清单和最小权限做成可回归的门禁；架构组守住集成层，密钥归属交给安全团队。」</p>
+<h2 id="release-s10">10. 逆向分析防护</h2>
+<p><strong>前提</strong>：客户端没有绝对安全，只有成本、收益和爆炸半径的平衡。目标不是「绝对逆向不了」，而是提高分析成本、不让密钥和核心判断裸奔、被篡改时能发现并止损。</p>
+<p><strong>防护分层</strong>：</p>
+<table><thead><tr><th>层次</th><th>做什么</th><th>目标</th></tr></thead><tbody>
+<tr><td>发布卫生</td><td>Release 剥离调试框架、测试桩、测试端点、UAT 配置、明文密钥和日志</td><td>挡掉大部分低门槛分析</td></tr>
+<tr><td>符号与字符串</td><td>类名 / 方法名混淆、去导出符号、敏感字符串不裸存</td><td>让静态分析变慢、语义不直给</td></tr>
+<tr><td>密钥治理</td><td>不内嵌私钥 / 长期共享密钥；设备级证书、服务端签发、Keychain / Secure Enclave、可轮换可吊销</td><td>降低密钥泄露的爆炸半径</td></tr>
+<tr><td>运行时防护</td><td>反调试、越狱检测、反注入、反 Hook、代码 / 资源完整性校验</td><td>提高动态调试和篡改成本</td></tr>
+<tr><td>网络与服务端</td><td>证书钉扎、请求签名、nonce / 时间戳、mTLS、设备绑定、风险评分</td><td>防抓包、防重放，把最终裁决放服务端</td></tr>
+<tr><td>加固与混淆</td><td>控制流混淆、代码虚拟化、商业加固</td><td>高价值业务再上，提升逆向成本</td></tr>
+</tbody></table>
+<p><strong>优先级</strong>：</p>
+<ol>
+<li>发布卫生：清调试框架、测试端点、明文密钥和测试账号；</li>
+<li>密钥治理：不内嵌私钥，设备级证书 + 服务端动态签发；</li>
+<li>符号 / 字符串：混淆 + 去明文；</li>
+<li>完整性 / 反调试 / 越狱检测：组合使用，检测结果上报服务端；</li>
+<li>网络：钉扎 + 请求签名 + 服务端风控；</li>
+<li>商业加固：高价值业务再评估，不要一上来就堆。</li>
+</ol>
+<p><strong>验证方式</strong>：</p>
+<ul>
+<li>用 <code>otool -L</code> / <code>nm</code> / <code>strings</code> 检查暴露的依赖、符号和明文；</li>
+<li>对 Release Archive 检查 <code>Frameworks/</code>、资源、配置和测试文件；</li>
+<li>用调试器 / 注入工具做自测，确认反调试、完整性校验真的生效；</li>
+<li>把残留扫描和关键检测纳入 CI，防回归。</li>
+</ul>
+<p><strong>边界与误区</strong>：</p>
+<ul>
+<li>反调试、越狱检测都能被绕过，不能作为唯一防线；</li>
+<li>检测到异常优先上报和降级，不要本地硬崩溃误杀正常用户；</li>
+<li>不要把核心风控、额度、权限判断放客户端；</li>
+<li>混淆和加固会影响性能、崩溃符号化，要按业务价值权衡；</li>
+<li>私有 API、违规采集不能用来做「防护」，会带来审核和下架风险。</li>
+</ul>
+<p><strong>面试一句话</strong>：「逆向防护是成本工程：先把发布卫生和密钥治理做干净，再做符号混淆、完整性校验和运行时检测，最后把关键判断收回服务端；客户端只负责提高门槛和上报信号，不承担最终裁决。」</p>
 <h2 id="release-related">相关</h2>
 <ul>
 <li><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a>：模块化、二进制交付、签名与兼容。</li>

@@ -81,6 +81,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <li><strong>登录表单校验</strong>：登录表单用轻量 schema 做必填与邮箱格式校验，提交前一次性产出字段级错误并就地展示；有错不发请求，失败统一刷新验证码并清空输入。<a class="jump" href="details/详情-人寿App实践.html#life-s2-1">详情</a></li>
 <li><strong>网络层</strong>：APIService 统一请求入口 + BaseAPIRepo / Request / Response 三层抽象，统一错误码与提示映射，覆盖 <strong>20+ 业务接口</strong>。<a class="jump" href="details/详情-人寿App实践.html#life-s1">详情</a></li>
 <li><strong>Hybrid 与安全评审</strong>：实现 <strong>25+ JSBridge 能力</strong>，关键不是数量而是<strong>安全边界</strong>——白名单限制可调用接口、参数校验转义、敏感能力单独授权，通过安全评审。<a class="jump" href="details/详情-Hybrid与网络层.html#hybrid-s1">详情</a></li>
+<li><strong>安全审计整改</strong>：参与金融 App 安全审计，按「二进制 / 资源 / 配置 / 网络 / 权限」拆解问题；Release 剥离调试框架与测试端点，证书钉扎建立清单与到期监控，entitlements / Keychain 收敛到最小权限，并评估反调试 / 加固方案，补发布前残留扫描门禁。<a class="jump" href="details/详情-发布与审核.html#release-s9">详情</a></li>
 <li><strong>离线包下载安全</strong>：由 Native 侧加密管理器保障——RSA-OAEP 交换密钥、zip 双层解密 + 签名验签后才解压；这是离线包链路，不经过 JS 桥。<a class="jump" href="details/详情-Hybrid与网络层.html#hybrid-s2">详情</a></li>
 <li><strong>设计系统与组件</strong>：建立 SwiftUI 设计系统，统一弹窗与全局 Loading 被后续业务页复用。<a class="jump" href="details/详情-人寿App实践.html#life-s4">详情</a></li>
 <li><strong>推送与角标</strong>：接入推送注册与 <code>badge</code> 同步（iOS 17 <code>setBadgeCount</code> / 低版本 <code>applicationIconBadgeNumber</code>）；点击通知按 payload 打开 H5 通知中心，未登录时暂存、登录后补处理，并通过桥接事件通知页面刷新。<a class="jump" href="details/详情-人寿App实践.html#life-s5">详情</a></li>
