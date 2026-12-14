@@ -100,6 +100,33 @@ await login(username: username, password: password, captcha: captchaInput)
 
 **边界**：schema 只管本地格式校验，密码是否正确、验证码是否有效、账号是否注册都由服务端判定；本地规则报错不发请求，服务端报错写到表单底部的 `loginError`。两者不要混成一套错误码。
 
+### 2.2 生物识别：本地授权与 FIDO 闭环
+
+**常识**：
+
+- **LocalAuthentication 只做本地校验**：系统返回成功 / 失败，App 拿不到人脸 / 指纹模板，更不能把生物特征上传；`NSFaceIDUsageDescription` 是上架必需。
+- **正确定位是「本地解锁 + 服务端校验」**：生物识别只负责解锁 Keychain / Secure Enclave 里的私钥，服务端通过挑战 — 签名 — 验签判断身份；「Face ID 通过」本身不等于登录态。
+- **设备绑定**：注册时生成设备密钥对，私钥存本地安全区域、公钥注册到服务端；认证时用服务端挑战让私钥签名，服务端验签；换设备 / 重装需要重新绑定。
+- **策略选择**：`deviceOwnerAuthenticationWithBiometrics` 仅允许生物识别；`deviceOwnerAuthentication` 包含设备密码兜底，适合支付 / 账户类敏感操作。
+- **状态判断**：调用前先看 `canEvaluatePolicy`、`biometryType`；`evaluatedPolicyDomainState` 变化说明生物信息录入发生变化，需要重新绑定；`biometryLockout` 要引导用户走系统密码解锁。
+- **错误分支要分层**：`userCancel` 不反复弹窗；`biometryNotEnrolled` / `passcodeNotSet` 引导设置；`biometryLockout` 引导系统解锁；服务端返回的设备绑定状态决定走注册、重绑还是认证。
+- **边界**：越狱 / Hook 可以绕过本地生物识别结果，所以最终裁决必须在服务端；本地结果只用于解锁本地密钥和提升体验。
+
+**示例（脱敏伪代码）**：
+
+```swift
+let context = LAContext()
+var error: NSError?
+guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
+    // 引导设置生物识别或设备密码
+    return
+}
+context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "验证身份以继续") { ok, err in
+    guard ok else { /* 按 LAError 分支处理取消 / 锁定 */ return }
+    // 用已解锁的私钥对服务端挑战签名，交给服务端验签
+}
+```
+
 ## 3. 掩码输入控件与脱敏标识符
 
 **掩码输入控件与脱敏 ID 是两件不同的事**，做法完全不同——一个是输入侧，一个是输出侧，面试不要混着讲。

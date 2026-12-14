@@ -49,7 +49,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html" style="color:var(--accent);font-weight:600">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-life">人寿 App 实践</a></summary><div class="toc-group"><a href="#life-s1">1. 人寿 App 网络层</a><a href="#life-s2">2. 登录认证与 SSO</a><a class="sub" href="#life-s2-1">2.1 表单校验方案：轻量 schema</a><a href="#life-s3">3. 掩码输入控件与脱敏标识符</a><a href="#life-s4">4. SwiftUI 设计系统</a><a href="#life-s5">5. 推送、角标与点击通知到 H5</a><a href="#life-s6">6. 通用链接</a><a class="sub" href="#life-s6-1">6.1 通用链接常识</a><a class="sub" href="#life-s6-2">6.2 项目里的实现</a></div></details>
+<details open><summary><a href="#doc-life">人寿 App 实践</a></summary><div class="toc-group"><a href="#life-s1">1. 人寿 App 网络层</a><a href="#life-s2">2. 登录认证与 SSO</a><a class="sub" href="#life-s2-1">2.1 表单校验方案：轻量 schema</a><a class="sub" href="#life-s2-2">2.2 生物识别：本地授权与 FIDO 闭环</a><a href="#life-s3">3. 掩码输入控件与脱敏标识符</a><a href="#life-s4">4. SwiftUI 设计系统</a><a href="#life-s5">5. 推送、角标与点击通知到 H5</a><a href="#life-s6">6. 通用链接</a><a class="sub" href="#life-s6-1">6.1 通用链接常识</a><a class="sub" href="#life-s6-2">6.2 项目里的实现</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-life"><h1>人寿 App 实践</h1><blockquote><p>本页从「iOS 架构与工程实践」中拆出人寿 App 相关实现，按网络层 → 登录 → UI → 推送 → 通用链接组织。内容已脱敏；通用架构主题见 <a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a>。</p></blockquote>
@@ -138,6 +138,28 @@ await login(username: username, password: password, captcha: captchaInput)</code
 </ul>
 <p><strong>边界</strong>：schema 只管本地格式校验，密码是否正确、验证码是否有效、账号是否注册都由服务端判定；本地规则报错不发请求，服务端报错写到表单底部的 <code>loginError</code>。两者不要混成一套错误码。</p>
 <hr>
+<h3 id="life-s2-2">2.2 生物识别：本地授权与 FIDO 闭环</h3>
+<p><strong>常识</strong>：</p>
+<ul>
+<li><strong>LocalAuthentication 只做本地校验</strong>：系统返回成功 / 失败，App 拿不到人脸 / 指纹模板，更不能把生物特征上传；<code>NSFaceIDUsageDescription</code> 是上架必需。</li>
+<li><strong>正确定位是「本地解锁 + 服务端校验」</strong>：生物识别只负责解锁 Keychain / Secure Enclave 里的私钥，服务端通过挑战 — 签名 — 验签判断身份；「Face ID 通过」本身不等于登录态。</li>
+<li><strong>设备绑定</strong>：注册时生成设备密钥对，私钥存本地安全区域、公钥注册到服务端；认证时用服务端挑战让私钥签名，服务端验签；换设备 / 重装需要重新绑定。</li>
+<li><strong>策略选择</strong>：<code>deviceOwnerAuthenticationWithBiometrics</code> 仅允许生物识别；<code>deviceOwnerAuthentication</code> 包含设备密码兜底，适合支付 / 账户类敏感操作。</li>
+<li><strong>状态判断</strong>：调用前先看 <code>canEvaluatePolicy</code>、<code>biometryType</code>；<code>evaluatedPolicyDomainState</code> 变化说明生物信息录入发生变化，需要重新绑定；<code>biometryLockout</code> 要引导用户走系统密码解锁。</li>
+<li><strong>错误分支要分层</strong>：<code>userCancel</code> 不反复弹窗；<code>biometryNotEnrolled</code> / <code>passcodeNotSet</code> 引导设置；<code>biometryLockout</code> 引导系统解锁；服务端返回的设备绑定状态决定走注册、重绑还是认证。</li>
+<li><strong>边界</strong>：越狱 / Hook 可以绕过本地生物识别结果，所以最终裁决必须在服务端；本地结果只用于解锁本地密钥和提升体验。</li>
+</ul>
+<p><strong>示例（脱敏伪代码）</strong>：</p>
+<pre><code class="language-swift">let context = LAContext()
+var error: NSError?
+guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &amp;error) else {
+    // 引导设置生物识别或设备密码
+    return
+}
+context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "验证身份以继续") { ok, err in
+    guard ok else { /* 按 LAError 分支处理取消 / 锁定 */ return }
+    // 用已解锁的私钥对服务端挑战签名，交给服务端验签
+}</code></pre>
 <h2 id="life-s3">3. 掩码输入控件与脱敏标识符</h2>
 <p><strong>掩码输入控件与脱敏 ID 是两件不同的事</strong>，做法完全不同——一个是输入侧，一个是输出侧，面试不要混着讲。</p>
 <table><thead><tr><th>类别</th><th>语境</th><th>含义</th><th>典型形态</th></tr></thead><tbody><tr><td>① 掩码格式输入控件</td><td>iOS 自定义输入控件</td><td>通过<strong>输入掩码（Mask）</strong>强制用户按指定格式录入 ID</td><td><code>mask = "000-00-0000"</code>：只接受 9 位数字、中间用连字符分隔；本项目用 <code>XXX-XX-XXXX</code></td></tr><tr><td>② 脱敏标识符</td><td>API 设计、数据安全</td><td>一个<strong>已脱敏的 ID 字符串</strong>，在不暴露真实 ID 的前提下引用某条记录</td><td>Hapi Cloud 的证件字段 <code>7709yyuFUFU98OP</code>；SAP 支付卡脱敏 ID 如 <code>99341*********77</code></td></tr></tbody></table>

@@ -264,6 +264,13 @@ a:hover{color:var(--accent)}
 <li><strong>识别流程</strong>：定位 → 透视校正 → 按网格采样 → 读格式 / 版本信息 → 去掩码 → Reed-Solomon 纠错 → 按模式解析内容。</li>
 <li><strong>系统输出边界</strong>：系统元数据输出通常给「纠错后的字符串」，不保留原始字节；要处理非 UTF-8 内容，必须取 descriptor 里的原始数据或用视频帧输出自解。</li>
 </ul>
+<p><strong>Vision 静态图识别的格式坑</strong>：</p>
+<ul>
+<li><code>VNImageRequestHandler</code> 的 <code>initWithCGImage:options:</code> 对 CGImage 的像素格式有要求；相机 / 视频帧转化来的 CGImage 可能仍由 <code>IOSurface</code> 承载，像素格式是 <code>YCC420f / 601</code> 这类 YUV，直接喂给 Vision 可能识别失败或结果不稳定。</li>
+<li>实际做法是先把 UIImage 重新编码成 PNG，再从 PNG 解回 UIImage 取 <code>CGImage</code>——这一步不是「压缩图片」，而是把像素格式归一成 RGBX8 / RGBA8，并脱离 IOSurface。</li>
+<li>图片方向也要处理：<code>UIImage.imageOrientation</code> 不会自动带进 <code>CGImage</code>，必要时用 <code>cgImagePropertyOrientation</code> 传入 <code>options</code>，否则坐标和识别率都会受影响。</li>
+<li>PNG round-trip 有成本，适合静态图识别；视频流逐帧识别更合适直接提供 <code>CVPixelBuffer</code>（32BGRA）或做一次 format conversion，而不是每帧 PNG 往返。</li>
+</ul>
 <p><strong>示例</strong>：</p>
 <pre><code class="language-swift">// 1) 生成二维码时选择纠错级别：中间叠 Logo 用 H
 let filter = CIFilter(name: "CIQRCodeGenerator")
@@ -275,7 +282,12 @@ filter?.setValue("H", forKey: "inputCorrectionLevel")
 let gb18030 = String.Encoding(rawValue: CFStringEncoding(CFStringEncodings.GB_18030_2000.rawValue))
 if let decoded = String(data: rawBytes, encoding: gb18030) {
     // decoded 为按 GB18030 还原的中文
-}</code></pre>
+}
+
+// 3) Vision 静态图识别前归一化 CGImage 像素格式
+let normalized = image.pngData().flatMap { UIImage(data: $0) }
+let cgImage = normalized?.cgImage ?? image.cgImage
+let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])</code></pre>
 <blockquote><p>示例只说明判断路径：先确认内容是否为 Byte 模式，再拿到原始字节按约定字符集解；不要对已经按 UTF-8 解坏的字符串再做一次转码。</p></blockquote>
 <h3 id="components-s8-1">8.1 能力范围与采集链路</h3>
 <p><strong>对外能力</strong>：多码同屏识别、二维码物件识别、GBK / GB18030 内容解码、端侧自动变焦、弱光与发热降频、解码失败回调兜底。</p>

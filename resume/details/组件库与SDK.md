@@ -290,6 +290,13 @@ A：系统默认的字符串解码按 UTF-8，遇到 GBK 编码的二维码内�
 - **识别流程**：定位 → 透视校正 → 按网格采样 → 读格式 / 版本信息 → 去掩码 → Reed-Solomon 纠错 → 按模式解析内容。
 - **系统输出边界**：系统元数据输出通常给「纠错后的字符串」，不保留原始字节；要处理非 UTF-8 内容，必须取 descriptor 里的原始数据或用视频帧输出自解。
 
+**Vision 静态图识别的格式坑**：
+
+- `VNImageRequestHandler` 的 `initWithCGImage:options:` 对 CGImage 的像素格式有要求；相机 / 视频帧转化来的 CGImage 可能仍由 `IOSurface` 承载，像素格式是 `YCC420f / 601` 这类 YUV，直接喂给 Vision 可能识别失败或结果不稳定。
+- 实际做法是先把 UIImage 重新编码成 PNG，再从 PNG 解回 UIImage 取 `CGImage`——这一步不是「压缩图片」，而是把像素格式归一成 RGBX8 / RGBA8，并脱离 IOSurface。
+- 图片方向也要处理：`UIImage.imageOrientation` 不会自动带进 `CGImage`，必要时用 `cgImagePropertyOrientation` 传入 `options`，否则坐标和识别率都会受影响。
+- PNG round-trip 有成本，适合静态图识别；视频流逐帧识别更合适直接提供 `CVPixelBuffer`（32BGRA）或做一次 format conversion，而不是每帧 PNG 往返。
+
 **示例**：
 
 ```swift
@@ -304,6 +311,11 @@ let gb18030 = String.Encoding(rawValue: CFStringEncoding(CFStringEncodings.GB_18
 if let decoded = String(data: rawBytes, encoding: gb18030) {
     // decoded 为按 GB18030 还原的中文
 }
+
+// 3) Vision 静态图识别前归一化 CGImage 像素格式
+let normalized = image.pngData().flatMap { UIImage(data: $0) }
+let cgImage = normalized?.cgImage ?? image.cgImage
+let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
 ```
 
 > 示例只说明判断路径：先确认内容是否为 Byte 模式，再拿到原始字节按约定字符集解；不要对已经按 UTF-8 解坏的字符串再做一次转码。
