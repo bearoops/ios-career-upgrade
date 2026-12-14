@@ -49,7 +49,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html" style="color:var(--accent);font-weight:600">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-components">组件库与 SDK</a></summary><div class="toc-group"><a class="" href="#components-s1">1. 总体背景</a><a class="" href="#components-s2">2. 八个 SDK 的技术要点</a><a class="" href="#components-s3">3. 高频追问与答案</a><a class="" href="#components-s4">4. 面试讲述模板（STAR）</a><a class="" href="#components-s5">5. 网络与证书组件：接口全链路安全</a><a class="sub" href="#components-s5-1">5.1 证书组件</a><a class="sub" href="#components-s5-2">5.2 SSL Pinning（信任评估）</a><a class="sub" href="#components-s5-3">5.3 加密网络层</a><a class="sub" href="#components-s5-4">5.4 初始化顺序与开关粒度</a><a class="sub" href="#components-s5-5">5.5 「100% 接口加解密覆盖」怎么做到无遗漏</a><a class="" href="#components-s6">6. 日志组件</a><a class="sub" href="#components-s6-1">6.1 mmap 文件写入</a><a class="sub" href="#components-s6-2">6.2 崩溃捕获</a><a class="sub" href="#components-s6-3">6.3 连续启动崩溃识别</a><a class="sub" href="#components-s6-4">6.4 上传策略位掩码</a><a class="sub" href="#components-s6-5">6.5 堆栈信息获取</a><a class="" href="#components-s7">7. 基础工具库（组件体系的地基）</a><a class="sub" href="#components-s7-1">7.1 防崩溃的安全取值</a><a class="sub" href="#components-s7-2">7.2 环境配置与日志门面</a><a class="sub" href="#components-s7-3">7.3 权限统一入口</a><a class="sub" href="#components-s7-4">7.4 图片与文件处理</a><a class="sub" href="#components-s7-5">7.5 其他常用工具</a><a class="" href="#components-s8">8. 扫码组件：二维码识别与乱码排查</a><a class="sub" href="#components-s8-1">8.1 能力范围与采集链路</a><a class="sub" href="#components-s8-2">8.2 乱码排查实录（核心难点）</a><a class="sub" href="#components-s8-3">8.3 解码策略与失败兜底</a><a class="sub" href="#components-s8-4">8.4 采集体验与稳定性</a><a class="sub" href="#components-s8-5">8.5 高频追问与面试一句话</a><a class="sub" href="#components-s8-6">8.6 编码规则依据</a><a class="" href="#components-s9">相关</a></div></details>
+<details open><summary><a href="#doc-components">组件库与 SDK</a></summary><div class="toc-group"><a class="" href="#components-s1">1. 总体背景</a><a class="" href="#components-s2">2. 八个 SDK 的技术要点</a><a class="" href="#components-s3">3. 高频追问与答案</a><a class="" href="#components-s4">4. 面试讲述模板（STAR）</a><a class="" href="#components-s5">5. 网络与证书组件：接口全链路安全</a><a class="sub" href="#components-s5-1">5.1 证书组件</a><a class="sub" href="#components-s5-2">5.2 SSL Pinning（信任评估）</a><a class="sub" href="#components-s5-3">5.3 加密网络层</a><a class="sub" href="#components-s5-4">5.4 初始化顺序与开关粒度</a><a class="sub" href="#components-s5-5">5.5 「100% 接口加解密覆盖」怎么做到无遗漏</a><a class="" href="#components-s6">6. 日志组件</a><a class="sub" href="#components-s6-1">6.1 mmap 文件写入</a><a class="sub" href="#components-s6-2">6.2 崩溃捕获</a><a class="sub" href="#components-s6-3">6.3 连续启动崩溃识别</a><a class="sub" href="#components-s6-4">6.4 上传策略位掩码</a><a class="sub" href="#components-s6-5">6.5 堆栈信息获取</a><a class="" href="#components-s7">7. 基础工具库（组件体系的地基）</a><a class="sub" href="#components-s7-1">7.1 防崩溃的安全取值</a><a class="sub" href="#components-s7-2">7.2 环境配置与日志门面</a><a class="sub" href="#components-s7-3">7.3 权限统一入口</a><a class="sub" href="#components-s7-4">7.4 图片与文件处理</a><a class="sub" href="#components-s7-5">7.5 其他常用工具</a><a class="" href="#components-s8">8. 扫码组件：二维码识别与乱码排查</a><a class="sub" href="#components-s8-1">8.1 能力范围与采集链路</a><a class="sub" href="#components-s8-2">8.2 乱码排查实录（核心难点）</a><a class="sub" href="#components-s8-3">8.3 解码策略与失败兜底</a><a class="sub" href="#components-s8-4">8.4 采集体验与稳定性</a><a class="sub" href="#components-s8-5">8.5 高频追问与面试一句话</a><a class="sub" href="#components-s8-6">8.6 编码规则依据</a><a class="" href="#components-s9">9. AntiCapture：敏感页面防截屏 / 防录屏</a><a class="" href="#components-s10">10. 相关</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-components"><h1>组件库与 SDK</h1><blockquote><p>说明：本文件是从过往工作经历中提炼的<strong>面试可讲技术要点</strong>，已做脱敏——不含客户名称、内部仓库名、内部文档路径与具体业务接口。 用途：配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用；面试官问到「8 个 SDK」时按本文件回答。 原始资料不随本仓库分发，源码与内部文档不在本仓库内。</p></blockquote>
@@ -77,7 +77,6 @@ a:hover{color:var(--accent)}
 <p><strong>详情（面试官追问时这样展开）</strong>：</p>
 <ul>
 <li><strong>加解密怎么落地</strong>：AES 对称加密用系统的 <code>CCCryptorCreateWithMode</code> 创建加密器，按块 <code>CCCryptorUpdate</code> + <code>CCCryptorFinal</code> 分段处理，输出缓冲预留一个 AES 块大小；密钥用 <code>SecRandomCopyBytes</code> 随机生成、存 Keychain、不硬编码。RSA 侧每个操作前先用 <code>SecKeyIsAlgorithmSupported</code> 校验算法与用途，再走 <code>SecKeyCreateEncryptedData / SecKeyCreateDecryptedData / SecKeyCreateSignature / SecKeyVerifySignature</code>；加密用 OAEP（<code>kSecKeyAlgorithmRSAEncryptionOAEPSHA256</code>），签名用 PKCS1v15（<code>kSecKeyAlgorithmRSASignatureMessagePKCS1v15SHA256</code>）。PEM 证书解析用正则去掉头尾标记后做 Base64 解码，DER 则直接读字节；算法常量全用系统常量，避免自造实现。</li>
-<li><strong>AntiCapture 怎么落地</strong>：监听截屏通知做事后告警，敏感页在 <code>applicationWillResignActive</code> 时盖一层安全遮罩（SwiftUI 用 <code>UIViewRepresentable</code> 桥接），回前台再移除；要说清边界——防不住越狱/外接录屏，定位是抬高门槛 + 满足合规，不是绝对防护。</li>
 <li><strong>QRCode 的 GBK 解码怎么做</strong>：系统默认按 UTF-8 解码二维码字节流，遇到 GBK 内容会得到乱码或失败；做法是保留扫描出的原始字节，按约定的 <code>CFStringEncoding</code>（GBK / GB18030）重新解码，仍失败则通过 <code>decodeStringFailed</code> 回调把原始 model 抛给业务兜底；多码同屏识别靠一次扫描返回多个结果，物件识别用元数据里的坐标/类型区分。</li>
 <li><strong>乱码根因与内容还原（排查实录）</strong>：同事反馈扫码乱码、微信也提示无法识别但「复制」出来文字正确，判断是编码问题；难点在于系统接口只给<strong>纠错后的数据</strong>，需按二维码编码规则（模式指示 → 字符长度 → 按模式编码 → 结束符 / 对齐 / 填充）自行从比特流还原内容数据——关键是「从任意 bit 偏移读取任意长度数值」（<code>readBitsWithOffset:length:</code>）；网上示例只支持 Byte 模式，我补齐了 Numeric / Alphanumeric / Byte 三种模式的解码；还原后用 <code>GB_18030_2000</code> 成功解码，组件化时先探测 GBK、命中则用 GBK 解码，否则走 UTF-8。</li>
 <li><strong>扫码的自动变焦与弱光 / 发热降频怎么做</strong>：双输出——系统元数据输出负责常规码识别，视频帧输出交给端侧识别库做二维码物件检测；原生 descriptor 里能取到纠错后的原始字节再按编码解码。自动变焦是端侧给出候选码四角点 → 换算成预览层坐标 → 码过小或过大且位于画面中间时，连续命中两次后用 <code>rampToVideoZoomFactor</code> 平滑拉近；用户手动 pinch 缩放过就不再自动变焦，缩放后 1 秒内也暂停检测。弱光用 <code>CIAreaAverage</code> 取画面平均亮度，连续多次低于阈值才回调，避免单帧抖动误报；设备发热或扫描超过一定时长就放宽检测间隔来降频省电。多码场景用 0.2 秒窗口聚合结果，数量稳定后再显示可点选的位置按钮。</li>
@@ -343,7 +342,86 @@ a:hover{color:var(--accent)}
 </ul>
 <blockquote><p><strong>面试纪律</strong>：能讲清「4 bit 模式 + 分档长度指示 + 按模式编码 + 结束符截断」即可，具体表格数字记不住就说是按 QR 规范查表，不要现场编。</p></blockquote>
 <hr>
-<h2 id="components-s9">相关</h2>
+<h2 id="components-s9">9. AntiCapture：敏感页面防截屏 / 防录屏</h2>
+<p><strong>核心机制</strong>：不是「检测到截屏再弹提示」，而是把敏感内容放进 <code>UITextField.secureTextEntry = YES</code> 的安全 canvas 里。系统在截屏 / 录屏时会排除 secure text field 的内容，所以业务视图在截图里是空白，不是先渲染再遮盖。</p>
+<p><strong>页面级容器</strong>：</p>
+<ul>
+<li><code>AntiCaptureView</code> 内部创建一个 <code>secureTextEntry</code> 的 <code>UITextField</code>，取它的第一个子视图作为安全 canvas；</li>
+<li>重写 <code>addSubview:</code> / <code>bringSubviewToFront:</code>，业务加进来的子视图实际都挂到安全 canvas 下；</li>
+<li>对外只暴露 <code>switchAntiCapture:</code> 开关，默认开启；关闭时恢复普通视图层级；</li>
+<li>iOS 13.2 以下拿不到安全 canvas 时降级为普通 <code>UIView</code>，此时只能做录屏提示，不能保证截图空白。</li>
+</ul>
+<p><strong>录屏与前后台</strong>：</p>
+<ul>
+<li>监听 <code>UIScreenCapturedDidChangeNotification</code>，用 <code>UIScreen.main.isCaptured</code> 判断是否在录屏；</li>
+<li>录屏时隐藏安全 canvas，并把自定义 <code>antiRecordView</code> 盖在最上层；停止录屏后移除提示、恢复 canvas；</li>
+<li><code>UIApplicationWillResignActiveNotification</code> 时隐藏安全 canvas，避免 App Switcher 快照露内容；<code>DidBecomeActive</code> 时按录屏状态恢复；</li>
+<li>初始化时就主动刷新一次录屏状态，保证「页面显示前已经开始录屏」也能防住。</li>
+</ul>
+<p><strong>Window 级</strong>：</p>
+<ul>
+<li>提供 <code>makeSecureWindow:color:</code> / <code>removeSecureWindow:</code>：把一个 <code>secureTextEntry</code> 文本框的 layer 插到 window 的父 layer 上，再把 <code>window.layer</code> 重挂到安全 canvas 的 layer 下；</li>
+<li>这样整个 window 的内容都走 secure canvas，适合登录、账户等整页敏感场景；</li>
+<li><code>removeSecureWindow:</code> 必须把 <code>window.layer</code> 还原到原来的父 layer，否则旋转、弹窗、多窗口会出问题；关联对象负责持有文本框，移除时一并清理。</li>
+</ul>
+<p><strong>Window 级示例代码</strong>：</p>
+<pre><code class="language-objc">#import &lt;objc/runtime.h&gt;
+
+static const void *kSecureWindowKey = &amp;kSecureWindowKey;
+
++ (BOOL)makeSecureWindow:(UIWindow *)window color:(UIColor *)color {
+    if (!window || window.layer.superlayer == nil) { return NO; }
+
+    UITextField *secureField = [[UITextField alloc] initWithFrame:window.bounds];
+    secureField.backgroundColor = color ?: UIColor.whiteColor;
+    secureField.secureTextEntry = YES;
+
+    CALayer *hostLayer = window.layer.superlayer;
+    [hostLayer addSublayer:secureField.layer];
+
+    // 安全 canvas 取不到时回滚，避免 window.layer 被挂到错误层级
+    CALayer *secureLayer = secureField.layer.sublayers.lastObject;
+    if (secureLayer == nil) {
+        [secureField.layer removeFromSuperlayer];
+        return NO;
+    }
+
+    objc_setAssociatedObject(window, kSecureWindowKey, secureField, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    [secureLayer addSublayer:window.layer];
+    return YES;
+}
+
++ (void)removeSecureWindow:(UIWindow *)window {
+    UITextField *secureField = objc_getAssociatedObject(window, kSecureWindowKey);
+    if (!secureField) { return; }
+
+    CALayer *hostLayer = secureField.layer.superlayer;
+    [secureField.layer removeFromSuperlayer];
+    if (hostLayer) {
+        [hostLayer addSublayer:window.layer];
+    }
+    objc_setAssociatedObject(window, kSecureWindowKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}</code></pre>
+<p>使用顺序：<code>makeKeyAndVisible</code> 之后调用，确保 <code>window.layer.superlayer</code> 已存在；返回 <code>NO</code> 时走页面级 <code>AntiCaptureView</code> 或录屏提示降级。<code>removeSecureWindow</code> 要在 window 销毁前调用，保证 <code>window.layer</code> 回到原父 layer。</p>
+<p><strong>SwiftUI 桥接</strong>：</p>
+<p>用 <code>UIViewRepresentable</code> 包一个 <code>AntiCaptureView</code>，<code>makeUIView</code> 时创建并默认开启，<code>dismantleUIView</code> 时关闭并移除监听；业务页面只加一个容器 / modifier，不直接碰 UIKit 生命周期。SwiftUI 反复 appear / disappear 时注意不要重复注册通知。</p>
+<p><strong>边界与风险</strong>：</p>
+<ul>
+<li>依赖系统内部视图层级（secure text field 的子视图 / 子 layer），<strong>iOS 升级可能失效</strong>，必须按系统版本回归；</li>
+<li>属于未公开的实现方式，App Store 审核有不确定性；要保留降级路径，不能因为防护导致页面白屏或无法点击；</li>
+<li>防不住越狱 Hook、外接相机、HDMI / 采集卡录制；定位是合规 + 提高门槛，不是绝对防泄露；</li>
+<li>只对敏感页开启，不要全 App 无脑包一层；全 window 级防护影响面更大，必须验证旋转、弹窗、多 scene。</li>
+</ul>
+<p><strong>验证</strong>：</p>
+<ul>
+<li>真机截屏，确认敏感内容在截图里是空白；</li>
+<li>控制中心开始录屏，确认安全 canvas 隐藏、自定义提示出现；停止后恢复；</li>
+<li>切后台看 App Switcher，确认快照不露内容；</li>
+<li>旋转、弹窗、iPad 分屏 / 多 window 各测一遍，确认 <code>window.layer</code> 还原正常；</li>
+<li>覆盖最低支持 iOS 版本和当前最新版本，确认 secure canvas 仍能取到；取不到时走降级路径。</li>
+</ul>
+<p><strong>面试一句话</strong>：「防截屏不是事后弹提示，而是把敏感视图挂进 <code>secureTextEntry</code> 的安全 canvas，让系统在截图 / 录屏时直接排除；页面级用容器重定向 <code>addSubview</code>，window 级把 <code>window.layer</code> 重挂到安全 layer。代价是依赖系统内部层级、iOS 升级和审核都有不确定性，所以必须做降级和回归，边界是防不住越狱和外接录制。」</p>
+<h2 id="components-s10">10. 相关</h2>
 <ul>
 <li>面试题库 D3：<a href="../../jobs/面试题库-中英双语.md">面试题库-中英双语.md</a></li>
 <li>简历条目速查：<a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a></li>

@@ -43,7 +43,6 @@
 **详情（面试官追问时这样展开）**：
 
 - **加解密怎么落地**：AES 对称加密用系统的 `CCCryptorCreateWithMode` 创建加密器，按块 `CCCryptorUpdate` + `CCCryptorFinal` 分段处理，输出缓冲预留一个 AES 块大小；密钥用 `SecRandomCopyBytes` 随机生成、存 Keychain、不硬编码。RSA 侧每个操作前先用 `SecKeyIsAlgorithmSupported` 校验算法与用途，再走 `SecKeyCreateEncryptedData / SecKeyCreateDecryptedData / SecKeyCreateSignature / SecKeyVerifySignature`；加密用 OAEP（`kSecKeyAlgorithmRSAEncryptionOAEPSHA256`），签名用 PKCS1v15（`kSecKeyAlgorithmRSASignatureMessagePKCS1v15SHA256`）。PEM 证书解析用正则去掉头尾标记后做 Base64 解码，DER 则直接读字节；算法常量全用系统常量，避免自造实现。
-- **AntiCapture 怎么落地**：监听截屏通知做事后告警，敏感页在 `applicationWillResignActive` 时盖一层安全遮罩（SwiftUI 用 `UIViewRepresentable` 桥接），回前台再移除；要说清边界——防不住越狱/外接录屏，定位是抬高门槛 + 满足合规，不是绝对防护。
 - **QRCode 的 GBK 解码怎么做**：系统默认按 UTF-8 解码二维码字节流，遇到 GBK 内容会得到乱码或失败；做法是保留扫描出的原始字节，按约定的 `CFStringEncoding`（GBK / GB18030）重新解码，仍失败则通过 `decodeStringFailed` 回调把原始 model 抛给业务兜底；多码同屏识别靠一次扫描返回多个结果，物件识别用元数据里的坐标/类型区分。
 - **乱码根因与内容还原（排查实录）**：同事反馈扫码乱码、微信也提示无法识别但「复制」出来文字正确，判断是编码问题；难点在于系统接口只给**纠错后的数据**，需按二维码编码规则（模式指示 → 字符长度 → 按模式编码 → 结束符 / 对齐 / 填充）自行从比特流还原内容数据——关键是「从任意 bit 偏移读取任意长度数值」（`readBitsWithOffset:length:`）；网上示例只支持 Byte 模式，我补齐了 Numeric / Alphanumeric / Byte 三种模式的解码；还原后用 `GB_18030_2000` 成功解码，组件化时先探测 GBK、命中则用 GBK 解码，否则走 UTF-8。
 - **扫码的自动变焦与弱光 / 发热降频怎么做**：双输出——系统元数据输出负责常规码识别，视频帧输出交给端侧识别库做二维码物件检测；原生 descriptor 里能取到纠错后的原始字节再按编码解码。自动变焦是端侧给出候选码四角点 → 换算成预览层坐标 → 码过小或过大且位于画面中间时，连续命中两次后用 `rampToVideoZoomFactor` 平滑拉近；用户手动 pinch 缩放过就不再自动变焦，缩放后 1 秒内也暂停检测。弱光用 `CIAreaAverage` 取画面平均亮度，连续多次低于阈值才回调，避免单帧抖动误报；设备发热或扫描超过一定时长就放宽检测间隔来降频省电。多码场景用 0.2 秒窗口聚合结果，数量稳定后再显示可点选的位置按钮。
@@ -394,7 +393,96 @@ A：网上示例基本只覆盖 Byte 模式；真实码里会出现 Numeric（�
 
 ---
 
-## 相关
+## 9. AntiCapture：敏感页面防截屏 / 防录屏
+
+**核心机制**：不是「检测到截屏再弹提示」，而是把敏感内容放进 `UITextField.secureTextEntry = YES` 的安全 canvas 里。系统在截屏 / 录屏时会排除 secure text field 的内容，所以业务视图在截图里是空白，不是先渲染再遮盖。
+
+**页面级容器**：
+
+- `AntiCaptureView` 内部创建一个 `secureTextEntry` 的 `UITextField`，取它的第一个子视图作为安全 canvas；
+- 重写 `addSubview:` / `bringSubviewToFront:`，业务加进来的子视图实际都挂到安全 canvas 下；
+- 对外只暴露 `switchAntiCapture:` 开关，默认开启；关闭时恢复普通视图层级；
+- iOS 13.2 以下拿不到安全 canvas 时降级为普通 `UIView`，此时只能做录屏提示，不能保证截图空白。
+
+**录屏与前后台**：
+
+- 监听 `UIScreenCapturedDidChangeNotification`，用 `UIScreen.main.isCaptured` 判断是否在录屏；
+- 录屏时隐藏安全 canvas，并把自定义 `antiRecordView` 盖在最上层；停止录屏后移除提示、恢复 canvas；
+- `UIApplicationWillResignActiveNotification` 时隐藏安全 canvas，避免 App Switcher 快照露内容；`DidBecomeActive` 时按录屏状态恢复；
+- 初始化时就主动刷新一次录屏状态，保证「页面显示前已经开始录屏」也能防住。
+
+**Window 级**：
+
+- 提供 `makeSecureWindow:color:` / `removeSecureWindow:`：把一个 `secureTextEntry` 文本框的 layer 插到 window 的父 layer 上，再把 `window.layer` 重挂到安全 canvas 的 layer 下；
+- 这样整个 window 的内容都走 secure canvas，适合登录、账户等整页敏感场景；
+- `removeSecureWindow:` 必须把 `window.layer` 还原到原来的父 layer，否则旋转、弹窗、多窗口会出问题；关联对象负责持有文本框，移除时一并清理。
+
+**Window 级示例代码**：
+
+```objc
+#import <objc/runtime.h>
+
+static const void *kSecureWindowKey = &kSecureWindowKey;
+
++ (BOOL)makeSecureWindow:(UIWindow *)window color:(UIColor *)color {
+    if (!window || window.layer.superlayer == nil) { return NO; }
+
+    UITextField *secureField = [[UITextField alloc] initWithFrame:window.bounds];
+    secureField.backgroundColor = color ?: UIColor.whiteColor;
+    secureField.secureTextEntry = YES;
+
+    CALayer *hostLayer = window.layer.superlayer;
+    [hostLayer addSublayer:secureField.layer];
+
+    // 安全 canvas 取不到时回滚，避免 window.layer 被挂到错误层级
+    CALayer *secureLayer = secureField.layer.sublayers.lastObject;
+    if (secureLayer == nil) {
+        [secureField.layer removeFromSuperlayer];
+        return NO;
+    }
+
+    objc_setAssociatedObject(window, kSecureWindowKey, secureField, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    [secureLayer addSublayer:window.layer];
+    return YES;
+}
+
++ (void)removeSecureWindow:(UIWindow *)window {
+    UITextField *secureField = objc_getAssociatedObject(window, kSecureWindowKey);
+    if (!secureField) { return; }
+
+    CALayer *hostLayer = secureField.layer.superlayer;
+    [secureField.layer removeFromSuperlayer];
+    if (hostLayer) {
+        [hostLayer addSublayer:window.layer];
+    }
+    objc_setAssociatedObject(window, kSecureWindowKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+```
+
+使用顺序：`makeKeyAndVisible` 之后调用，确保 `window.layer.superlayer` 已存在；返回 `NO` 时走页面级 `AntiCaptureView` 或录屏提示降级。`removeSecureWindow` 要在 window 销毁前调用，保证 `window.layer` 回到原父 layer。
+
+**SwiftUI 桥接**：
+
+用 `UIViewRepresentable` 包一个 `AntiCaptureView`，`makeUIView` 时创建并默认开启，`dismantleUIView` 时关闭并移除监听；业务页面只加一个容器 / modifier，不直接碰 UIKit 生命周期。SwiftUI 反复 appear / disappear 时注意不要重复注册通知。
+
+**边界与风险**：
+
+- 依赖系统内部视图层级（secure text field 的子视图 / 子 layer），**iOS 升级可能失效**，必须按系统版本回归；
+- 属于未公开的实现方式，App Store 审核有不确定性；要保留降级路径，不能因为防护导致页面白屏或无法点击；
+- 防不住越狱 Hook、外接相机、HDMI / 采集卡录制；定位是合规 + 提高门槛，不是绝对防泄露；
+- 只对敏感页开启，不要全 App 无脑包一层；全 window 级防护影响面更大，必须验证旋转、弹窗、多 scene。
+
+**验证**：
+
+- 真机截屏，确认敏感内容在截图里是空白；
+- 控制中心开始录屏，确认安全 canvas 隐藏、自定义提示出现；停止后恢复；
+- 切后台看 App Switcher，确认快照不露内容；
+- 旋转、弹窗、iPad 分屏 / 多 window 各测一遍，确认 `window.layer` 还原正常；
+- 覆盖最低支持 iOS 版本和当前最新版本，确认 secure canvas 仍能取到；取不到时走降级路径。
+
+**面试一句话**：「防截屏不是事后弹提示，而是把敏感视图挂进 `secureTextEntry` 的安全 canvas，让系统在截图 / 录屏时直接排除；页面级用容器重定向 `addSubview`，window 级把 `window.layer` 重挂到安全 layer。代价是依赖系统内部层级、iOS 升级和审核都有不确定性，所以必须做降级和回归，边界是防不住越狱和外接录制。」
+
+## 10. 相关
 
 - 面试题库 D3：[面试题库-中英双语.md](../../jobs/面试题库-中英双语.md)
 - 简历条目速查：[简历条目-详细内容速查.md](../简历条目-详细内容速查.md)
