@@ -122,6 +122,7 @@ a:hover{color:var(--accent)}
 <li><strong>自定义策略</strong>：三种模式不够用时子类化重写评估方法，但重写后系统链校验要自己做，组件不再代劳。</li>
 <li><strong>调试 / 生产用不同 pin</strong>，自签开发证书不阻断开发。</li>
 <li><strong>Pinning 的边界</strong>：越狱环境可以 hook 掉证书校验，所以它不是绝对防线；价值在于把中间人攻击的门槛从「装个代理证书」提高到「越狱 + hook」，再叠加请求加密，即使传输被截也拿不到明文。</li>
+<li><strong>生效范围</strong>：pinning 只在 task 级 challenge 生效；session 级 challenge 不要绕过。</li>
 </ul>
 <h3 id="components-s5-3">5.3 加密网络层</h3>
 <p><strong>能力</strong>：业务调用与普通 HTTP 完全一致，内部自动完成「换钥 → 请求加密 → 响应解密验签」，证书预取与校验放在 TLS 握手阶段。</p>
@@ -131,11 +132,11 @@ a:hover{color:var(--accent)}
 <li><strong>换钥单飞</strong>：换钥用共享 Task 做去重——并发请求同时发现没有服务端公钥时，只有一个真正发请求，其余 await 同一个 Task，避免启动瞬间打出一串换钥请求。</li>
 <li><strong>请求加密</strong>：用服务端公钥以 PKCS1 加密本次的会话密钥，用会话密钥以 AES-128 加密 JSON body，再按固定字段顺序拼签名串做 SHA-256 后 RSA 签名；字段顺序固定是为了前后端算出的签名串完全一致。业务侧只声明 Request/Response 模型，完全接触不到明文收发那一段。</li>
 </ul>
-<blockquote><p>注意区分：网络层加密会话密钥用的是 <strong>RSA-PKCS1</strong>；通用加解密场景才用 <strong>RSA-OAEP</strong>。两者不是同一处代码，被追问时别说混。</p></blockquote>
 <ul>
 <li><strong>响应解密</strong>：先验签（用服务端公钥验 SHA-256 摘要签名），验签通过才用 App 私钥解出会话密钥、再 AES 解业务数据；验签不过直接判失败，不返回半解密内容。</li>
 <li><strong>并发模型</strong>：换钥、加密、请求构建收敛到同一个 actor 上串行执行，避免共享密钥状态被并发改写。</li>
 <li><strong>双接口</strong>：completion 与 <code>async throws</code> 两套入口，加密与校验逻辑完全一致；async 版本返回解密后的业务对象，失败抛统一错误。</li>
+<li><strong>评审注意点</strong>：换钥响应的签名要用可信的内置公钥验证；如果拿响应里的公钥验自己，等于自证，无法防中间人替换整个响应。</li>
 </ul>
 <h3 id="components-s5-4">5.4 初始化顺序与开关粒度</h3>
 <ul>

@@ -228,7 +228,7 @@ if let etag { request.setValue(etag, forHTTPHeaderField: "If-Range") }</code></p
 </ul>
 <p><strong>怎么验证</strong>：「100%」由 CI 扫描守住；生产用公钥模式 + 备用锚点，证书轮换不必等全量用户更新本地文件。</p>
 <p><strong>面试一句话</strong>：「把 100% 覆盖做成架构强制 + CI 校验，而不是口头规范；真正容易出事的是证书轮换、换钥并发和初始化顺序这些边界。」</p>
-<p><strong>展开见</strong>：<a href="详情-组件库与SDK.html#doc-components">组件库与SDK.md</a> §5；注意网络层加密会话密钥用 RSA-PKCS1，通用加解密用 RSA-OAEP，别混。</p>
+<p><strong>展开见</strong>：<a href="详情-组件库与SDK.html#doc-components">组件库与SDK.md</a> §5。</p>
 <hr>
 <h2 id="difficulty-s5">4. 多个 SDK 共用基础库的依赖治理与稳定性</h2>
 <p><strong>难在哪</strong>：基础库被多个 SDK 共用，既不能依赖业务组件形成循环，又要提供多语言、存储这类上层能力；同时金融接口同一个字段可能返回数字、字符串或 null，业务侧直接强转就崩。</p>
