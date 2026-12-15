@@ -49,13 +49,13 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html" style="color:var(--accent);font-weight:600">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-components">组件库与 SDK</a></summary><div class="toc-group"><a class="" href="#components-s1">1. 总体背景</a><a class="sub" href="#components-s1-1">1.1 SDK 契约、版本与兼容策略</a><a class="" href="#components-s2">2. 八个 SDK 的技术要点</a><a class="" href="#components-s3">3. 高频追问与答案</a><a class="" href="#components-s4">4. 面试讲述模板（STAR）</a><a class="" href="#components-s5">5. 网络与证书组件：接口全链路安全</a><a class="sub" href="#components-s5-1">5.1 证书组件</a><a class="sub" href="#components-s5-2">5.2 SSL Pinning（信任评估）</a><a class="sub" href="#components-s5-3">5.3 加密网络层</a><a class="sub" href="#components-s5-4">5.4 初始化顺序与开关粒度</a><a class="sub" href="#components-s5-5">5.5 「100% 接口加解密覆盖」怎么做到无遗漏</a><a class="" href="#components-s6">6. 日志组件</a><a class="sub" href="#components-s6-1">6.1 mmap 文件写入</a><a class="sub" href="#components-s6-2">6.2 崩溃捕获</a><a class="sub" href="#components-s6-3">6.3 连续启动崩溃识别</a><a class="sub" href="#components-s6-4">6.4 上传策略位掩码</a><a class="sub" href="#components-s6-5">6.5 堆栈信息获取</a><a class="" href="#components-s7">7. 基础工具库（组件体系的地基）</a><a class="sub" href="#components-s7-1">7.1 防崩溃的安全取值</a><a class="sub" href="#components-s7-2">7.2 环境配置与日志门面</a><a class="sub" href="#components-s7-3">7.3 权限统一入口</a><a class="sub" href="#components-s7-4">7.4 图片与文件处理</a><a class="sub" href="#components-s7-5">7.5 其他常用工具</a><a class="" href="#components-s8">8. 扫码组件：二维码识别与乱码排查</a><a class="sub" href="#components-s8-1">8.1 能力范围与采集链路</a><a class="sub" href="#components-s8-2">8.2 乱码排查实录（核心难点）</a><a class="sub" href="#components-s8-3">8.3 解码策略与失败兜底</a><a class="sub" href="#components-s8-4">8.4 采集体验与稳定性</a><a class="sub" href="#components-s8-5">8.5 高频追问与面试一句话</a><a class="sub" href="#components-s8-6">8.6 编码规则依据</a><a class="" href="#components-s9">9. AntiCapture：敏感页面防截屏 / 防录屏</a><a class="" href="#components-s10">10. 相关</a></div></details>
+<details open><summary><a href="#doc-components">组件库与 SDK</a></summary><div class="toc-group"><a class="" href="#components-s1">1. 总体背景</a><a class="sub" href="#components-s1-1">1.1 SDK 契约、版本与兼容策略</a><a class="" href="#components-s2">2. 八个 SDK 的技术要点</a><a class="" href="#components-s3">3. 高频追问与答案</a><a class="" href="#components-s4">4. 面试讲述模板（STAR）</a><a class="" href="#components-s5">5. 网络与证书组件：接口全链路安全</a><a class="sub" href="#components-s5-1">5.1 证书组件</a><a class="sub" href="#components-s5-2">5.2 SSL Pinning（信任评估）</a><a class="sub" href="#components-s5-3">5.3 加密网络层</a><a class="sub" href="#components-s5-4">5.4 初始化顺序与开关粒度</a><a class="sub" href="#components-s5-5">5.5 「100% 接口加解密覆盖」怎么做到无遗漏</a><a class="" href="#components-s6">6. 日志组件</a><a class="sub" href="#components-s6-1">6.1 mmap 文件写入</a><a class="sub" href="#components-s6-2">6.2 崩溃捕获</a><a class="sub" href="#components-s6-3">6.3 连续启动崩溃识别</a><a class="sub" href="#components-s6-4">6.4 上传策略位掩码</a><a class="sub" href="#components-s6-5">6.5 堆栈信息获取</a><a class="" href="#components-s7">7. 基础 SDK（公共底座）</a><a class="sub" href="#components-s7-1">7.1 防崩溃的安全取值</a><a class="sub" href="#components-s7-2">7.2 环境配置与日志门面</a><a class="sub" href="#components-s7-3">7.3 权限统一入口</a><a class="sub" href="#components-s7-4">7.4 图片与文件处理</a><a class="sub" href="#components-s7-5">7.5 其他常用工具</a><a class="sub" href="#components-s7-6">7.6 组件构成与双语言桥接</a><a class="" href="#components-s8">8. 扫码组件：二维码识别与乱码排查</a><a class="sub" href="#components-s8-1">8.1 能力范围与采集链路</a><a class="sub" href="#components-s8-2">8.2 乱码排查实录（核心难点）</a><a class="sub" href="#components-s8-3">8.3 解码策略与失败兜底</a><a class="sub" href="#components-s8-4">8.4 采集体验与稳定性</a><a class="sub" href="#components-s8-5">8.5 高频追问与面试一句话</a><a class="sub" href="#components-s8-6">8.6 编码规则依据</a><a class="" href="#components-s9">9. AntiCapture：敏感页面防截屏 / 防录屏</a><a class="" href="#components-s10">10. 相关</a></div></details>
 </aside>
 <main>
-<section class="doc" id="doc-components"><h1>组件库与 SDK</h1><blockquote><p>说明：本文件是从过往工作经历中提炼的<strong>面试可讲技术要点</strong>，已做脱敏——不含客户名称、内部仓库名、内部文档路径与具体业务接口。 用途：配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用；面试官问到「8 个 SDK」时按本文件回答。 原始资料不随本仓库分发，源码与内部文档不在本仓库内。</p></blockquote>
+<section class="doc" id="doc-components"><h1>组件库与 SDK</h1><blockquote><p>说明：本文件是从过往工作经历中提炼的<strong>面试可讲技术要点</strong>，已做脱敏——不含客户名称、内部仓库名、内部文档路径与具体业务接口。 用途：配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用；面试官问到「8 个 SDK（含基础 SDK）」时按本文件回答。 原始资料不随本仓库分发，源码与内部文档不在本仓库内。</p></blockquote>
 <hr>
 <h2 id="components-s1">1. 总体背景</h2>
-<p>面向多条金融业务线的共性需求（日志、防截屏、扫码、协议、PDF 预览、手写签名、网络、证书），从 0 到 1 设计并交付 <strong>8 个独立 Framework SDK</strong>，按需集成、按版本发布，支撑同一 App 体系下各业务线统一接入与并行迭代。</p>
+<p>面向多条金融业务线的共性需求（日志、防截屏、扫码、协议预览、手写签名、网络、证书），从 0 到 1 设计并交付 <strong>8 个 SDK（含 1 个基础 SDK）</strong>，按需集成、按版本发布，支撑同一 App 体系下各业务线统一接入与并行迭代。</p>
 <p><strong>关键决策</strong>：</p>
 <ul>
 <li>对外暴露稳定协议 / facade，内部实现可替换——业务侧依赖协议而非具体类；</li>
@@ -73,7 +73,7 @@ a:hover{color:var(--accent)}
 </ul>
 <hr>
 <h2 id="components-s2">2. 八个 SDK 的技术要点</h2>
-<table><thead><tr><th>SDK</th><th>能力</th><th>关键接口 / 算法（面试可讲）</th></tr></thead><tbody><tr><td>日志（Logger）</td><td>文件日志 + 崩溃捕获 + 上传策略</td><td>mmap 按页批量落盘（<code>msync(MS_ASYNC)</code>）；崩溃抓栈写沙盒 + <code>kill(SIGKILL)</code> 防重复捕获；连续启动崩溃用 <code>dispatch_group</code> 等上传完再启动；上传策略位掩码</td></tr><tr><td>AntiCapture</td><td>敏感页面防截屏 / 防录屏</td><td>监听截屏通知 + 安全遮罩覆盖；SwiftUI 侧用 <code>UIViewRepresentable</code> 桥接</td></tr><tr><td>QRCode</td><td>二维码识别（<strong>已脱敏表述</strong>）</td><td>多码同时识别、二维码物件识别、GBK 内容解码——通过指定 <code>CFStringEncoding</code> 重新解码原始字节，解码失败走回调兜底</td></tr><tr><td>Agreement</td><td>PDF 协议预览 + 滚动到底校验 + JS 桥接</td><td>滚动到最后一页触发确认；原生能力通过桥接暴露给 H5</td></tr><tr><td>PDF 预览</td><td>PDFKit 封装的预览组件</td><td>支持本地与在线 URL；翻页回调判断最后一页</td></tr><tr><td>手写签名</td><td>笔迹采集 + 签名图片生成</td><td>自定义 View 采集笔画，导出 UIImage</td></tr><tr><td>Networking</td><td>统一网络层</td><td>统一请求入口 + 回调契约，供多业务复用</td></tr><tr><td>Certificate</td><td>证书处理与密钥交换</td><td>证书校验、RSA 密钥交换；批量证书包下载后 gzip 解压 + tar 解包，再加载证书项</td></tr></tbody></table>
+<table><thead><tr><th>SDK</th><th>能力</th><th>关键接口 / 算法（面试可讲）</th></tr></thead><tbody><tr><td>日志（Logger）</td><td>文件日志 + 崩溃捕获 + 上传策略</td><td>mmap 按页批量落盘（<code>msync(MS_ASYNC)</code>）；崩溃抓栈写沙盒 + <code>kill(SIGKILL)</code> 防重复捕获；连续启动崩溃用 <code>dispatch_group</code> 等上传完再启动；上传策略位掩码</td></tr><tr><td>AntiCapture</td><td>敏感页面防截屏 / 防录屏</td><td><code>secureTextEntry</code> 安全 canvas；页面级重定向 <code>addSubview</code>，window 级重挂 layer；SwiftUI 用 <code>UIViewRepresentable</code> 桥接</td></tr><tr><td>QRCode</td><td>二维码识别（<strong>已脱敏表述</strong>）</td><td>多码同时识别、二维码物件识别、GBK 内容解码——通过指定 <code>CFStringEncoding</code> 重新解码原始字节，解码失败走回调兜底</td></tr><tr><td>Agreement</td><td>PDF 协议预览 + 滚动到底校验 + JS 桥接</td><td>本地 / 在线 PDF 预览；PDFKit 翻页与到底回调；原生确认动作通过 JS 桥接暴露给 H5</td></tr><tr><td>手写签名</td><td>笔迹采集 + 签名图片生成</td><td>自定义 View 采集笔画，导出 UIImage</td></tr><tr><td>Networking</td><td>统一网络层</td><td>统一请求入口 + 回调契约，供多业务复用</td></tr><tr><td>Certificate</td><td>证书处理与密钥交换</td><td>证书校验、RSA 密钥交换；批量证书包下载后 gzip 解压 + tar 解包，再加载证书项</td></tr><tr><td>基础 SDK</td><td>公共底座</td><td>安全取值 / 环境配置 / 日志门面 / 权限 / 文件 / 内存 / 语言与存储注入协议；对应 §7</td></tr></tbody></table>
 <blockquote><p><strong>注意</strong>：简历早期版本写「银行卡 OCR」，现已更正为<strong>扫码 SDK</strong>（二维码识别 + 物件识别 + GBK 解码）。面试按扫码能力讲。</p></blockquote>
 <p><strong>详情（面试官追问时这样展开）</strong>：</p>
 <ul>
@@ -92,7 +92,7 @@ a:hover{color:var(--accent)}
 <ul>
 <li><strong>情境</strong>：多条业务线重复建设加密、防截屏、扫码等能力，标准不统一、成本高。</li>
 <li><strong>任务</strong>：从 0 到 1 建一套可按需集成的 SDK 体系。</li>
-<li><strong>行动</strong>：抽象共性能力为 8 个独立 Framework；统一协议与 SemVer；上 Git Hooks 与一键发布脚本。</li>
+<li><strong>行动</strong>：抽象共性能力为 8 个 SDK（含基础 SDK）；统一协议与 SemVer；上 Git Hooks 与一键发布脚本。</li>
 <li><strong>结果</strong>：全业务线统一接入、并行迭代；业务侧升级无需改调用代码。</li>
 </ul>
 <hr>
@@ -207,8 +207,8 @@ a:hover{color:var(--accent)}
 </ul>
 <p><strong>为什么这么设计</strong>：崩溃取栈求「快且安全」——进程要死了，只写裸地址 + 镜像 UUID，符号化推迟到下次启动；卡顿取栈求「准且不扰民」——进程还活着，能拿完整栈并现场符号化，但要靠退火 + 环形缓冲 + 开关把采样开销和重复上报压下去。</p>
 <hr>
-<h2 id="components-s7">7. 基础工具库（组件体系的地基）</h2>
-<blockquote><p>这一层不是对外发布的 SDK，而是上面 8 个 SDK 共同依赖的基础库：环境配置、日志门面、安全取值、权限、图片与文件处理。面试被问到「这些 SDK 的公共底座怎么做的」时按本节回答。</p></blockquote>
+<h2 id="components-s7">7. 基础 SDK（公共底座）</h2>
+<blockquote><p>这一层是 8 个 SDK 中的基础 SDK，承载上面另外 7 个业务 SDK 的公共能力：环境配置、日志门面、安全取值、权限、图片与文件处理。面试被问到「这些 SDK 的公共底座怎么做的」时按本节回答。</p></blockquote>
 <p><strong>定位与依赖方向</strong>：</p>
 <ul>
 <li>基础库只依赖系统框架，不依赖任何业务组件；上层 SDK（网络、证书、存储、Hybrid）都依赖它，形成单向依赖，不会出现循环。</li>
@@ -253,6 +253,23 @@ a:hover{color:var(--accent)}
 <li><strong>命名空间式扩展</strong>：给系统类型（UIApplication / FileManager / String / UIImage / Data / UIColor / UIView / URLComponents / HTTPCookie / HTTPURLResponse 等）加能力时，统一挂在一个包装器上而不是直接给系统类加方法，避免与三方库或未来系统 API 冲突；</li>
 <li><strong>UI 便捷</strong>：多 Scene 下找 keyWindow、present 时沿 <code>presentedViewController</code> 链找到最上层控制器再弹、按边批量建约束、从 Nib 创建视图时自动去掉 Swift 命名空间前缀。</li>
 </ul>
+<h3 id="components-s7-6">7.6 组件构成与双语言桥接</h3>
+<p>基础工具库按「公共定义 → 运行时能力 → 安全类别 → 注入协议」四层组织：</p>
+<table><thead><tr><th>层</th><th>主要入口</th><th>作用</th></tr></thead><tbody>
+<tr><td>公共定义</td><td>完成回调、执行状态枚举</td><td>统一异步回调签名与状态机，避免各 SDK 各定义一套</td></tr>
+<tr><td>环境配置</td><td>单例配置（<code>prod / sit / uat</code>）</td><td>只允许初始化一次；机型标识与可读机型名懒加载缓存</td></tr>
+<tr><td>日志门面</td><td>Swift <code>debugPrint</code> / OC 日志宏</td><td>共用环境配置，生产静默，不靠每个调用点判断编译宏</td></tr>
+<tr><td>安全类别</td><td>字典 / 数组 / 数据 / 字符串 / 日期 / 文件管理 / UIView / URLComponents</td><td>安全取值、JSON / plist、十六进制 / Base64 / 按 bit 读取、版本比较、编码探测、URL 参数修正</td></tr>
+<tr><td>权限与文件</td><td>权限管理器、文件选择器</td><td>统一权限状态；相册 / 相机 / 文件 App 走 <code>async throws</code> 入口，文件 App 处理安全作用域</td></tr>
+<tr><td>运行时工具</td><td>主线程派发、几何函数、内存监控</td><td><code>phys_footprint</code> 取 App 内存，空闲页 + 非活跃页估算系统可用内存</td></tr>
+<tr><td>模型与桥接</td><td>模型基类 / HTTP 响应包装 / 可选布尔 / 语言与存储注入协议</td><td>Swift 类型用 <code>@objc</code> 暴露稳定运行时名；上层能力靠协议注入，依赖方向单向</td></tr>
+</tbody></table>
+<ul>
+<li>所有类别统一挂在自己的命名空间下，不直接给系统类加裸方法，减少与三方库和未来系统 API 冲突；</li>
+<li>Swift 与 Objective-C 混编时，Swift 类型通过 <code>@objc</code> 指定稳定运行时名，OC 侧按固定名字调用，重构 Swift 类名不影响接入方；</li>
+<li>语言 / 存储这类上层能力只定义协议，由宿主注入实现，基础库不反向依赖业务模块。</li>
+</ul>
+<p><strong>面试一句话</strong>：「基础库不只是工具函数集合，它有清晰的层级：公共定义统一契约，运行时工具处理环境 / 日志 / 线程 / 内存，安全类别挡住脏数据与越界，语言 / 存储通过协议注入保持依赖单向。Swift 类型用 <code>@objc</code> 固定运行时名，保证 OC 与 Swift 混编时接入稳定。」</p>
 <hr>
 <h2 id="components-s8">8. 扫码组件：二维码识别与乱码排查</h2>
 <blockquote><p>这一节把散落在 §2 / §3 的扫码要点集中成独立章节，面试被问到「扫码组件 / 二维码 SDK」时按本节回答。已脱敏——不含客户名称、内部仓库名、业务接口与具体项目代号。</p></blockquote>
