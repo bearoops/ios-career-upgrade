@@ -482,7 +482,88 @@ actor 是默认选择，但 NSLock 在这些场景更直接：
 - **SwiftUI modifier 顺序为什么重要**：`.padding().background()` 与 `.background().padding()` 视觉不同；modifier 顺序还会影响视图 identity，顺序变化可能导致状态丢失或动画重放，调整时要一并验证状态保持。
 - **预加载怎么做**：列表用懒加载只构建可见区 + 一段缓存区，滚动接近尾部时提前拉取下一页；首屏用本地快照先渲染，网络数据到位后增量替换，不整屏重建。
 - **曲线图表怎么讲**：按「数据抽稀 + 复用绘制层」讲——点数多时先按可见区间/屏幕像素抽稀，避免一个数据点一个视图；更新只刷新变化区间，动画用系统动画而不是逐帧手动刷新。不主动展开具体业务指标。
-- **多语言适配怎么讲**：文案走本地化资源表，切换语言后统一刷新界面；重点是布局适配——同一段文案在不同语言下长度差异大，动态字体与换行要把控件约束留足。
+
+
+### 5.1 多语言适配与 App 内切换
+
+**基础做法**：
+
+- 文案统一走本地化资源表（`.strings` / String Catalog / `.stringsdict`），key 按模块组织；代码里不写死中文，也不拼字符串——不同语言语序不同，用带位置参数的格式串（`%1$@`）；
+- 复数规则用 `.stringsdict` 或 String Catalog，别在代码里 `count == 1` 自己拼；
+- 日期、数字、货币用 `Locale` 格式化，不只翻译文案；图片 / Storyboard 也要走本地化资源；
+- 布局留余量：约束用 `>=` 与 `priority`，`numberOfLines = 0`，配合 Dynamic Type；同一段德语可能比中文长很多。
+
+**语序问题示例**：
+
+```text
+// zh-Hans
+"transfer.summary" = "从 %1$@ 向 %2$@ 转账 %3$@ 元";
+"delete.confirm"   = "确定删除「%1$@」吗？";
+
+// en
+"transfer.summary" = "Transfer %3$@ from %1$@ to %2$@";
+"delete.confirm"   = "Delete \"%1$@\"?";
+```
+
+```swift
+let text = String(
+    format: languageManager.localized("transfer.summary"),
+    fromAccount, toAccount, amount
+)
+```
+
+关键点：
+
+- **位置参数 `%1$@` / `%2$@` 不能省**：英文里金额可以放在最前面，中文里放在结尾；如果写成 `%@ %@ %@` 顺序固定就必然出错；
+- **不要拼接句子**：`verb + 名词 + 介词短语` 在中英文里语序不同，不要拆成多个本地化片段再拼；整句作为一个 key 翻译；
+- **复数另走 `.stringsdict`**：英文单复数形态和中文不同，不要写 `count == 1 ? item : items`；
+- **缺词也要有兜底**：调用前确认参数个数，资源缺 key 时回落 Base 文案，别把格式串原样显示给用户。
+
+**量词 / 复数问题示例**：
+
+```xml
+<!-- Localizable.stringsdict -->
+<key>unread.messages</key>
+<dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%#@count@</string>
+    <key>count</key>
+    <dict>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>NSStringFormatValueTypeKey</key>
+        <string>d</string>
+        <key>one</key>
+        <string>%d 条未读消息</string>
+        <key>other</key>
+        <string>%d 条未读消息</string>
+    </dict>
+</dict>
+```
+
+英文资源里 `one = "%d unread message"; other = "%d unread messages";`，代码统一写：
+
+```swift
+label.text = String(format: languageManager.localized("unread.messages"), count)
+```
+
+关键点：
+
+- 中文没有单复数变形，`one` / `other` 文案可以相同，但 key 仍要走复数规则，不能只靠 `count == 1`；
+- 英文、阿拉伯语等语言有不同复数类别，交给 `.stringsdict` / String Catalog 按 `CLDR` 规则选；
+- 数量与名词不要拆成两个本地化片段再拼——不同语言量词位置和结构都不同；
+- 带单位的字符串也用同一套机制，避免「1 天 / 2 天」在英文里变成 `1 day / 2 day`。
+
+**App 内切换的关键**：
+
+- 不要只靠「写 `AppleLanguages` 然后重启 App」这种老办法，体验断层且状态容易丢；
+- 自己做语言管理：持久化选中的语言 → 按 language 加载对应 `.lproj` bundle → 所有文案通过统一 `localized(key, table:)` 读取；
+- 语言变化时发通知 / 更新 `@Observable` 状态，UIKit 刷新可见页面，SwiftUI 用 `@Environment` 注入并在根节点 `.id(language)` 触发重建；
+- Native 与 H5 共用一份配置：语言变化同步给 WebView / 桥接层，原生页和 H5 一起刷新；字号缩放同理；
+- 兜底顺序：用户选择 → 系统首选语言 → Base / 简体中文；缺失 key 在开发环境记录，线上回落兜底文案。
+
+**验证**：切到最长语言 + 最大动态字体跑一遍关键页；验证复数、格式化、 storyboard、H5 文案、推送文案与重启后的语言保持。
+
 
 ---
 
