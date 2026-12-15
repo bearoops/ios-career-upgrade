@@ -32,7 +32,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 .detail-nav a{display:inline-block;margin:0 8px 0 0;padding:0 6px;border:1px solid #cddde8;border-radius:10px;background:#fff;font-size:11px}
 .jump{font-size:10px;margin-left:6px;padding:0 5px;border:1px solid #cddde8;border-radius:9px;background:#f4f8fb;color:#0f7a6f;white-space:nowrap}
 @media print{.detail-nav,.jump{display:none!important}}
-@media print{body{background:#fff;font-size:10.1pt;}.page{width:auto;margin:0;box-shadow:none;padding:0;border-radius:0;}h2,h3,.dates{break-after:avoid;}li,tr,.lead{break-inside:avoid;}.lead{break-before:avoid;}@page{size:A4;margin:12mm 11mm;}}
+@media print{body{background:#fff;font-size:9.9pt;}.page{width:auto;margin:0;box-shadow:none;padding:0;border-radius:0;}h2,h3,.dates{break-after:avoid;}li,tr,.lead{break-inside:avoid;}.lead{break-before:avoid;}@page{size:A4;margin:9mm 9mm;}}
 </style>
 </head>
 <body>
@@ -68,11 +68,13 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <p><strong>Sep 2023 – Present ｜ Shenzhen · on-site at Bank of China (Hong Kong)</strong></p>
 <ul>
 <li>Led the 0→1 build of the <a href="details/详情-项目难点与解法.html#difficulty-s2">Hybrid SDK</a> and drove iterations with the three end teams to define a <strong>shared JSAPI contract</strong> — the key judgment was keeping the interface general, easy to use and extensible, so each platform wouldn't write its own and long-term maintenance cost wouldn't spiral out of control.</li>
+<li>Designed <a href="details/详情-Hybrid与网络层.html#hybrid-s2">multi-version offline packages</a> with module-version compatibility and fast <strong>whole-set rollback</strong> to a local old snapshot, no re-download.</li>
 <li>Designed <a href="details/详情-Hybrid与网络层.html#hybrid-s2">multi-version offline packages</a> with canary rollout and near-instant rollback: rollback uses a directory-level atomic switch (cur → old, new → cur) and the old package is already local, so no re-download is needed.</li>
 <li>Built a <a href="details/详情-Hybrid与网络层.html#hybrid-s10">custom scheme handler</a> for streaming large files into WebView: URLSession forwards data while caching to disk on cache misses, then streams in 1MB chunks on hits; sidecar metadata restores response headers, a single writer avoids cache races, and an active-task set prevents callbacks after cancellation.</li>
 <li>Built <a href="details/详情-Hybrid与网络层.html#hybrid-s11">configurable push/pop transitions</a> (global toggle, per-page animation name, host-provided animators) and a progress-driven interactive back gesture; the edge gesture lets H5 go back first, then checks direction / edge / stack depth and stays mutually exclusive with the system pop gesture.</li>
 <li>Quality gate, not test-count padding: core API unit tests plus <a href="details/详情-工程化与AI工作流.html#eng-s3">Appium E2E</a> covering the main flows, 60% coverage; used <a href="details/详情-工程化与AI工作流.html#eng-s4">mutation testing</a> to prove the assertions actually catch regressions instead of just inflating a number.</li>
 <li>Used the in-house AI model to drive multi-platform logic alignment under SDD (<a href="details/详情-工程化与AI工作流.html#eng-s1"><code>spec → plan → code</code></a>); revised every AI output line by line until I could explain each trade-off out loud, then ran code review and the quality gate uniformly before release.</li>
+
 </ul>
 <h3>BOC Life — SwiftUI Core Developer</h3>
 <p><strong>Sep 2023 – Present ｜ Bank of China (Hong Kong) project</strong></p>
