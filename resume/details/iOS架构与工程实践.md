@@ -581,9 +581,10 @@ label.text = String(format: languageManager.localized("unread.messages"), count)
 - **keep-alive 怎么维持**：HTTP/1.1 默认复用 TCP 连接，响应必须给出确切的 `Content-Length` 或用 chunked 分帧，客户端才能知道一条消息在哪里结束、下一条从哪里开始；空闲超过阈值主动关闭，避免连接表被占满。
 - **chunked 编解码怎么实现**：发送端把 body 切成块，每块是「十六进制长度 + CRLF + 数据 + CRLF」，用 `0\r\n\r\n` 收尾；接收端用状态机解析长度和数据，边读边吐给上层，关掉 chunked 后校验 trailer 是否完整，防止畸形输入导致死等。
 - **`Expect: 100-continue` 解决什么**：大 body 上传前先发一个只带 header 的请求，服务端回 100 再发正文；服务端若因鉴权/容量直接拒绝就不用传大文件，节省带宽。
-- **CoreData 多线程与迁移**：`viewContext` 只在主线程读，`performBackgroundTask` 后台写，跨上下文只传 `objectID` 再用 `existingObject(with:)` 取回；轻量迁移（加字段）用自动推断，复杂变更用 MappingModel 手动映射。
 - **HTTP/1.0 与 HEAD 怎么处理**：HTTP/1.0 不支持 chunked，流式响应先收集成 `Data` 再用 `Content-Length` 一次发出；HEAD 与 1xx/204/304 按「只给元信息、不给 body」处理，不消费 `bodyStream`、不发任何块。实现见 [BearHttpServer/docs/streaming.md](../../../BearHttpServer/docs/streaming.md)「响应侧：边产边发」。
 - **响应头 CR/LF 注入怎么防**：在头字段写入和序列化两处都过滤换行符，避免通过 header 值注入伪造响应/拆分报文；`Content-Length` 与 `Transfer-Encoding` 并存直接 400，防请求走私。见 [comparison-and-roadmap.md](../../../BearHttpServer/docs/comparison-and-roadmap.md) 第 3 节。
+
+
 
 ---
 
@@ -791,7 +792,179 @@ end
 
 ---
 
-## 相关
+## 9. 数据库：SQLite3、WAL 与版本迁移
+
+
+**WAL（Write-Ahead Logging）**：
+
+```text
+默认 rollback journal：
+  写事务 → 原始页写 journal → 直接改主库 → 提交后删 journal
+  写的时候读者通常要等
+
+WAL 模式：
+  写事务 → 新页追加到 xxx.db-wal → COMMIT
+  读事务 → 读 xxx.db + xxx.db-wal 的组合快照
+  checkpoint → 把 WAL 合并回主库
+```
+
+- **价值**：一个 writer 追加日志，多个 reader 读快照，读写互不阻塞；append 比随机改页更省 IO；提交记录完整才生效，崩溃安全更好。
+- **代价**：仍然只有一个 writer；WAL 文件会增长，靠 checkpoint 回收；长读事务会卡住 checkpoint，所以查询要 `LIMIT` + 游标，statement 要 `finalize`。
+- **开启方式**：
+
+```sql
+PRAGMA journal_mode=WAL;
+PRAGMA busy_timeout=3000;
+```
+
+- **可见性**：写完只要 `COMMIT`，新的读事务就能看到；**不需要手动 `wal_checkpoint` 才能让别的连接读到**。checkpoint 只是搬数据，不决定可见性。
+
+**读写并发怎么处理**：
+
+```text
+writeDB（单连接） → serial writeQueue     写事务串行
+readDB（多连接）  → concurrent readQueue  读并发
+              ↓
+            WAL
+```
+
+- 写全部走 serial queue，`BEGIN IMMEDIATE` 提前拿写锁，`COMMIT` / `ROLLBACK` 成对；事务里不做网络、不做 `await`；
+- 读用独立连接，WAL 下每个读事务看到开始时的快照；批量查询分页，避免长事务占住 WAL；
+- `SQLITE_BUSY` / `SQLITE_LOCKED` 用 `busy_timeout` + 有限次数退避重试，不要死等；
+- UI 读内存 snapshot，不直接同步查库；写完后更新 snapshot 或发通知。
+
+**写完下一行读怎么保证最新**：
+
+- 最稳是**同一连接、同一队列**写完立刻读；`writeQueue.sync { upsert(); return fetch(on: writeDB) }` 叫 read-your-writes，语义最确定；
+- 如果写用 `writeDB`、读用 `readDB`，必须等写 `COMMIT` 完成，且读连接没有未结束的旧事务 / 未 finalize 的 statement；
+- 如果 `upsert` 用 `writeQueue.async`，返回时可能还没提交，下一行 fetch 不保证读到；
+- 读到的「最新」是读事务开始时的已提交版本；写事务没提交前，其他连接看不到。
+
+**多线程访问**：
+
+- **SQLite / FMDB**：写一个串行写队列收口所有写事务，读可以并发；开 WAL 让读写不互相阻塞，配 `busy_timeout` 并处理锁竞争；事务尽量短，别在事务里做网络请求。
+- **CoreData**：`viewContext` 只在主线程读，`performBackgroundTask` 后台写；跨上下文只传 `objectID`，到目标 context 用 `existingObject(with:)` 取回，绝不把托管对象跨线程传；`mergeChanges(fromContextDidSave:)` 把后台变更合并回主线程。
+- **冲突策略**：明确谁赢——客户端时间、服务端版本或字段级合并；CoreData 可设 `NSMergeByPropertyObjectTrumpMergePolicy`，但要和业务的「最后一条消息为准」保持一致，不能只看 technical default。
+- **索引与批量写**：消息表按 `conversationID + seq` 建索引；批量插入用单事务 + 复用 prepared statement，避免逐条提交。
+
+**版本迁移**：
+
+- **轻量迁移**：加字段 / 加实体用 `shouldMigrateStoreAutomatically` + `shouldInferMappingModelAutomatically`；默认值为新字段兜底。
+- **复杂迁移**：字段改名、拆分表、类型转换要用 MappingModel 或自定义 `NSEntityMigrationPolicy`；按产品版本逐步迁移，不跨多个大版本一步到位。
+- **迁移前备份**：迁移失败要能回到旧库；用旧版本真实数据做迁移测试，验证条数、关键字段和索引；迁移完成写 schema version，避免重复执行。
+- **回滚策略**：App 版本回退通常不回退数据库，所以新版本字段要可空、可忽略，旧版本读到新字段不能崩。
+
+**示例（脱敏）**：
+
+```swift
+let desc = container.persistentStoreDescriptions.first!
+desc.shouldMigrateStoreAutomatically = true
+desc.shouldInferMappingModelAutomatically = true   // 仅适合加字段等轻量变更
+
+container.loadPersistentStores { _, error in
+    if let error { fatalError("Store failed: \(error)") }
+}
+```
+
+**SQLite3 示例（脱敏，`import SQLite3`）**：
+
+```swift
+import SQLite3
+
+let SQLITE_TRANSIENT = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+
+final class IMMessageStore {
+    private var writeDB: OpaquePointer?   // 写连接，串行队列
+    private var readDB: OpaquePointer?    // 读连接，WAL 下可与写并发
+    private let writeQueue = DispatchQueue(label: "im.sqlite.write")
+    private let readQueue = DispatchQueue(label: "im.sqlite.read", attributes: .concurrent)
+
+    init(path: String) {
+        writeDB = Self.open(path)
+        readDB = Self.open(path)
+        _ = sqlite3_exec(writeDB, """
+            PRAGMA journal_mode=WAL;
+            PRAGMA busy_timeout=3000;
+            CREATE TABLE IF NOT EXISTS messages (
+                id TEXT PRIMARY KEY,
+                conversation_id TEXT NOT NULL,
+                seq INTEGER NOT NULL,
+                content TEXT,
+                sender_id TEXT,
+                timestamp INTEGER
+            );
+            CREATE INDEX IF NOT EXISTS idx_msg_conv_seq
+                ON messages(conversation_id, seq);
+        """, nil, nil, nil)
+    }
+
+    deinit {
+        sqlite3_close(writeDB)
+        sqlite3_close(readDB)
+    }
+
+    private static func open(_ path: String) -> OpaquePointer? {
+        var db: OpaquePointer?
+        sqlite3_open(path, &db)
+        return db
+    }
+
+    // 批量写：单事务，失败回滚
+    func upsert(_ messages: [Message]) {
+        writeQueue.sync {
+            guard sqlite3_exec(writeDB, "BEGIN", nil, nil, nil) == SQLITE_OK else { return }
+            var stmt: OpaquePointer?
+            let sql = "INSERT OR REPLACE INTO messages (id, conversation_id, seq, content, sender_id, timestamp) VALUES (?, ?, ?, ?, ?, ?)"
+            guard sqlite3_prepare_v2(writeDB, sql, -1, &stmt, nil) == SQLITE_OK else {
+                sqlite3_exec(writeDB, "ROLLBACK", nil, nil, nil)
+                return
+            }
+            var ok = true
+            for m in messages {
+                sqlite3_bind_text(stmt, 1, m.id, -1, SQLITE_TRANSIENT)
+                sqlite3_bind_text(stmt, 2, m.conversationID, -1, SQLITE_TRANSIENT)
+                sqlite3_bind_int64(stmt, 3, m.seq)
+                sqlite3_bind_text(stmt, 4, m.content, -1, SQLITE_TRANSIENT)
+                sqlite3_bind_text(stmt, 5, m.senderID, -1, SQLITE_TRANSIENT)
+                sqlite3_bind_int64(stmt, 6, m.timestamp)
+                if sqlite3_step(stmt) != SQLITE_DONE { ok = false; break }
+                sqlite3_reset(stmt)
+            }
+            sqlite3_finalize(stmt)
+            sqlite3_exec(writeDB, ok ? "COMMIT" : "ROLLBACK", nil, nil, nil)
+        }
+    }
+
+    // 增量读：按会话 + seq 游标
+    func fetch(conversationID: String, after seq: Int64) -> [Message] {
+        readQueue.sync {
+            var stmt: OpaquePointer?
+            let sql = "SELECT id, seq, content, sender_id, timestamp FROM messages WHERE conversation_id = ? AND seq > ? ORDER BY seq ASC LIMIT 200"
+            guard sqlite3_prepare_v2(readDB, sql, -1, &stmt, nil) == SQLITE_OK else { return [] }
+            sqlite3_bind_text(stmt, 1, conversationID, -1, SQLITE_TRANSIENT)
+            sqlite3_bind_int64(stmt, 2, seq)
+            var result: [Message] = []
+            while sqlite3_step(stmt) == SQLITE_ROW {
+                let id = String(cString: sqlite3_column_text(stmt, 0))
+                let nextSeq = sqlite3_column_int64(stmt, 1)
+                let content = String(cString: sqlite3_column_text(stmt, 2))
+                let sender = String(cString: sqlite3_column_text(stmt, 3))
+                let ts = sqlite3_column_int64(stmt, 4)
+                result.append(Message(id: id, conversationID: conversationID, seq: nextSeq,
+                                      content: content, senderID: sender, timestamp: ts))
+            }
+            sqlite3_finalize(stmt)
+            return result
+        }
+    }
+}
+```
+
+> 要点：读写各开一个连接，写连接走串行队列，读连接并发；WAL 让读写不互相阻塞；`busy_timeout` 处理锁竞争；`conversation_id + seq` 索引支撑增量拉取；批量写用单事务，失败 `ROLLBACK`；绑定文本都要传 `SQLITE_TRANSIENT`，避免指针失效。
+
+> 复杂迁移（如字段改名、表拆分）要显式 MappingModel，并在测试中用旧版本 DB 验证；不能靠 `infer` 猜。
+
+## 10. 相关
 
 - [简历条目-详细内容速查](../简历条目-详细内容速查.md)
 - [面试题库](../../jobs/面试题库-中英双语.md)
