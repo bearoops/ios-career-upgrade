@@ -295,7 +295,7 @@ func redactedID(_ id: String, head: Int, tail: Int) -> String {
 - **导航怎么在 SwiftUI / UIKit 间统一**：封装一个导航工具，遍历前台场景的 window（keyWindow 优先）并递归查找可见 `UINavigationController`，包含 presented 链；早期启动时拿不到就按固定间隔重试（10 次 × 60ms）。SwiftUI 页面用 `UIHostingController` 包一层再 push，业务侧不用各自写遍历逻辑。
 
 - **Design Token 怎么分层**：语义色按用途命名而不是按色值命名；字体分别给 SwiftUI 与 UIKit 一套入口，业务只用 `.dynamicFont(...)` 这样的修饰器；尺寸常量集中管理。新增页面先选 Token，不允许直接写字面量，视觉改一处全量生效。
-- **多语言与字体缩放怎么贯通**：文案 key 按 `<模块>.<键>` 组织，模块映射到语言包页面；内置语言包 + 在线更新地址让文案不发版也能修正。语言变化通过消息中心通知到全局状态，Native 立即刷新；字体缩放写入持久化配置，同时同步给 H5，保证原生页和 WebView 里的字号一起变。
+- **多语言与字体缩放怎么贯通**：项目里由设计系统统一配置，Native 与 H5 共用语言 / 字号设置；文案 key、App 内切换、语言包兜底和动态字体适配见 [iOS架构与工程实践.md](iOS架构与工程实践.md) §5.1。
 
 ## 5. 推送、角标与点击通知到 H5
 

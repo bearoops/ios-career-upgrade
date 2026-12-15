@@ -49,7 +49,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html" style="color:var(--accent);font-weight:600">iOS 架构与工程实践</a><a href="详情-人寿App实践.html">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-arch">iOS 架构与工程实践</a></summary><div class="toc-group"><a class="" href="#arch-s1">1. 协议化 TDD（最高频、最容易被追问）</a><a class="sub" href="#arch-s1-1">定义（面试怎么讲）</a><a class="sub" href="#arch-s1-2">真实佐证（可现场打开代码）</a><a class="sub" href="#arch-s1-3">一句话答案</a><a class="sub" href="#arch-s1-4">详情（面试官追问时这样展开）</a><a class="sub" href="#arch-s1-5">高频追问</a><a class="" href="#arch-s2">2. MVVM 与分层架构</a><a class="sub" href="#arch-s2-1">2.1 MVVM 详解与架构对比</a><a class="" href="#arch-s3">3. 模块化：Framework / XCFramework / XCFramework 打包</a><a class="sub" href="#arch-s3-1">3.1 静态库与动态库</a><a class="sub" href="#arch-s3-2">3.2 发布包防逆向：剥离局部符号</a><a class="sub" href="#arch-s3-3">3.3 二进制交付</a><a class="" href="#arch-s4">4. Swift Concurrency：actor / async-await</a><a class="sub" href="#arch-s4-1">4.1 Task 与 Swift Concurrency</a><a class="" href="#arch-s5">5. UI 与性能：Core Animation / Auto Layout / Modifier / 预加载预渲染</a><a class="sub" href="#arch-s5-1">5.1 多语言适配与 App 内切换</a><a class="" href="#arch-s6">6. 网络与数据：URLSession / NWListener / HTTP/1.1 / CoreData</a><a class="" href="#arch-s7">7. 依赖管理与组件分发</a><a class="sub" href="#arch-s7-1">7.1 OC 库接入 SwiftPM</a><a class="sub" href="#arch-s7-2">7.2 私有 Pod</a><a class="sub" href="#arch-s7-3">7.3 生产环境排除 Debug 专用 SDK</a><a class="" href="#arch-s8">8. 其他技术栈（知道即可，不主动展开）</a><a class="" href="#arch-s9">9. 数据库：SQLite3、WAL 与版本迁移</a><a class="" href="#arch-s10">10. 相关</a></div></details>
+<details open><summary><a href="#doc-arch">iOS 架构与工程实践</a></summary><div class="toc-group"><a class="" href="#arch-s1">1. 协议化 TDD（最高频、最容易被追问）</a><a class="sub" href="#arch-s1-1">定义（面试怎么讲）</a><a class="sub" href="#arch-s1-2">真实佐证（可现场打开代码）</a><a class="sub" href="#arch-s1-3">一句话答案</a><a class="sub" href="#arch-s1-4">详情（面试官追问时这样展开）</a><a class="sub" href="#arch-s1-5">高频追问</a><a class="" href="#arch-s2">2. MVVM 与分层架构</a><a class="sub" href="#arch-s2-1">2.1 MVVM 详解与架构对比</a><a class="" href="#arch-s3">3. 模块化：Framework / XCFramework / XCFramework 打包</a><a class="sub" href="#arch-s3-1">3.1 静态库与动态库</a><a class="sub" href="#arch-s3-2">3.2 发布包防逆向：剥离局部符号</a><a class="sub" href="#arch-s3-3">3.3 二进制交付</a><a class="" href="#arch-s4">4. Swift Concurrency：actor / async-await</a><a class="sub" href="#arch-s4-1">4.1 Task 与 Swift Concurrency</a><a class="" href="#arch-s5">5. UI 与性能：Core Animation / Auto Layout / Modifier / 预加载预渲染</a><a class="sub" href="#arch-s5-1">5.1 多语言适配与 App 内切换</a><a class="sub" href="#arch-s5-2">5.2 曲线图表：抽稀与复用绘制层</a><a class="" href="#arch-s6">6. 网络与数据：URLSession / NWListener / HTTP/1.1 / CoreData</a><a class="" href="#arch-s7">7. 依赖管理与组件分发</a><a class="sub" href="#arch-s7-1">7.1 OC 库接入 SwiftPM</a><a class="sub" href="#arch-s7-2">7.2 私有 Pod</a><a class="sub" href="#arch-s7-3">7.3 生产环境排除 Debug 专用 SDK</a><a class="" href="#arch-s8">8. 其他技术栈（知道即可，不主动展开）</a><a class="" href="#arch-s9">9. 数据库：SQLite3、WAL 与版本迁移</a><a class="" href="#arch-s10">10. 即时通讯与弱网可用性（共用）</a><a class="" href="#arch-s11">11. 相关</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-arch"><h1>iOS 架构与工程实践</h1><blockquote><p>说明：本文件补齐简历「核心能力与技能」里偏架构/工程化的术语，给出<strong>面试能展开的定义 + 真实项目佐证</strong>，已脱敏。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用。 佐证来自本人开源项目：<code>demo-flutter</code>、<code>BearHttpServer</code>（可直接引用）。</p></blockquote>
@@ -533,6 +533,48 @@ strip -S libMySDK.a</code></pre>
 </ul>
 <p><strong>验证</strong>：切到最长语言 + 最大动态字体跑一遍关键页；验证复数、格式化、storyboard、H5 文案、推送文案与重启后的语言保持。</p>
 <hr>
+<h3 id="arch-s5-2">5.2 曲线图表：抽稀与复用绘制层</h3>
+<p><strong>场景</strong>：需要展示多组随时间变化的指标曲线。核心不是画得更花，而是控制图层数量、重算范围和动画成本。</p>
+<p><strong>做法（图表）</strong>：</p>
+<ul>
+<li><strong>数据抽稀</strong>：按可见区间和屏幕像素密度抽稀，避免「一个数据点一个视图」；</li>
+<li><strong>复用绘制层</strong>：一条曲线对应一个 <code>CAShapeLayer</code>，更新时只重算变化区间的 <code>path</code>，不整图重建；</li>
+<li><strong>坐标与刻度独立算</strong>：横轴时间范围、纵轴量程变化只更新变换和刻度，不重建数据源；</li>
+<li><strong>动画走系统能力</strong>：用 <code>CABasicAnimation</code> 改 <code>path</code> / <code>strokeEnd</code>，不逐帧手动刷新；</li>
+<li><strong>手势只改可视区间</strong>：缩放 / 平移改的是区间参数，触发一次重绘，不搬动视图。</li>
+</ul>
+<p><strong>示例代码（抽稀 + 复用绘制层）</strong>：</p>
+<pre><code class="language-swift">import UIKit
+
+/// 按像素列抽稀：每个桶保留最小 / 最大两个点，压掉数据量但不丢尖峰
+func thinned(_ points: [CGPoint], pixelWidth: CGFloat) -&gt; [CGPoint] {
+    guard pixelWidth &gt; 0, points.count &gt; Int(pixelWidth) else { return points }
+    let bucketSize = max(1, Int(ceil(Double(points.count) / Double(pixelWidth))))
+    var result: [CGPoint] = []
+    result.reserveCapacity(Int(pixelWidth) * 2)
+
+    for start in stride(from: 0, to: points.count, by: bucketSize) {
+        let slice = points[start..&lt;min(start + bucketSize, points.count)]
+        guard let low = slice.min(by: { $0.y &lt; $1.y }),
+              let high = slice.max(by: { $0.y &lt; $1.y }) else { continue }
+        // 同一像素列内按 x 排序，保证连线不回折
+        for point in [low, high].sorted(by: { $0.x &lt; $1.x }) {
+            result.append(point)
+        }
+    }
+    return result
+}
+
+/// 只更新这条曲线的 path，图层数量不随数据量增长
+func updatePath(_ layer: CAShapeLayer, points: [CGPoint]) {
+    guard points.count &gt; 1 else { layer.path = nil; return }
+    let path = UIBezierPath()
+    path.move(to: points[0])
+    for point in points.dropFirst() { path.addLine(to: point) }
+    layer.path = path.cgPath
+}</code></pre>
+<blockquote><p>实际项目里 <code>points</code> 已经在坐标变换后传入；追加数据时只重算尾部区间，历史 path 不动。</p></blockquote>
+<p><strong>展开见</strong>：<a href="详情-iOS架构与工程实践.html#arch-s5-2">iOS架构与工程实践.md</a> §5.2。</p>
 <h2 id="arch-s6">6. 网络与数据：URLSession / NWListener / HTTP/1.1 / CoreData</h2>
 <ul>
 <li><strong>URLSession</strong>：系统网络栈，适合常规 HTTPS 请求，复用代理与证书策略；</li>
@@ -843,7 +885,160 @@ final class IMMessageStore {
 <blockquote><p>要点：读写各开一个连接，写连接走串行队列，读连接并发；WAL 让读写不互相阻塞；<code>busy_timeout</code> 处理锁竞争；<code>conversation_id + seq</code> 索引支撑增量拉取；批量写用单事务，失败 <code>ROLLBACK</code>；绑定文本都要传 <code>SQLITE_TRANSIENT</code>，避免指针失效。</p></blockquote>
 <blockquote><p>复杂迁移（如字段改名、表拆分）要显式 MappingModel，并在测试中用旧版本 DB 验证；不能靠 <code>infer</code> 猜。</p></blockquote>
 <hr>
-<h2 id="arch-s10">10. 相关</h2>
+<h2 id="arch-s10">10. 即时通讯与弱网可用性（共用）</h2>
+<h3 id="arch-s10-1">10.1 即时通讯与弱网可用性</h3>
+<p><strong>场景</strong>：社交类 App 的消息、动态、推荐流等核心模块，需要在弱网环境下稳定可用。</p>
+<p><strong>即时通讯常识</strong>：</p>
+<ul>
+<li><strong>通道与消息是两层</strong>：长连接 / WebSocket / TCP 只是传输通道，消息层还要有唯一 ID、序号、ACK、已读回执；连接断了不等于消息丢了，恢复后按序号补增量即可。</li>
+<li><strong>投递语义</strong>：业务上通常做「至少一次 + 幂等」——服务端可重发，客户端按消息 ID 去重；不要迷信「恰好一次」，那是端到端协议难题。</li>
+<li><strong>顺序保证</strong>：全局有序成本高且多数业务不需要，一般保证<strong>单会话内 seq 递增</strong>；跨会话不强序，按会话各自维护游标。</li>
+<li><strong>消息状态</strong>：发送中 / 已发送 / 已送达 / 已读是四段状态；本地先乐观更新保证跟手，服务端确认后收敛，失败按 ID 回滚或重试。</li>
+<li><strong>离线与推送</strong>：系统推送（APNs）只负责提醒和唤醒，不能当完整消息源；真正内容在连上后按 seq / 最后一条消息 ID 拉增量，避免推送 payload 截断或乱序。</li>
+<li><strong>未读与角标</strong>：未读数以服务端为准，多端已读要同步；本地只做增量合并和展示，别在多个页面各算一遍。</li>
+<li><strong>弱网五件套</strong>：心跳、重连退避、去重、离线补偿、草稿保留——目标不是「永远在线」，而是「可见、不重、不丢、失败可恢复」。</li>
+</ul>
+<p><strong>Socket 示例（脱敏伪代码，URLSessionWebSocketTask）</strong>：</p>
+<pre><code class="language-swift">final class IMSocket: NSObject, URLSessionWebSocketDelegate {
+    private var task: URLSessionWebSocketTask?
+    private var heartbeat: Timer?
+    private var seenIDs = Set&lt;String&gt;()     // 按消息 ID 去重
+    private var lastSeq: Int64 = 0           // 单会话游标
+    private var retryCount = 0
+
+    func connect() {
+        let url = URL(string: "wss://example.com/im")!
+        let task = URLSession.shared.webSocketTask(with: url)
+        task.delegate = self
+        task.resume()
+        self.task = task
+        startHeartbeat()
+        receiveLoop()
+    }
+
+    private func receiveLoop() {
+        task?.receive { [weak self] result in
+            guard let self else { return }
+            switch result {
+            case .success(.string(let text)):
+                self.handle(text)
+            case .success(.data(let data)):
+                self.handle(String(decoding: data, as: UTF8.self))
+            case .failure:
+                self.reconnect()
+            }
+            self.receiveLoop()   // 递归接收，连接断开时由 reconnect 重建
+        }
+    }
+
+    private func startHeartbeat() {
+        heartbeat?.invalidate()
+        heartbeat = Timer.scheduledTimer(withTimeInterval: 25, repeats: true) { [weak self] _ in
+            self?.task?.sendPing { error in
+                if error != nil { self?.reconnect() }
+            }
+        }
+    }
+
+    private func reconnect() {
+        task?.cancel(with: .goingAway, reason: nil)
+        heartbeat?.invalidate()
+        let base = min(1 &lt;&lt; retryCount, 60)
+        retryCount += 1
+        let delay = Double(base) * (0.8 + Double.random(in: 0...0.4))  // 指数退避 + 抖动
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            self?.connect()
+            self?.syncIncremental(sinceSeq: self?.lastSeq ?? 0)
+        }
+    }
+
+    private func handle(_ text: String) {
+        guard let msg = decodeMessage(text),
+              seenIDs.insert(msg.id).inserted else { return }  // 去重与渲染同一入口
+        guard msg.seq &gt; lastSeq else { return }                 // 单会话内按 seq 递增
+        lastSeq = msg.seq
+        render(msg)
+    }
+
+    private func syncIncremental(sinceSeq: Int64) {
+        // 重连后按游标拉断线期间的增量，而不是从头全量拉
+        api.fetchMessages(since: sinceSeq) { [weak self] messages in
+            messages.forEach { msg in
+                guard self?.seenIDs.insert(msg.id).inserted == true else { return }
+                self?.render(msg)
+            }
+        }
+    }
+}</code></pre>
+<blockquote><p>示例要点：心跳间隔要短于 NAT 空闲超时；<code>sendPing</code> 失败或 <code>receive</code> 报错才触发重连；重连带指数退避 + 抖动；<code>seenIDs</code> 去重和 <code>seq</code> 递增校验放在同一个入口；增量同步用服务端 seq / 最后一条消息 ID 做游标。</p></blockquote>
+<p><strong>做法</strong>：</p>
+<ul>
+<li>心跳保活 + 断线重连，维持长连接；</li>
+<li>消息按唯一 ID <strong>去重</strong>，避免重连后重复展示；</li>
+<li><strong>离线补偿</strong>——断网期间的增量在数据恢复后补齐；</li>
+<li><strong>草稿保留</strong>——发送失败的内容本地留存，不丢失；</li>
+<li>未读回执与角标统计形成触达闭环。</li>
+</ul>
+<p><strong>面试一句话</strong>：把「弱网可用、失败可恢复」做成机制——心跳、重连、去重、离线补偿、草稿保留五件套，而不是靠用户重试。</p>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>心跳保活是怎么做的</strong>：长连接靠「应用层心跳」维持——客户端按固定间隔（如 25–30s）发一个极小的 ping 包，服务端回 pong；连续 2–3 个周期没收到 pong 就判定连接已死，主动断开并重连。间隔要卡在运营商 NAT/防火墙的空闲超时（通常几分钟）之内，太短费电、太长会被中间设备静默掐断。App 退到后台会暂停心跳、回前台立刻补发一次探测，避免后台耗电和「假在线」。</li>
+<li><strong>断线重连怎么做</strong>：监听两个信号——网络状态变化和系统回调的读写失败；重连用指数退避 + 随机抖动（1s → 2s → 4s → … 加 ±20%），防止断网恢复时所有客户端同时冲上来把服务端打挂；重连后带上「最后一条消息 ID」向服务端拉增量，而不是从头全量拉。</li>
+<li><strong>消息去重怎么落地</strong>：服务端给每条消息全局唯一 ID，客户端用本地集合（已见 ID 集）过滤；增量回来按 ID 合并，重复的直接丢。关键是去重和渲染放在同一个入口，避免「集合里加过了但 UI 又渲染一遍」的竞态。</li>
+<li><strong>离线补偿</strong>：断网期间的操作记成本地待发送队列，网络恢复后按序重放；服务端按消息 ID 做幂等，客户端按 ID 去重，两侧一起保证「不丢、不重」。</li>
+<li><strong>草稿保留</strong>：发送失败不清空输入框，把内容落到本地草稿表（带会话 ID / 时间戳），下次进同一会话自动恢复；用户可选择重发或编辑后再发。</li>
+<li><strong>推荐流与图文发布怎么讲</strong>：按内容流处理——分页拉取、按 ID 增量合并去重，发布失败保留草稿重试；和本节的弱网机制是同一套思路。不主动展开推荐算法或后台接口；被追问就讲客户端如何保证「可见、不重、不丢」。</li>
+<li><strong>消息操作与回执怎么讲</strong>：转发 / 收藏 / 撤回 / 删除 / 引用回复都归为「带消息 ID 的状态变更」——本地先更新保证交互跟手，服务端确认后再收敛，失败按 ID 回滚或重试；已读回执、未读角标与消息统计共用同一份状态源，避免各页面各算一遍导致数字对不上。</li>
+</ul>
+<h3>菜单功能示例（转发 / 收藏 / 撤回 / 删除）</h3>
+<pre><code class="language-swift">// 消息长按菜单：只给当前消息可用的动作，不做全局禁用按钮
+MessageBubble(message: message)
+    .contextMenu {
+        Button("转发") { viewModel.perform(.forward, for: message) }
+        Button(message.favorite ? "取消收藏" : "收藏") {
+            viewModel.perform(.favorite, for: message)
+        }
+        if message.senderID == currentUserID, viewModel.canRecall(message) {
+            Button(role: .destructive) { viewModel.perform(.recall, for: message) }
+        }
+        Button(role: .destructive) { viewModel.perform(.delete, for: message) }
+    }</code></pre>
+<pre><code class="language-swift">func perform(_ action: MessageAction, for message: Message) async {
+    applyOptimistically(action, messageID: message.id)   // 本地先更新，交互跟手
+    do {
+        try await api.messageAction(action, messageID: message.id)
+        reconcile(messageID: message.id)                 // 服务端确认后收敛
+    } catch {
+        rollback(messageID: message.id)                  // 失败按 ID 回滚
+        presentRetry(action, messageID: message.id)
+    }
+}</code></pre>
+<table><thead><tr><th>动作</th><th>客户端语义</th><th>服务端语义</th></tr></thead><tbody>
+<tr><td>转发</td><td>选择目标会话，发送一条<strong>新消息</strong>（新 ID），引用原消息摘要</td><td>生成新消息 ID，不修改原消息</td></tr>
+<tr><td>收藏</td><td>切换 <code>favorite</code> 标记，本地先变 UI</td><td>按消息 ID 持久化收藏状态，多端同步</td></tr>
+<tr><td>撤回</td><td>仅自己的消息且在时间窗内可点</td><td>按消息 ID 下发撤回事件，所有端把原消息替换为「已撤回」占位</td></tr>
+<tr><td>删除</td><td>区分「删除本地记录」和「删除所有端」</td><td>按消息 ID 记删除状态或墓碑，配合 seq 同步</td></tr>
+</tbody></table>
+<p><strong>要点</strong>：四个动作都归为「带消息 ID 的状态变更」，本地乐观更新 + 服务端确认 / 回滚；撤回不是本地删一行，所有端按 ID 同步；删除要讲清「仅本地」还是「所有端」；转发生成新 ID，不复用原消息 ID。</p>
+<hr>
+<h3 id="arch-s10-2">10.2 行情 / 数据推送</h3>
+<p><strong>场景</strong>：金融行情类页面，首屏不能空白，数据要实时。</p>
+<p><strong>做法</strong>：</p>
+<ul>
+<li>冷启动先读<strong>本地快照</strong>渲染首屏，再由 Socket 增量推送刷新；</li>
+<li>把轮询改成推送，配合心跳、重连、增量合并；</li>
+<li>避免首屏空白和重复全量请求。</li>
+</ul>
+<p><strong>面试一句话</strong>：首屏快照解决「快」，Socket 增量推送解决「准」，两者组合避免空白与重复请求。</p>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>本地快照怎么做</strong>：把上一次拉到的行情列表序列化到本地（DB / 文件），冷启动先读出来直接渲染首屏，同时发起网络订阅；快照带时间戳，界面上标注数据时间，等增量数据到位后再校正，避免「先白屏再突兀跳变」。</li>
+<li><strong>轮询改推送怎么改</strong>：原来是定时全量拉，改成建立 Socket 订阅后由服务端推增量（只推变化字段）；客户端按标的 ID 做增量合并，只更新变化的 cell，不整表刷新。推送通道自己也要心跳 + 重连，重连后按快照版本号补齐断线期间的增量。</li>
+<li><strong>怎么避免重复全量请求</strong>：首屏快照命中就不再发全量请求，只订阅差异；只有快照过期或版本不兼容时才回退到全量拉取。</li>
+</ul>
+<hr>
+<hr>
+<h2 id="arch-s11">11. 相关</h2>
 <ul>
 <li><a href="../简历条目-详细内容速查.md">简历条目-详细内容速查</a></li>
 <li><a href="../../jobs/面试题库-中英双语.md">面试题库</a></li>

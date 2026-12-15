@@ -567,6 +567,57 @@ label.text = String(format: languageManager.localized("unread.messages"), count)
 
 ---
 
+### 5.2 曲线图表：抽稀与复用绘制层
+
+**场景**：需要展示多组随时间变化的指标曲线。核心不是画得更花，而是控制图层数量、重算范围和动画成本。
+
+**做法（图表）**：
+- **数据抽稀**：按可见区间和屏幕像素密度抽稀，避免「一个数据点一个视图」；
+- **复用绘制层**：一条曲线对应一个 `CAShapeLayer`，更新时只重算变化区间的 `path`，不整图重建；
+- **坐标与刻度独立算**：横轴时间范围、纵轴量程变化只更新变换和刻度，不重建数据源；
+- **动画走系统能力**：用 `CABasicAnimation` 改 `path` / `strokeEnd`，不逐帧手动刷新；
+- **手势只改可视区间**：缩放 / 平移改的是区间参数，触发一次重绘，不搬动视图。
+
+
+**示例代码（抽稀 + 复用绘制层）**：
+
+```swift
+import UIKit
+
+/// 按像素列抽稀：每个桶保留最小 / 最大两个点，压掉数据量但不丢尖峰
+func thinned(_ points: [CGPoint], pixelWidth: CGFloat) -> [CGPoint] {
+    guard pixelWidth > 0, points.count > Int(pixelWidth) else { return points }
+    let bucketSize = max(1, Int(ceil(Double(points.count) / Double(pixelWidth))))
+    var result: [CGPoint] = []
+    result.reserveCapacity(Int(pixelWidth) * 2)
+
+    for start in stride(from: 0, to: points.count, by: bucketSize) {
+        let slice = points[start..<min(start + bucketSize, points.count)]
+        guard let low = slice.min(by: { $0.y < $1.y }),
+              let high = slice.max(by: { $0.y < $1.y }) else { continue }
+        // 同一像素列内按 x 排序，保证连线不回折
+        for point in [low, high].sorted(by: { $0.x < $1.x }) {
+            result.append(point)
+        }
+    }
+    return result
+}
+
+/// 只更新这条曲线的 path，图层数量不随数据量增长
+func updatePath(_ layer: CAShapeLayer, points: [CGPoint]) {
+    guard points.count > 1 else { layer.path = nil; return }
+    let path = UIBezierPath()
+    path.move(to: points[0])
+    for point in points.dropFirst() { path.addLine(to: point) }
+    layer.path = path.cgPath
+}
+```
+
+> 实际项目里 `points` 已经在坐标变换后传入；追加数据时只重算尾部区间，历史 path 不动。
+
+**展开见**：[iOS架构与工程实践.md](iOS架构与工程实践.md) §5.2。
+
+
 ## 6. 网络与数据：URLSession / NWListener / HTTP/1.1 / CoreData
 
 - **URLSession**：系统网络栈，适合常规 HTTPS 请求，复用代理与证书策略；
@@ -964,7 +1015,181 @@ final class IMMessageStore {
 
 > 复杂迁移（如字段改名、表拆分）要显式 MappingModel，并在测试中用旧版本 DB 验证；不能靠 `infer` 猜。
 
-## 10. 相关
+## 10. 即时通讯与弱网可用性（共用）
+
+### 10.1 即时通讯与弱网可用性
+
+**场景**：社交类 App 的消息、动态、推荐流等核心模块，需要在弱网环境下稳定可用。
+
+**即时通讯常识**：
+
+- **通道与消息是两层**：长连接 / WebSocket / TCP 只是传输通道，消息层还要有唯一 ID、序号、ACK、已读回执；连接断了不等于消息丢了，恢复后按序号补增量即可。
+- **投递语义**：业务上通常做「至少一次 + 幂等」——服务端可重发，客户端按消息 ID 去重；不要迷信「恰好一次」，那是端到端协议难题。
+- **顺序保证**：全局有序成本高且多数业务不需要，一般保证**单会话内 seq 递增**；跨会话不强序，按会话各自维护游标。
+- **消息状态**：发送中 / 已发送 / 已送达 / 已读是四段状态；本地先乐观更新保证跟手，服务端确认后收敛，失败按 ID 回滚或重试。
+- **离线与推送**：系统推送（APNs）只负责提醒和唤醒，不能当完整消息源；真正内容在连上后按 seq / 最后一条消息 ID 拉增量，避免推送 payload 截断或乱序。
+- **未读与角标**：未读数以服务端为准，多端已读要同步；本地只做增量合并和展示，别在多个页面各算一遍。
+- **弱网五件套**：心跳、重连退避、去重、离线补偿、草稿保留——目标不是「永远在线」，而是「可见、不重、不丢、失败可恢复」。
+
+**Socket 示例（脱敏伪代码，URLSessionWebSocketTask）**：
+
+```swift
+final class IMSocket: NSObject, URLSessionWebSocketDelegate {
+    private var task: URLSessionWebSocketTask?
+    private var heartbeat: Timer?
+    private var seenIDs = Set<String>()     // 按消息 ID 去重
+    private var lastSeq: Int64 = 0           // 单会话游标
+    private var retryCount = 0
+
+    func connect() {
+        let url = URL(string: "wss://example.com/im")!
+        let task = URLSession.shared.webSocketTask(with: url)
+        task.delegate = self
+        task.resume()
+        self.task = task
+        startHeartbeat()
+        receiveLoop()
+    }
+
+    private func receiveLoop() {
+        task?.receive { [weak self] result in
+            guard let self else { return }
+            switch result {
+            case .success(.string(let text)):
+                self.handle(text)
+            case .success(.data(let data)):
+                self.handle(String(decoding: data, as: UTF8.self))
+            case .failure:
+                self.reconnect()
+            }
+            self.receiveLoop()   // 递归接收，连接断开时由 reconnect 重建
+        }
+    }
+
+    private func startHeartbeat() {
+        heartbeat?.invalidate()
+        heartbeat = Timer.scheduledTimer(withTimeInterval: 25, repeats: true) { [weak self] _ in
+            self?.task?.sendPing { error in
+                if error != nil { self?.reconnect() }
+            }
+        }
+    }
+
+    private func reconnect() {
+        task?.cancel(with: .goingAway, reason: nil)
+        heartbeat?.invalidate()
+        let base = min(1 << retryCount, 60)
+        retryCount += 1
+        let delay = Double(base) * (0.8 + Double.random(in: 0...0.4))  // 指数退避 + 抖动
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            self?.connect()
+            self?.syncIncremental(sinceSeq: self?.lastSeq ?? 0)
+        }
+    }
+
+    private func handle(_ text: String) {
+        guard let msg = decodeMessage(text),
+              seenIDs.insert(msg.id).inserted else { return }  // 去重与渲染同一入口
+        guard msg.seq > lastSeq else { return }                 // 单会话内按 seq 递增
+        lastSeq = msg.seq
+        render(msg)
+    }
+
+    private func syncIncremental(sinceSeq: Int64) {
+        // 重连后按游标拉断线期间的增量，而不是从头全量拉
+        api.fetchMessages(since: sinceSeq) { [weak self] messages in
+            messages.forEach { msg in
+                guard self?.seenIDs.insert(msg.id).inserted == true else { return }
+                self?.render(msg)
+            }
+        }
+    }
+}
+```
+
+> 示例要点：心跳间隔要短于 NAT 空闲超时；`sendPing` 失败或 `receive` 报错才触发重连；重连带指数退避 + 抖动；`seenIDs` 去重和 `seq` 递增校验放在同一个入口；增量同步用服务端 seq / 最后一条消息 ID 做游标。
+
+**做法**：
+- 心跳保活 + 断线重连，维持长连接；
+- 消息按唯一 ID **去重**，避免重连后重复展示；
+- **离线补偿**——断网期间的增量在数据恢复后补齐；
+- **草稿保留**——发送失败的内容本地留存，不丢失；
+- 未读回执与角标统计形成触达闭环。
+
+**面试一句话**：把「弱网可用、失败可恢复」做成机制——心跳、重连、去重、离线补偿、草稿保留五件套，而不是靠用户重试。
+
+**详情（面试官追问时这样展开）**：
+
+- **心跳保活是怎么做的**：长连接靠「应用层心跳」维持——客户端按固定间隔（如 25–30s）发一个极小的 ping 包，服务端回 pong；连续 2–3 个周期没收到 pong 就判定连接已死，主动断开并重连。间隔要卡在运营商 NAT/防火墙的空闲超时（通常几分钟）之内，太短费电、太长会被中间设备静默掐断。App 退到后台会暂停心跳、回前台立刻补发一次探测，避免后台耗电和「假在线」。
+- **断线重连怎么做**：监听两个信号——网络状态变化和系统回调的读写失败；重连用指数退避 + 随机抖动（1s → 2s → 4s → … 加 ±20%），防止断网恢复时所有客户端同时冲上来把服务端打挂；重连后带上「最后一条消息 ID」向服务端拉增量，而不是从头全量拉。
+- **消息去重怎么落地**：服务端给每条消息全局唯一 ID，客户端用本地集合（已见 ID 集）过滤；增量回来按 ID 合并，重复的直接丢。关键是去重和渲染放在同一个入口，避免「集合里加过了但 UI 又渲染一遍」的竞态。
+- **离线补偿**：断网期间的操作记成本地待发送队列，网络恢复后按序重放；服务端按消息 ID 做幂等，客户端按 ID 去重，两侧一起保证「不丢、不重」。
+- **草稿保留**：发送失败不清空输入框，把内容落到本地草稿表（带会话 ID / 时间戳），下次进同一会话自动恢复；用户可选择重发或编辑后再发。
+- **推荐流与图文发布怎么讲**：按内容流处理——分页拉取、按 ID 增量合并去重，发布失败保留草稿重试；和本节的弱网机制是同一套思路。不主动展开推荐算法或后台接口；被追问就讲客户端如何保证「可见、不重、不丢」。
+- **消息操作与回执怎么讲**：转发 / 收藏 / 撤回 / 删除 / 引用回复都归为「带消息 ID 的状态变更」——本地先更新保证交互跟手，服务端确认后再收敛，失败按 ID 回滚或重试；已读回执、未读角标与消息统计共用同一份状态源，避免各页面各算一遍导致数字对不上。
+
+**菜单功能示例（转发 / 收藏 / 撤回 / 删除）**：
+
+```swift
+// 消息长按菜单：只给当前消息可用的动作，不做全局禁用按钮
+MessageBubble(message: message)
+    .contextMenu {
+        Button("转发") { viewModel.perform(.forward, for: message) }
+        Button(message.favorite ? "取消收藏" : "收藏") {
+            viewModel.perform(.favorite, for: message)
+        }
+        if message.senderID == currentUserID, viewModel.canRecall(message) {
+            Button(role: .destructive) { viewModel.perform(.recall, for: message) }
+        }
+        Button(role: .destructive) { viewModel.perform(.delete, for: message) }
+    }
+```
+
+```swift
+func perform(_ action: MessageAction, for message: Message) async {
+    applyOptimistically(action, messageID: message.id)   // 本地先更新，交互跟手
+    do {
+        try await api.messageAction(action, messageID: message.id)
+        reconcile(messageID: message.id)                 // 服务端确认后收敛
+    } catch {
+        rollback(messageID: message.id)                  // 失败按 ID 回滚
+        presentRetry(action, messageID: message.id)
+    }
+}
+```
+
+| 动作 | 客户端语义 | 服务端语义 |
+|---|---|---|
+| 转发 | 选择目标会话，发送一条**新消息**（新 ID），引用原消息摘要 | 生成新消息 ID，不修改原消息 |
+| 收藏 | 切换 `favorite` 标记，本地先变 UI | 按消息 ID 持久化收藏状态，多端同步 |
+| 撤回 | 仅自己的消息且在时间窗内可点 | 按消息 ID 下发撤回事件，所有端把原消息替换为「已撤回」占位 |
+| 删除 | 区分「删除本地记录」和「删除所有端」 | 按消息 ID 记删除状态或墓碑，配合 seq 同步 |
+
+**要点**：四个动作都归为「带消息 ID 的状态变更」，本地乐观更新 + 服务端确认 / 回滚；撤回不是本地删一行，所有端按 ID 同步；删除要讲清「仅本地」还是「所有端」；转发生成新 ID，不复用原消息 ID。
+
+
+---
+
+### 10.2 行情 / 数据推送
+
+**场景**：金融行情类页面，首屏不能空白，数据要实时。
+
+**做法**：
+- 冷启动先读**本地快照**渲染首屏，再由 Socket 增量推送刷新；
+- 把轮询改成推送，配合心跳、重连、增量合并；
+- 避免首屏空白和重复全量请求。
+
+**面试一句话**：首屏快照解决「快」，Socket 增量推送解决「准」，两者组合避免空白与重复请求。
+
+**详情（面试官追问时这样展开）**：
+
+- **本地快照怎么做**：把上一次拉到的行情列表序列化到本地（DB / 文件），冷启动先读出来直接渲染首屏，同时发起网络订阅；快照带时间戳，界面上标注数据时间，等增量数据到位后再校正，避免「先白屏再突兀跳变」。
+- **轮询改推送怎么改**：原来是定时全量拉，改成建立 Socket 订阅后由服务端推增量（只推变化字段）；客户端按标的 ID 做增量合并，只更新变化的 cell，不整表刷新。推送通道自己也要心跳 + 重连，重连后按快照版本号补齐断线期间的增量。
+- **怎么避免重复全量请求**：首屏快照命中就不再发全量请求，只订阅差异；只有快照过期或版本不兼容时才回退到全量拉取。
+
+---
+
+## 11. 相关
 
 - [简历条目-详细内容速查](../简历条目-详细内容速查.md)
 - [面试题库](../../jobs/面试题库-中英双语.md)

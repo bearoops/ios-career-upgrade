@@ -302,7 +302,7 @@ func redactedID(_ id: String, head: Int, tail: Int) -&gt; String {
 <hr>
 <ul>
 <li><strong>Design Token 怎么分层</strong>：语义色按用途命名而不是按色值命名；字体分别给 SwiftUI 与 UIKit 一套入口，业务只用 <code>.dynamicFont(...)</code> 这样的修饰器；尺寸常量集中管理。新增页面先选 Token，不允许直接写字面量，视觉改一处全量生效。</li>
-<li><strong>多语言与字体缩放怎么贯通</strong>：文案 key 按 <code>&lt;模块&gt;.&lt;键&gt;</code> 组织，模块映射到语言包页面；内置语言包 + 在线更新地址让文案不发版也能修正。语言变化通过消息中心通知到全局状态，Native 立即刷新；字体缩放写入持久化配置，同时同步给 H5，保证原生页和 WebView 里的字号一起变。</li>
+<li><strong>多语言与字体缩放怎么贯通</strong>：项目里由设计系统统一配置，Native 与 H5 共用语言 / 字号设置；文案 key、App 内切换、语言包兜底和动态字体适配见 <a href="详情-iOS架构与工程实践.html#arch-s5-1">iOS架构与工程实践.md</a> §5.1。</li>
 </ul>
 <h2 id="life-s5">5. 推送、角标与点击通知到 H5</h2>
 <p><strong>场景</strong>：App 要接收系统推送、维护应用图标角标，并在用户点击通知后把页面带到对应的 H5 内容（如通知中心）；冷启动或未登录时点击也不能丢。</p>
