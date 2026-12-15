@@ -221,6 +221,22 @@ final class HealthBLECentral: NSObject, CBCentralManagerDelegate, CBPeripheralDe
 <p><strong>面试一句话</strong>：「配网不是一个写特征就结束，而是认证 → 加密下发凭据 → 设备侧确认 → 目标网络内重新发现的闭环；密码不明文、不落日志，用 nonce 防重放，再把 2.4GHz / 隐藏 SSID / 门户认证这些失败分支讲清楚。」</p>
 <h3 id="early-s6-2">6.2 设备 MFi 常识</h3>
 <p><strong>MFi 是什么</strong>：Apple 的 Made for iPhone / iPad 认证体系。外设要走 iAP2 协议与 iPhone 通信，需要加入计划、通过认证，并在硬件里使用 Apple 认证芯片；App 侧再用 <code>ExternalAccessory</code> 框架建立会话。它和普通 BLE GATT 自定义协议不是一回事。</p>
+<p><strong>连接建立的完整链路（系统层）</strong>：<code>ExternalAccessory</code> 不是直接操作蓝牙 / USB 的底层接口，而是建立在认证配件与 iAP2 协议之上，由系统守护进程 <code>externalaccessoryd</code> 居中协调：</p>
+<ol>
+<li><strong>配件接入与系统识别</strong>：配件经 Lightning / USB-C 或蓝牙（需支持 iAP2 over Bluetooth）接入，<code>externalaccessoryd</code> 检测配件、读取 MFi 认证信息，固件通过 iAP2 上报支持的 <code>protocolString</code>；</li>
+<li><strong>App 声明协议</strong>：Info.plist 的 <code>UISupportedExternalAccessoryProtocols</code> 声明要通信的协议字符串，这是<strong>双向匹配</strong>——配件上报的协议与 App 声明的协议有交集，系统才把该配件分配给这个 App；</li>
+<li><strong>发现配件</strong>：<code>EAAccessoryManager.shared()</code> 注册本地通知（<code>registerForLocalNotifications()</code>）、监听 <code>EAAccessoryDidConnect</code> / <code>EAAccessoryDidDisconnect</code>，从 <code>connectedAccessories</code> 取已连接配件；<code>EAAccessory</code> 提供名称、制造商、型号、序列号、固件版本和 <code>protocolStrings</code>，按这些元数据筛选；</li>
+<li><strong>建立会话</strong>：用匹配的协议字符串创建 <code>EASession</code>，打开 <code>inputStream</code> / <code>outputStream</code>；</li>
+<li><strong>数据收发</strong>：两个流是标准 <code>InputStream</code> / <code>OutputStream</code>，设 delegate 或调度到 RunLoop 按字节流读写；框架只负责管道、不解析内容，数据格式由配件厂商协议定义。</li>
+</ol>
+<p><strong>关键约束与坑</strong>：</p>
+<ul>
+<li><strong>MFi 是硬门槛</strong>：未认证配件过不了 <code>externalaccessoryd</code> 识别，<code>connectedAccessories</code> 里根本不出现，无法绕过；</li>
+<li><strong>协议字符串精确匹配</strong>：App 声明与固件上报的 <code>protocolString</code> 必须完全一致（大小写敏感），否则系统不建立关联；</li>
+<li><strong>会话独占</strong>：同一配件同一时间只能有一个 <code>EASession</code>，被别的 App 占用时创建失败；App 切后台会话可能被系统回收，要监听 <code>EAAccessoryDidDisconnect</code> 处理重连；</li>
+<li><strong>蓝牙配件额外要求</strong>：Info.plist 的 <code>UIBackgroundModes</code> 要包含 <code>external-accessory</code>；可用 <code>EAAccessoryManager.showBluetoothAccessoryPicker</code> 弹系统配件选择器辅助配对，但仅对已认证的 iAP2 蓝牙配件有效；</li>
+<li><strong>模拟器不支持</strong>：<code>ExternalAccessory</code> 在 iOS 模拟器上不可用，必须真机验证。</li>
+</ul>
 <table><thead><tr><th>维度</th><th>MFi / iAP2</th><th>普通 BLE GATT</th></tr></thead><tbody>
 <tr><td>认证</td><td>硬件需认证芯片与认证流程</td><td>不需要 Apple 认证</td></tr>
 <tr><td>App 框架</td><td><code>ExternalAccessory</code> + <code>EAAccessory</code> / <code>EASession</code></td><td><code>CoreBluetooth</code></td></tr>
@@ -325,6 +341,17 @@ final class MFiSessionController: NSObject, StreamDelegate, EAAccessoryDelegate 
 <blockquote><p>示例要点：协议名不匹配就发现不到 accessory；<code>EASession</code> 的 stream 是字节流，要自己做帧切分和半包缓冲；写缓冲满时不能丢数据，要等 <code>hasSpaceAvailable</code> 续写；断连通过 <code>EAAccessoryDelegate</code> 收，不要靠轮询。</p></blockquote>
 <p><strong>边界</strong>：不要把一个普通 BLE 设备说成「做了 MFi」；MFi 的关键在硬件认证与 iAP2 会话，不在 App 里写了个蓝牙协议。面试按「MFi 用 ExternalAccessory + 协议字符串 + 认证芯片；普通 BLE 用 CoreBluetooth + GATT UUID」区分讲。</p>
 <p><strong>面试一句话</strong>：「MFi 是 Apple 的外设认证体系，硬件要有认证芯片，App 用 ExternalAccessory 和协议字符串建 EASession；普通 BLE 自定义 GATT 不需要认证。两者别混，协议名不匹配、认证芯片异常、后台模式没配是常见坑。」</p>
+<p><strong>追问：为什么 <code>manager.connectedAccessories</code> 不是空的？</strong>（这是和 CoreBluetooth 最本质的区别）<br>A：这个列表是 App <strong>向系统查</strong>的，不是 App <strong>扫</strong>出来的——所以 App 一启动直接读就有值，不需要任何扫描动作。非空要同时满足三层：</p>
+<ol>
+<li><strong>物理层已连接</strong>：配件经 Lightning / USB-C 或蓝牙（iAP2 over Bluetooth）接入，系统识别到了；</li>
+<li><strong>系统层已认证建链</strong>：守护进程 <code>externalaccessoryd</code> 验证 MFi 认证、与配件建立 iAP2 会话，把它登记进系统维护的配件表，这步完全在系统层、App 不参与；</li>
+<li><strong>协议有交集</strong>：配件上报的 <code>protocolString</code> 与 App 的 <code>UISupportedExternalAccessoryProtocols</code> 至少匹配一个，系统才判定「该分给这个 App」，放进这个 App 可见的列表。</li>
+</ol>
+<p>两个加分点：</p>
+<ul>
+<li><code>registerForLocalNotifications()</code> 只订阅后续连接/断开通知，<strong>不决定列表是否为空</strong>——不注册，已连接的配件照样在列表里，别把「注册通知」和「拿到列表」混为一谈；</li>
+<li>空列表<strong>最常栽在第 3 条</strong>：配件连着、MFi 也过了，但 App 没声明匹配协议（或大小写不一致），系统按协议过滤后对该 App 不可见。排查顺序是「没物理连接/在模拟器 → 配件未过 MFi → 协议字符串不匹配」，别笼统说蓝牙问题。</li>
+</ul>
 <hr>
 
 <h2 id="early-s7">7. 高频追问与答案</h2>
