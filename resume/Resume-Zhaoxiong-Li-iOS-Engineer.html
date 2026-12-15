@@ -82,7 +82,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <li>Delivered the <a href="details/详情-人寿App实践.html#life-s3">full authentication flow</a>: login, registration, password reset, <strong><a href="details/详情-人寿App实践.html#life-s2">SSO</a></strong>, <a href="details/详情-人寿App实践.html#life-s2-2">Face ID / Touch ID</a>, masked-format ID fields, image and SMS CAPTCHA with voice readout.</li>
 <li>Built <a href="details/详情-人寿App实践.html#life-s2-1">login-form validation</a> with a lightweight schema: required and email checks, all field-level errors resolved before submit and shown inline; invalid input blocks the request, and failures refresh CAPTCHA and clear the field.</li>
 <li>Architected the <a href="details/详情-人寿App实践.html#life-s1">network layer</a> around a single <code>APIService</code> entry with BaseAPIRepo / Request / Response tiers and unified error-code mapping across <strong>20+ business APIs</strong>.</li>
-<li>Implemented <strong><a href="details/详情-Hybrid与网络层.html#hybrid-s1">25+ JSBridge capabilities</a></strong> (app info, logout, font scaling, localization, permissions, contacts, offline-package metadata, PDF opening, native navigation, sharing, dialogs, MFA, file upload, logging) with whitelist-based authorization and parameter validation; passed the security review.</li>
+<li>Implemented <strong><a href="details/详情-Hybrid与网络层.html#hybrid-s1">25+ JSBridge capabilities</a></strong> (app info, logout, font scaling, localization, permissions, contacts, offline-package metadata, PDF opening, native navigation, sharing, dialogs, <a href="details/详情-人寿App实践.html#life-s2-3">MFA</a>, file upload, logging) with whitelist-based authorization and parameter validation; passed the security review.</li>
 <li>Secured <a href="details/详情-Hybrid与网络层.html#hybrid-s2">offline-bundle downloads</a> in a native-only path: RSA-OAEP key exchange, double AES-CTR decryption and RSA signature verification before extraction. This path does not go through JSBridge.</li>
 <li>Established the <a href="details/详情-人寿App实践.html#life-s4">SwiftUI design system</a> and shared components — unified dialogs and global loading — reused by subsequent business pages.</li>
 <li>Integrated <a href="details/详情-人寿App实践.html#life-s5">push registration and badge sync</a> (<code>setBadgeCount</code> on iOS 17+, <code>applicationIconBadgeNumber</code> below); notification taps routed to the matching H5 notice-center page by payload, queued until login when needed, and forwarded to the page through the bridge.</li>
@@ -116,7 +116,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <h3>Jinyuanzhi Technology — Front-End / Mini Program / iOS Engineer</h3>
 <p><strong>Sep 2014 – Aug 2017 ｜ Shenzhen</strong></p>
 <ul>
-<li>Designed iOS architecture and core features; defined a complete Bluetooth LE device communication protocol with the hardware team, solving scanning / filtering, characteristic-ID discovery and OTA firmware upgrades.</li>
+<li>Designed iOS architecture and core features; defined a complete <a href="details/详情-早期项目经历.html#early-s6">Bluetooth LE device communication protocol</a> with the hardware team, solving scanning / filtering, characteristic-ID discovery and OTA firmware upgrades.</li>
 <li>Independently delivered the "Ami" merchant after-sales <a href="details/详情-早期项目经历.html#early-s5">mini program</a> and the "Shuoyan" utility with a custom BLE protocol.</li>
 </ul>
 <h2>Open Source</h2>

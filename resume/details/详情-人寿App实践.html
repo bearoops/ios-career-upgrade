@@ -49,7 +49,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html" style="color:var(--accent);font-weight:600">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-life">人寿 App 实践</a></summary><div class="toc-group"><a href="#life-s1">1. 人寿 App 网络层</a><a href="#life-s2">2. 登录认证与 SSO</a><a class="sub" href="#life-s2-1">2.1 表单校验方案：轻量 schema</a><a class="sub" href="#life-s2-2">2.2 生物识别：本地授权与 FIDO 闭环</a><a href="#life-s3">3. 掩码输入控件与脱敏标识符</a><a href="#life-s4">4. SwiftUI 设计系统</a><a href="#life-s5">5. 推送、角标与点击通知到 H5</a><a href="#life-s6">6. 通用链接</a><a class="sub" href="#life-s6-1">6.1 通用链接常识</a><a class="sub" href="#life-s6-2">6.2 项目里的实现</a></div></details>
+<details open><summary><a href="#doc-life">人寿 App 实践</a></summary><div class="toc-group"><a href="#life-s1">1. 人寿 App 网络层</a><a href="#life-s2">2. 登录认证与 SSO</a><a class="sub" href="#life-s2-1">2.1 表单校验方案：轻量 schema</a><a class="sub" href="#life-s2-2">2.2 生物识别：本地授权与 FIDO 闭环</a><a class="sub" href="#life-s2-3">2.3 MFA：多因素认证与风险联动</a><a href="#life-s3">3. 掩码输入控件与脱敏标识符</a><a href="#life-s4">4. SwiftUI 设计系统</a><a href="#life-s5">5. 推送、角标与点击通知到 H5</a><a href="#life-s6">6. 通用链接</a><a class="sub" href="#life-s6-1">6.1 通用链接常识</a><a class="sub" href="#life-s6-2">6.2 项目里的实现</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-life"><h1>人寿 App 实践</h1><blockquote><p>本页从「iOS 架构与工程实践」中拆出人寿 App 相关实现，按网络层 → 登录 → UI → 推送 → 通用链接组织。内容已脱敏；通用架构主题见 <a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a>。</p></blockquote>
@@ -160,6 +160,28 @@ context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "验证身�
     guard ok else { /* 按 LAError 分支处理取消 / 锁定 */ return }
     // 用已解锁的私钥对服务端挑战签名，交给服务端验签
 }</code></pre>
+<h3 id="life-s2-3">2.3 MFA：多因素认证与风险联动</h3>
+<p><strong>常识</strong>：</p>
+<ul>
+<li><strong>MFA 是「两类不同因素」</strong>：知识因素（密码 / PIN）、持有因素（设备 / 动态口令 / 硬件密钥）、生物因素（Face ID / 指纹）；密码 + 另一个密码不算 MFA。</li>
+<li><strong>常见第二因素</strong>：短信验证码（覆盖广但容易被拦截 / 社工）、TOTP 动态口令（离线可算、需时钟同步）、推送确认（体验好但要防误触与钓鱼）、FIDO / WebAuthn（抗钓鱼最强，依赖设备与服务端支持）。</li>
+<li><strong>服务端才是裁决方</strong>：App 只负责采集与展示，MFA 是否通过由服务端验证一次性 token；客户端不能拿「Face ID 成功」直接当 MFA 结果。</li>
+<li><strong>风险联动</strong>：登录、改绑设备、支付、查看敏感信息等按风险分级，低风险静默、高风险 step-up；同一个会话里验证过一次不代表所有操作都免验证。</li>
+</ul>
+<p><strong>典型链路</strong>：</p>
+<pre><code>业务请求 → 服务端返回 mfaRequired + challengeId
+  → H5 通过 JSBridge 调起原生 MFA 页面
+  → 原生完成本地生物识别 / 设备密钥签名，向服务端换取一次性 token
+  → H5 带 token 重新提交业务请求
+  → 服务端验证 token、绑定业务意图、单次消费后失效</code></pre>
+<p><strong>客户端注意点</strong>：</p>
+<ul>
+<li>JSBridge 里的 MFA 是<strong>敏感能力</strong>：走白名单 + 参数校验 + 明确授权，不能把 token / 验证码写进日志或回传给任意页面；</li>
+<li>token 短 TTL、单次使用、绑定业务意图（转账 / 改绑 / 登录），避免被截后复用；</li>
+<li>处理取消、超时、锁定、网络中断与重试：取消要明确回调错误码，不能静默挂住；</li>
+<li>保留备用路径（备用码 / 人工客服 / 设备解冻），但备用路径同样要有审计与限流。</li>
+</ul>
+<p><strong>面试一句话</strong>：「MFA 的关键是因素类型要不同、服务端验一次性 token、按风险 step-up；客户端只负责安全采集和桥接调用，不能把本地生物识别成功直接当成认证通过，也不能让 token 脱离业务意图复用。」</p>
 <h2 id="life-s3">3. 掩码输入控件与脱敏标识符</h2>
 <p><strong>掩码输入控件与脱敏 ID 是两件不同的事</strong>，做法完全不同——一个是输入侧，一个是输出侧，面试不要混着讲。</p>
 <table><thead><tr><th>类别</th><th>语境</th><th>含义</th><th>典型形态</th></tr></thead><tbody><tr><td>① 掩码格式输入控件</td><td>iOS 自定义输入控件</td><td>通过<strong>输入掩码（Mask）</strong>强制用户按指定格式录入 ID</td><td><code>mask = "000-00-0000"</code>：只接受 9 位数字、中间用连字符分隔；本项目用 <code>XXX-XX-XXXX</code></td></tr><tr><td>② 脱敏标识符</td><td>API 设计、数据安全</td><td>一个<strong>已脱敏的 ID 字符串</strong>，在不暴露真实 ID 的前提下引用某条记录</td><td>Hapi Cloud 的证件字段 <code>7709yyuFUFU98OP</code>；SAP 支付卡脱敏 ID 如 <code>99341*********77</code></td></tr></tbody></table>

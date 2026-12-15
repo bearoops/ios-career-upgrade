@@ -66,7 +66,7 @@ a:hover{color:var(--accent)}
 <ul>
 <li><strong>细粒度鉴权</strong>：离线鉴权包按 group / module / page 三级授权 action，在线页按 domain / path 授权；鉴权包更新后自动刷新，未授权直接回错误码；</li>
 <li>日志对 <code>password / token / idCard / secret</code> 等敏感键替换为 <code>***</code>，长值截断，避免敏感数据落日志；</li>
-<li>敏感能力（文件上传、通讯录、MFA 等）再叠加权限校验与用户授权；</li>
+<li>敏感能力（文件上传、通讯录、MFA 等，MFA 见 <a href="详情-人寿App实践.html#life-s2-3">人寿App实践.md</a> §2.3）再叠加权限校验与用户授权；</li>
 </ul>
 <blockquote><p>边界：离线包下载安全（密钥交换、双层解密、验签）属于<strong>离线包链路</strong>，不是 JSBridge 能力，详见 §2。</p></blockquote>
 <p><strong>能力范围</strong>：25+ 项——App 信息、登出、字体缩放、多语言、权限、通讯录、离线包信息、PDF 打开、原生跳转、分享、弹窗、MFA、文件上传、日志等。</p>
