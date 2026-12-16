@@ -179,7 +179,7 @@ a:hover{color:var(--accent)}
 <p><strong>而「预生成圆角位图」做的是 ② 绘制</strong>——CPU 用 Core Graphics 把「裁切 + 图片」画成一张静态位图，跟 GPU 每帧合成完全无关。</p>
 <p>两者的关系是<strong>替代</strong>，不是同一件事：</p>
 <blockquote><p>用一次性的 CPU 绘制（②），把原本每帧都要做的 GPU 离屏（③）消掉。</p></blockquote>
-<p>所以准确的说法是「预生成位图并缓存」，而不是「预渲染」——后者容易被理解成「提前跑一遍离屏渲染」，方向就错了。</p>
+<p>所以准确的说法是「预生成位图并缓存」，不要叫成「提前跑一遍离屏渲染」——那样容易被理解成主动触发一次离屏渲染，方向就错了。</p>
 <p><strong>顺带纠正一个常见误解</strong>：<code>UIImage</code> 不等于「已渲染的位图」。它只是图像数据的容器：</p>
 <ul>
 <li><code>UIImage(named:)</code> / <code>contentsOfFile:</code> 拿到的通常是<strong>压缩数据</strong>，解码延迟到第一次访问像素（所以列表首次滚动掉帧，掉的就是解码）；</li>

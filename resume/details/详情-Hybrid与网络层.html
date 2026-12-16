@@ -49,7 +49,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html" style="color:var(--accent);font-weight:600">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-hybrid">Hybrid 与网络层</a></summary><div class="toc-group"><a class="" href="#hybrid-s1">1. Hybrid 容器与 JSAPI 桥接</a><a class="sub" href="#hybrid-s1-1">1.1 调用链：一次 JSAPI 调用怎么走完</a><a class="sub" href="#hybrid-s1-2">1.2 安全边界</a><a class="sub" href="#hybrid-s1-3">1.3 三端 JSAPI 契约统一</a><a class="" href="#hybrid-s2">2. 离线包多版本管理</a><a class="" href="#hybrid-s3">3. 预加载、预渲染与四态开关</a><a class="" href="#hybrid-s4">4. 白屏检测与 H5 性能数据</a><a class="sub" href="#hybrid-s4-1">4.1 离线包里 JS 怎么拆：单包 vs 按功能分包</a><a class="" href="#hybrid-s5">5. WebView 请求鉴权注入</a><a class="sub" href="#hybrid-s5-1">5.1 Web Token 管理 SDK</a><a class="" href="#hybrid-s6">6. JS SDK 客户端设计（H5 侧）</a><a class="" href="#hybrid-s7">7. 系统分享：文本 / 图片 / 链接与指定渠道</a><a class="" href="#hybrid-s8">8. 大文件流式传输到 WebView</a><a class="" href="#hybrid-s9">9. 容器转场动画与返回手势</a><a class="sub" href="#hybrid-s9-1">9.1 常识</a><a class="sub" href="#hybrid-s9-2">9.2 项目实现</a><a class="" href="#hybrid-s10">相关</a></div></details>
+<details open><summary><a href="#doc-hybrid">Hybrid 与网络层</a></summary><div class="toc-group"><a class="" href="#hybrid-s1">1. Hybrid 容器与 JSAPI 桥接</a><a class="sub" href="#hybrid-s1-1">1.1 调用链：一次 JSAPI 调用怎么走完</a><a class="sub" href="#hybrid-s1-2">1.2 安全边界</a><a class="sub" href="#hybrid-s1-3">1.3 三端 JSAPI 契约统一</a><a class="" href="#hybrid-s2">2. 离线包多版本管理</a><a class="" href="#hybrid-s3">3. 预加载与四态开关</a><a class="" href="#hybrid-s4">4. 白屏检测与 H5 性能数据</a><a class="sub" href="#hybrid-s4-1">4.1 离线包里 JS 怎么拆：单包 vs 按功能分包</a><a class="" href="#hybrid-s5">5. WebView 请求鉴权注入</a><a class="sub" href="#hybrid-s5-1">5.1 Web Token 管理 SDK</a><a class="" href="#hybrid-s6">6. JS SDK 客户端设计（H5 侧）</a><a class="" href="#hybrid-s7">7. 系统分享：文本 / 图片 / 链接与指定渠道</a><a class="" href="#hybrid-s8">8. 大文件流式传输到 WebView</a><a class="" href="#hybrid-s9">9. 容器转场动画与返回手势</a><a class="sub" href="#hybrid-s9-1">9.1 常识</a><a class="sub" href="#hybrid-s9-2">9.2 项目实现</a><a class="" href="#hybrid-s10">相关</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-hybrid"><h1>Hybrid 与网络层</h1><blockquote><p>说明：本文件从过往金融 / 人寿类 App 工作经历中提炼<strong>面试可讲的技术要点</strong>，已脱敏——不含客户名称、内部仓库名、内部文档路径与业务接口细节。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用。</p></blockquote>
@@ -133,6 +133,7 @@ final class CustomTarget: NSObject {
 <li><strong>回滚</strong>：按整套版本回退到上一版 old 快照，<strong>不做单个 module 回滚</strong>；old 至少保留一套完整回退点，避免混搭版本；</li>
 <li>附加处理：版本兼容（包版本 vs Native API 版本）、完整性校验（签名 / 哈希）；拆分后单包不大，<strong>不做断点续传</strong>，弱网失败直接重下缺失 module。</li>
 </ul>
+<p><strong>首屏与后续页的区别</strong>：预加载发生在启动 / 空闲阶段，<strong>不能缩短第一个页面的首屏时间</strong>——首屏仍要冷启动；收益出现在后续页面打开时：直接复用已预热的 WebView，省掉 WebView 初始化与公共资源的本地读取 / 解析编译。</p>
 <p><strong>详情（面试官追问时这样展开）</strong>：</p>
 <ul>
 <li><strong>请求拦截怎么命中本地资源</strong>：自定义 <code>WKURLSchemeHandler</code> 或 <code>URLProtocol</code> 拦截 WebView 请求，把 URL 归一化后按「域名 + 路径」去当前生效的 cur 版本目录里找资源；命中直接返回本地 data 和对应 MIME，未命中才 <code>continue</code> 走网络。</li>
@@ -145,18 +146,34 @@ final class CustomTarget: NSObject {
 <li><strong>下载安全怎么保证（密钥交换 → 双层解密 → 验签）</strong>：拉元信息时把本地 AES 密钥用服务端公钥按 RSA-OAEP 加密上传，同时带当前公钥版本与支持的版本列表；服务端为新包返回<strong>包级加密密钥、签名和公钥版本</strong>。下载完 zip 后，先用本地 AES 密钥以 CTR 模式解出包级密钥（数据前段是 IV），再用包级密钥同样方式解出 zip 内容；随后按包携带的公钥版本取本地公钥，用 RSA-PKCS1v15/SHA-256 验证解密后字节的签名。验签通过才把明文 zip 落盘并进入解压；失败则标记解密失败、删除密文文件，走重下。密钥与验签全在原生完成，不经过 JS 桥。</li>
 </ul>
 <hr>
-<h2 id="hybrid-s3">3. 预加载、预渲染与四态开关</h2>
-<ul>
-<li>场景：WebView 初始化和页面渲染是首屏热点，单纯「提前建一个 WebView」不够，还要能根据页面配置决定用不用。</li>
-<li>做法：启动阶段按 host 匹配预加载器，提前创建在线 / 离线 WebView 并加载；打开页面时复用已预热实例，取出后立刻再预热下一个；另有预渲染缓存，命中即取、取出即删；总开关四态（关 / 开 / 强制全关 / 强制全开）与页面子开关共同裁决。</li>
-</ul>
+<h2 id="hybrid-s3">3. 预加载与四态开关</h2>
+<p><strong>场景</strong>：首个 WebView 仍要冷启动，预加载无法加快首屏；它主要让<strong>后续页面</strong>打开更快。但也不能所有页面无条件预热，要能按总开关和页面配置决定用不用。</p>
+<p><strong>预加载的两个阶段</strong>：</p>
+<table><thead><tr><th>阶段</th><th>做什么</th><th>关键点</th></tr></thead><tbody>
+<tr><td><strong>执行阶段</strong>（预热）</td><td>启动 / 空闲时按 host 匹配预加载器，传入在线地址与离线包信息，按加载类型提前创建 WebView 并加载页面 / 公共资源</td><td>把 WebView 初始化、离线公共资源本地读取、JS 解析编译前移，供后续页面使用；由开关裁决是否执行</td></tr>
+<tr><td><strong>使用阶段</strong>（复用）</td><td>后续页面打开时先检查预加载状态；只有预热成功的 WebView 才取出来，Native 只把 hash 替换为目标页面路由，<strong>业务 JS 由 Vue 路由负责加载</strong></td><td>状态不是「成功」（未预热 / 失败 / 已消费）就回退普通 WebView 正常加载；预热实例一次性消费，取走后立即触发下一轮预热</td></tr>
+</tbody></table>
+<p><strong>加载内容按阶段区分（最容易混）</strong>：</p>
+<table><thead><tr><th>阶段</th><th>谁发起</th><th>WebView 加载什么</th><th>目的</th><th>用户是否看见</th></tr></thead><tbody>
+<tr><td><strong>执行阶段</strong>（预热）</td><td>启动 / 空闲时的预加载器</td><td>按加载类型先建 WebView 并加载入口；离线模块加载 <code>common.js</code> 与公共 CSS，完成 WebView 初始化与公共代码解析编译</td><td>把公共成本前移</td><td>后台执行，用户看不见</td></tr>
+<tr><td><strong>使用阶段</strong>（复用）</td><td>页面打开时的业务调用</td><td><strong>先检查预加载状态</strong>：成功才取预热 WebView，Native 替换 hash 到目标路由，<strong>Vue 路由据此加载对应 <code>business.js</code></strong></td><td>只付当前页业务代码成本</td><td>用户可见，落到目标页面；非成功状态回退普通加载</td></tr>
+</tbody></table>
+<blockquote><p>同一个 WebView 会经历两次「加载」：预热时加载公共内容，复用时 Native 只替换 hash，<strong>由网页 / Vue 路由加载对应业务 JS</strong>。且<strong>只有预热状态为成功</strong>才走「替换 hash → Vue 加载 <code>business.js</code>」这条路径；其它状态全部回退普通加载网页方式，不能假定拿到 WebView 就一定能复用。</p></blockquote>
+<p><strong>加载文件说明</strong>：</p>
+<table><thead><tr><th>加载类型</th><th>内容来源</th><th>适用场景</th></tr></thead><tbody>
+<tr><td><strong>网络请求</strong></td><td>在线 URL，走 WebView 正常网络加载</td><td>在线页面</td></tr>
+<tr><td><strong>HTML 模板</strong></td><td>本地拼装的 HTML 字符串</td><td>简单本地页 / 错误页等无需完整离线包的场景</td></tr>
+<tr><td><strong>模块文件</strong></td><td>用 group / module / page 定位当前生效版本目录里的本地文件，Native 按域名 + 路径返回数据与 MIME；预热加载 <code>common.js</code>，具体页面打开时再加载该页的 <code>business.js</code></td><td>离线包页面</td></tr>
+</tbody></table>
+<blockquote><p>离线模块必须按 group / module / page 走本地文件加载，不能当普通 URL 请求；预热与复用都按同一加载类型处理，避免拿错资源或串登录态。</p></blockquote>
 <p><strong>详情（面试官追问时这样展开）</strong>：</p>
 <ul>
-<li><strong>预加载和预渲染怎么选</strong>：预加载是提前创建 WebView 并完成页面加载，解决初始化耗时；预渲染是提前把页面渲染好放缓存，解决首帧耗时。两者都是「一次性消费」——取走后缓存即失效，并马上补预热下一个，避免同一实例被重复使用导致状态污染。</li>
-<li><strong>离线网页预加载省的是什么</strong>：本地离线包打开时<strong>没有请求网络资源的时间</strong>，所以预加载不是「省 HTTP 往返」，而是提前完成 WebView 初始化与公共资源（vendor / common JS / CSS）的<strong>本地读取、解析与编译</strong>；打开时复用已预热实例，把这部分时间前移。</li>
-<li><strong>打开离线包时的判断链</strong>：先判断同 group 版本是否配套，再判断目标 module <strong>下载并验签是否成功</strong>，最后判断<strong>离线网页预加载是否完成</strong>。下载 / 验签是硬前提，没好就按 module 补下并转圈；预加载只是优化，没预热好就退回普通 WebView 正常打开，不阻塞渲染。</li>
+<li><strong>执行阶段具体做了什么</strong>：按 host 维护预加载器，初始化时传入在线地址与离线包信息；提前创建 WebView 并加载页面 / 公共资源（vendor / common JS / CSS），把本地读取、解析编译和 WebView 初始化前移；同一 host 的多个页面共享预热实例最经济，跨域名复用会带错登录态和缓存，所以按 host 隔离。</li>
+<li><strong>使用阶段怎么取，先看预加载状态</strong>：后续页面打开时，只有预加载状态为<strong>成功</strong>的 WebView 才进入复用分支——取出预热实例，Native 把 hash 替换成目标页面路由；<strong>网页里的 Vue 路由监听到 hash 变化后，才去加载对应的 <code>business.js</code></strong>（Native 不直接加载业务 JS，不替换就停在预热入口页）。未预热、预热失败、已消费或开关关闭，都回退普通 WebView 正常加载网页，不阻塞首屏。预热实例一次性消费，取走后立即补预热下一个，避免同一实例被重复使用导致状态污染。</li>
+<li><strong>加载文件怎么分工，别把阶段搞混</strong>：预热阶段由 Native 加载各页面共用的 <code>common.js</code>（vendor / common JS / CSS 等公共产物），提前完成 WebView 初始化与公共代码解析编译；具体页面打开时，<strong>只有预热成功</strong>才取已预热 WebView，由 Native 替换 hash 到目标路由，<strong>网页 / Vue 路由再去加载该页的 <code>business.js</code></strong>（按页面 / 路由拆分）；否则走普通加载。公共成本在后台前移，业务代码只在用户可见阶段由页面自己加载，避免预热阶段把所有业务代码都解析一遍。</li>
+<li><strong>为什么不是「提前渲染页面」</strong>：预加载做的是<strong>提前创建 WebView 并完成加载</strong>，不是把页面渲染结果截成缓存；离线包场景打开时没有 HTTP 往返可省，省的是 WebView 初始化与公共资源的本地读取 / 解析编译时间。</li>
+<li><strong>打开离线包时的判断链</strong>：先判断同 group 版本是否配套，再判断目标 module <strong>下载并验签是否成功</strong>，最后判断<strong>离线网页预加载是否完成</strong>。下载 / 验签是硬前提，没好就按 module 补下并转圈；预加载只是优化，没预热好就退回普通 WebView。</li>
 <li><strong>四态开关怎么裁决</strong>：强制全开 / 强制全关直接短路，忽略页面子开关；普通开 / 关下，页面子开关有明确值就听子开关，未设置才继承总开关；未初始化默认「关」，未知枚举值按安全侧不预加载。运行期改总开关只影响下一次「是否复用」，不影响已产出的预热产物——所以它能紧急止血，但不是撤销预热。</li>
-<li><strong>为什么按 host 匹配</strong>：同一域名下的多个页面共享一个预热实例最经济；跨域名复用会带错登录态和缓存，所以按 host 找预加载器，而不是全局共用一个。</li>
 </ul>
 <hr>
 <h2 id="hybrid-s4">4. 白屏检测与 H5 性能数据</h2>
@@ -171,7 +188,7 @@ final class CustomTarget: NSObject {
 <li><strong>性能数据落盘怎么做</strong>：同一天多次上报追加到同一个 JSON 文件，用串行队列 + 文件句柄在末尾插入，避免整文件反复重写；文件损坏时回退重建；App 生命周期内只做一次 7 天过期清理。导出时拷到临时文件再分享，避免暴露沙箱路径。</li>
 </ul>
 <h3 id="hybrid-s4-1">4.1 离线包里 JS 怎么拆：单包 vs 按功能分包</h3>
-<p><strong>前提先摆正</strong>：命中离线包后<strong>不走 HTTP</strong>。<code>WKURLSchemeHandler</code> / <code>URLProtocol</code> 拦下 WebView 的资源请求，Native 按「域名 + 路径」去当前生效版本目录找文件，直接返回本地 data 和 MIME——没有 DNS / TCP / TLS / 状态码，也没有 <code>Range</code>、<code>If-Range</code> 这些 HTTP 语义。所以「请求数多会不会慢」在离线包场景下不是主要矛盾；打开一个 JS 的成本只有三块：<strong>本地路径查找 + 文件读取、JS 解析与编译、执行</strong>。其中解析编译是移动端大头，且跟代码体积近似线性相关。<strong>离线网页预加载针对的正是这部分</strong>：把公共资源的本地读取与解析编译前移，省的不是网络请求时间。</p>
+<p><strong>前提先摆正</strong>：命中离线包后<strong>不走 HTTP</strong>。<code>WKURLSchemeHandler</code> / <code>URLProtocol</code> 拦下 WebView 的资源请求，Native 按「域名 + 路径」去当前生效版本目录找文件，直接返回本地 data 和 MIME——没有 DNS / TCP / TLS / 状态码，也没有 <code>Range</code>、<code>If-Range</code> 这些 HTTP 语义。所以「请求数多会不会慢」在离线包场景下不是主要矛盾；打开一个 JS 的成本只有三块：<strong>本地路径查找 + 文件读取、JS 解析与编译、执行</strong>。其中解析编译是移动端大头，且跟代码体积近似线性相关。<strong>离线网页预加载针对的正是这部分</strong>：预热阶段加载 <code>common.js</code>，把公共资源的本地读取与解析编译前移；具体页面再加载 <code>business.js</code>，只解析当前页代码。省的不是网络请求时间。</p>
 <p><strong>Vue 的拆包是构建期决定的，不是框架自动按功能模块拆</strong>：</p>
 <table><thead><tr><th>产物</th><th>来源</th></tr></thead><tbody><tr><td>入口 chunk <code>index-xxx.js</code></td><td>启动必需代码</td></tr><tr><td>vendor chunk</td><td><code>vue</code> / <code>vue-router</code> 等稳定依赖，由 <code>manualChunks</code> / <code>splitChunks</code> 拆出</td></tr><tr><td>异步 chunk</td><td>路由 <code>() =&gt; import('./views/Trade.vue')</code> 或 <code>defineAsyncComponent</code> 才生成</td></tr><tr><td>runtime chunk</td><td>webpack 的运行时清单，Vue CLI 默认会拆</td></tr></tbody></table>
 <p>普通静态 <code>import</code> 的代码仍然会被打进同一个 chunk。</p>

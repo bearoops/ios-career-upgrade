@@ -16,10 +16,11 @@
 
 - **AI 客户端与可靠性（主打）**：SSE 流式解析（`dart:io` / `package:http` 条件导入）、逐字渲染；**按错误类型分流的重试**（网络/429/5xx 重试、401/400/审核直接失败）+ 指数退避 jitter；**断点续传**（partial 作为 assistant 历史回传）、切后台快照落盘与冷启动恢复；6 类错误分类、Token 用量、多轮上下文预算裁剪。
 - **安全与合规（金融刚需）**：请求**全链路加密 100% 覆盖**、证书校验与密钥交换、防截屏/录屏、生物识别与 SSO。
-- **架构与判断层**：从 0 到 1 的 Hybrid 容器与 8 个 SDK 设计；MVVM / Repo-Request-Response 分层、**协议化 TDD**（协议 + 测试替身注入）、Swift Concurrency（actor / async-await）并发状态治理；**模块化与二进制交付**（Framework / XCFramework、静态/动态选型、符号剥离与签名、SemVer 兼容策略）、性能取舍（首屏快照、懒加载预加载）。
+- **架构与判断层**：从 0 到 1 的 Hybrid 容器与 8 个 SDK 设计；MVVM / Repo-Request-Response 分层、**协议化 TDD**（协议 + 测试替身注入）、Swift Concurrency（actor / async-await）并发状态治理；**模块化与二进制交付**（Framework / XCFramework、静态/动态选型、符号剥离与签名、SemVer 兼容策略）、性能取舍（列表懒加载 / 预加载；原生首屏快照见早期行情项目）。
 - **稳定性与基础库**：以基础 SDK 为公共底座，支撑另外 7 个业务 SDK——**防崩溃的安全取值**（服务端字段类型不稳时统一归一、类型不符退默认值，把崩溃变成降级）、权限统一入口（只对「未决定」弹窗）、图片降采样 + 逐档降质量到目标体积、相册 / 相机 / 文件 App 的 `async throws` 统一封装。
 - **AI 协作质量门禁**：`spec → plan → code` 工作流——AI 产出逐条回改到「能当面讲清每处取舍」才保留；**变异测试验证断言有效性**、P0/P1/P2 上线就绪审查；Git Hooks + CI + 自动化测试框架（覆盖率 60%）。
 - **跨端与基础**：Flutter 3.50 / Dart 3.14、SwiftUI / UIKit、Hybrid 容器与 JSAPI 桥接（25+ 能力）、离线包多版本与秒级回滚；Objective-C / JS / TS / Python 协作；SQLite / CoreData、URLSession / Network.framework。
+- **网页打开速度（离线包 + 预加载）**：[离线包](details/详情-Hybrid与网络层.html#hybrid-s2)把 H5 资源本地化，Native 按域名 + 路径命中本地文件，不走 HTTP；[预加载](details/详情-Hybrid与网络层.html#hybrid-s3)在后台预热 WebView 并加载 `common.js`，预热成功后替换 hash，由 Vue 路由按需加载 `business.js`；收益在**后续页面打开**，与首屏无关。
 - **多媒体**：PDFKit、AVFoundation；二维码识别 SDK（多码同屏 / 物件识别）；**扫码乱码排查**：系统仅返回纠错后数据，自行按 bit 从比特流还原内容（补齐 Numeric / Alphanumeric / Byte 三种模式解码），再按 GBK / GB18030 探测解码、否则 UTF-8，失败走回调兜底。[详情](details/详情-组件库与SDK.html#components-s8)
 
 ---
