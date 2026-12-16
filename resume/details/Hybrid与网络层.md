@@ -5,33 +5,89 @@
 
 ---
 
-## 1. Hybrid 容器与 JSBridge
+## 1. Hybrid 容器与 JSAPI 桥接
 
-**架构**：Native 壳承载 WebView，H5 页面通过约定桥接调用原生能力；原生侧统一接收、校验、执行并回调。
+**定位**：Native 壳承载 WebView，H5 页面通过当前 WebView 注入的桥对象调用原生能力；原生侧统一接收、校验、执行并回调。
 
-**桥接原理**：
-- H5 调用约定的全局桥对象，传 `target / action / callbackId / data`；
-- Native 侧通过 `WKScriptMessageHandler` 接收消息，先做 JSAPI 鉴权，再按 `target/action` 反射分发到已注册能力；
-- 回调统一 `{code, msg, result, data}`，按 callbackId 回到 JS 侧 Promise。
+**JSAPI 的归属**：JSAPI 是**单个 WebView 的能力**，不是整个容器的全局能力——每个 WebView 有独立的桥接上下文、callbackId 映射和能力范围；只有少量**容器专属接口**（如 `hideHeader`）由容器宿主提供 / 转发，其余能力都挂在当前 WebView 上。
 
-**安全设计**：
-- **细粒度鉴权**：离线鉴权包按 group / module / page 三级授权 action，在线页按 domain / path 授权；鉴权包更新后自动刷新，未授权直接回错误码；
-- 日志对 `password / token / idCard / secret` 等敏感键替换为 `***`，长值截断，避免敏感数据落日志；
-- 敏感能力（文件上传、通讯录、MFA 等，MFA 见 [人寿App实践.md](人寿App实践.md) §2.3）再叠加权限校验与用户授权；
-> 边界：离线包下载安全（密钥交换、双层解密、验签）属于**离线包链路**，不是 JSBridge 能力，详见 §2。
+**能力范围**：25+ 项（WebView 级 + 少量容器专属）——App 信息、登出、字体缩放、多语言、权限、通讯录、离线包信息、PDF 打开、原生跳转、分享、弹窗、MFA、文件上传、日志等。
 
-**能力范围**：25+ 项——App 信息、登出、字体缩放、多语言、权限、通讯录、离线包信息、PDF 打开、原生跳转、分享、弹窗、MFA、文件上传、日志等。
+**跨端目标**：与 Android / 前端 / 后端共同制定通用 JSAPI 契约，目标是**通用、易用、易扩展**，避免各端各写一套；契约细节与扩展方式见 §1.3。
 
-**跨端协作**：与 Android / 前端 / 后端共同制定通用 JSAPI 契约，目标是**通用、易用、易扩展**，避免各端各写一套。
+### 1.1 调用链：一次 JSAPI 调用怎么走完
 
-**详情（面试官追问时这样展开）**：
+1. **初始化**：每个 WebView 初始化自己的桥接上下文、回调表和 callbackId 映射；JSAPI 生命周期跟随 WebView。
+2. **H5 调用**：H5 调当前 WebView 注入的桥对象，传 `target / action / callbackId / data`。
+3. **原生接收**：`WKScriptMessageHandler` 收到消息后，先做参数校验与 JSAPI 鉴权。
+4. **反射分发**：按 `target` 取缓存实例（没有则按类名创建），按 `action` 找到 `target/action:` 方法并安全调用；按返回类型处理 void / BOOL / 数值 / 对象，签名不匹配不崩桥。
+5. **回调**：统一回 `{code, msg, result, data}`，按 callbackId 回到 JS 侧 Promise。
 
-- **一次调用怎么走完**：H5 调约定全局桥对象，传 `target / action / callbackId / data` → `WKScriptMessageHandler` 收到后做参数校验与鉴权 → 按 target 取缓存实例（没有则按类名创建）→ 用 `target/action:` 反射调用原生方法 → 回调统一 `{code, msg, result, data}` 按 callbackId 回到 JS。
-- **为什么用 callbackId 而不是直接回函数**：JS 传过来的函数不能跨进程持有，所以用 callbackId 做映射；同时能防重复回调和重放——callbackId 用一次即失效。反射调用层按方法返回类型处理 void / BOOL / 数值 / 对象，避免签名不匹配导致崩溃。
-- **鉴权怎么做**：离线包里有专门的鉴权模块，解析出 group 级、module 级、page 级三档 action 白名单，在线页按 domain / path 匹配；包更新后通过消息中心刷新鉴权数据。在线降级等兜底场景有明确放行规则，不会因鉴权包缺失把业务全卡死。未授权返回专用错误码，不回显内部信息。
-- **日志脱敏怎么做**：打印调用参数前先按敏感键名列表脱敏，并对长文本截断；这样排查调用链时不会把 token / 证件号写进日志。
-- **宿主侧能力怎么注册（人寿 App）**：业务 App 用 Swift 的 `@objc` 方法逐个暴露能力，统一把入参解析成强类型 Request，再调用同步或异步处理；成功/失败统一回 `{code, msg, result, data}`。像「用户取消上传」这类预期分支按业务码返回，不当异常抛。新增能力只加一个方法，不动桥内核。
-- **集成方自定义 JSAPI 的扩展点**：分发层按 H5 传来的 `targetName` 做 `NSClassFromString` 找类、按 `actionName:` 拼 selector，所以宿主只要提供 `NSObject` 子类并用 `@objc(固定运行时名)` 暴露方法（签名 `(_ dict: [String: Any])`）就能加 API，SDK 内核不用动。类会按 targetName 缓存在分发层，selector 不存在回「接口不存在」错误码；**鉴权在分发前由 SDK 统一执行**，自定义能力同样受白名单约束，不因为是宿主写的就绕过权限边界。脱敏示例见 [项目难点与解法.md](项目难点与解法.md) §1。
+**为什么用 callbackId 而不是直接回函数**：JS 传过来的函数不能跨进程持有，所以用 callbackId 做映射；同时能防重复回调和重放——callbackId 用一次即失效。
+
+**宿主侧能力怎么注册（人寿 App）**：业务 App 用 Swift 的 `@objc` 方法逐个暴露能力，统一把入参解析成强类型 Request，再调用同步或异步处理；成功 / 失败统一回 `{code, msg, result, data}`。像「用户取消上传」这类预期分支按业务码返回，不当异常抛。新增能力只加一个方法，不动桥内核。
+
+### 1.2 安全边界
+
+- **细粒度鉴权**：离线鉴权包按 group / module / page 三级授权 action，在线页按 domain / path 授权；鉴权包更新后自动刷新，未授权直接回专用错误码，不回显内部信息；在线降级等兜底场景有明确放行规则。
+- **日志脱敏**：打印调用参数前先按 `password / token / idCard / secret` 等敏感键名列表替换为 `***`，长文本截断，避免 token / 证件号落日志。
+- **敏感能力**：文件上传、通讯录、MFA 等再叠加系统权限校验与用户授权（MFA 见 [人寿App实践.md](人寿App实践.md) §2.3）。
+- **能力边界**：离线包下载安全（密钥交换、双层解密、验签）属于**离线包链路**，不是 JSAPI 能力，详见 §2。
+
+### 1.3 三端 JSAPI 契约统一
+
+**难在哪**：Hybrid SDK 从 0 到 1，Android / iOS / 前端 / 后端同时参与，最终要支撑多项桥接能力。各端如果各自定义字段名和回调格式，同一个能力会走出三种行为，H5 得写兼容分支，长期维护成本失控。
+
+**为什么难**：这不是桥接代码本身的技术难点，而是**契约难点**——接口要通用（覆盖多业务）、易用（H5 调用成本低）、易扩展（新增能力不动桥内核），同时 H5 不可信，参数校验和权限边界必须留在原生侧。
+
+**怎么解**：
+- 统一入参 `target / action / callbackId / data`，统一回包 `{code, msg, result, data}`；
+- `callbackId` 一次即失效，既做 Promise 映射，也防重复回调与重放；
+- 离线包按 group / module / page 三级授权 action，在线页按 domain / path 授权，敏感能力再叠加权限与用户授权；
+- **支持集成方自定义 JSAPI**：分发层按 H5 传来的 `targetName` 做 `NSClassFromString`，按 `actionName:` 生成 selector 调用，所以宿主 App 只要暴露一个符合约定的 ObjC 类就能加能力，SDK 内核不用改。
+
+**这里为什么难**：扩展点和权限边界要同时成立——宿主能加能力，但 H5 不可信；Swift 类要暴露给 ObjC 运行时、还要让 H5 传的 `target` 字符串对得上；selector 不存在或签名不匹配得安全失败，不能把桥打崩。
+
+**集成方自定义怎么做**（脱敏示例，对应宿主侧自定义 target 的实现）：
+
+```swift
+// 宿主 App 里加一个类即可，不需要改 SDK
+@objc(CustomTarget) @objcMembers
+final class CustomTarget: NSObject {
+    func setFontScale(_ dict: [String: Any]) {
+        let body = HybridScriptMessageBody(dict: dict)
+        guard let scale = body.data["fontScale"] as? String else { return }
+        HybridConfig.shared.fontScale = scale
+    }
+
+    func getClipboardContent(_ dict: [String: Any]) {
+        let content = UIPasteboard.general.string ?? ""
+        HybridCallback.success(result: ["content": content], data: dict)
+    }
+
+    func getStatusBar(_ dict: [String: Any]) {
+        let body = HybridScriptMessageBody(dict: dict)
+        guard let style = body.viewController?.preferredStatusBarStyle else {
+            HybridCallback.failure(message: "", data: dict)
+            return
+        }
+        let textColor = style == .lightContent ? "white" : "black"
+        HybridCallback.success(result: ["textColor": textColor], data: dict)
+    }
+}
+```
+
+**四条约定**：
+1. 类必须继承 `NSObject`，方法用 `@objcMembers` 或显式 `@objc` 暴露，签名 `(_ dict: [String: Any])`——分发层会在 action 后面拼一个冒号去找 selector；
+2. `@objc(CustomTarget)` 要写死运行时类名，否则 Swift 模块名修饰后 H5 传的 `target` 对不上；H5 侧按 `target = "CustomTarget"`、`action = "setFontScale"` 调用；
+3. 分发层先查实例缓存，没有就 `NSClassFromString` 创建并缓存；selector 不存在则回「接口不存在」错误码，不同签名按返回类型安全调用；
+4. **鉴权在分发前由 SDK 统一执行**，自定义能力同样受白名单约束，不因为写在宿主侧就绕过权限边界。
+
+**怎么验证**：SDK 内置能力之外，宿主新增几个 target 方法即可被 H5 调通，不动桥内核；整套方案通过安全评审。
+
+**边界提醒**：离线包下载加解密（密钥交换、双层解密、验签）是**离线包链路**，与 JSAPI 契约无关，见 §2；这里只谈桥接契约、调用安全与扩展机制。
+
+**面试一句话**：「难点是契约而不是桥接代码。统一入参回包 + 一次性 callbackId + 三级鉴权把『各端各写一套』变成『一套契约多端实现』；扩展上用 `NSClassFromString` + selector 分发，宿主自己暴露 `@objc` 类就能加 API，鉴权仍然收敛在 SDK。」
 
 ---
 
@@ -57,20 +113,7 @@
 
 ---
 
-## 3. 高频追问与答案
-
-**Q：JSBridge 怎么保证安全？**
-A：白名单限制可调用接口、参数严格校验转义、敏感能力单独授权、回调防重放。离线包加解密是另一条链路，不走 JS 桥，见下一条问答。
-
-**Q：离线包的加解密链路怎么走？**
-A：这是离线包下载安全机制：元信息请求把本地 AES 密钥用 RSA-OAEP 加密上传，并带当前公钥版本与支持的版本列表；服务端返回新公钥列表后由原生侧更新，同时为每个包下发包级密钥、签名与公钥版本。下载完先用本地密钥解出包级密钥、再解出 zip 内容，最后按公钥版本做 RSA-PKCS1v15/SHA-256 验签；验签通过才落明文并解压，失败删除密文走重下。JS 侧不参与密钥与包体解密。
-
-**Q：离线包秒级回滚的原理？**
-A：本地保留整套 old 备份，切换靠目录 rename（cur → old、new → cur）+ 版本信息落盘，不需要下载。回滚按整套版本切回 old 快照，不做单个 module 回滚，避免混搭；old 至少保留一套完整回退点。
-
----
-
-## 4. 预加载、预渲染与四态开关
+## 3. 预加载、预渲染与四态开关
 
 - 场景：WebView 初始化和页面渲染是首屏热点，单纯「提前建一个 WebView」不够，还要能根据页面配置决定用不用。
 - 做法：启动阶段按 host 匹配预加载器，提前创建在线 / 离线 WebView 并加载；打开页面时复用已预热实例，取出后立刻再预热下一个；另有预渲染缓存，命中即取、取出即删；总开关四态（关 / 开 / 强制全关 / 强制全开）与页面子开关共同裁决。
@@ -84,7 +127,7 @@ A：本地保留整套 old 备份，切换靠目录 rename（cur → old、new �
 
 ---
 
-## 5. 白屏检测与 H5 性能数据
+## 4. 白屏检测与 H5 性能数据
 
 - 场景：H5 加载完成回调不等于画面正确，白屏需要主动识别；线上性能数据要能落盘、上报和导出排障。
 - 做法：对 WebView 指定区域截快照，缩小后逐像素统计近似白色占比，超过阈值判定白屏，结果三态（正常 / 白屏 / 待决）；H5 性能数据按日期写本地 JSON，串行队列追加，保留 7 天，可按日导出分享，同时回调业务做埋点上报。
@@ -94,7 +137,7 @@ A：本地保留整套 old 备份，切换靠目录 rename（cur → old、new �
 - **为什么是三态**：刚发起加载时可能是「待决」，不适合立刻判白屏；业务可以延迟再检，减少误报。判定为白屏后可触发重载或降级错误页。
 - **性能数据落盘怎么做**：同一天多次上报追加到同一个 JSON 文件，用串行队列 + 文件句柄在末尾插入，避免整文件反复重写；文件损坏时回退重建；App 生命周期内只做一次 7 天过期清理。导出时拷到临时文件再分享，避免暴露沙箱路径。
 
-### 5.1 离线包里 JS 怎么拆：单包 vs 按功能分包
+### 4.1 离线包里 JS 怎么拆：单包 vs 按功能分包
 
 **前提先摆正**：命中离线包后**不走 HTTP**。`WKURLSchemeHandler` / `URLProtocol` 拦下 WebView 的资源请求，Native 按「域名 + 路径」去当前生效版本目录找文件，直接返回本地 data 和 MIME——没有 DNS / TCP / TLS / 状态码，也没有 `Range`、`If-Range` 这些 HTTP 语义。所以「请求数多会不会慢」在离线包场景下不是主要矛盾；打开一个 JS 的成本只有三块：**本地路径查找 + 文件读取、JS 解析与编译、执行**。其中解析编译是移动端大头，且跟代码体积近似线性相关。**离线网页预加载针对的正是这部分**：把公共资源的本地读取与解析编译前移，省的不是网络请求时间。
 
@@ -131,7 +174,7 @@ A：本地保留整套 old 备份，切换靠目录 rename（cur → old、new �
 
 ---
 
-## 6. WebView 请求鉴权注入
+## 5. WebView 请求鉴权注入
 
 - 场景：H5 里的业务 Ajax 需要带登录态，但静态资源请求不该被拦截；登录态过期时要能无感刷新且不丢请求。
 - 做法：通过自定义 scheme 拦截页面请求，按扩展名区分资源与 Ajax；只对需要登录的 Ajax 注入 token / Cookie；识别 401 后触发刷新 token，刷新期间的同类请求排队，成功后统一重放；任务取消时从队列移除，避免重复回调。
@@ -141,7 +184,7 @@ A：本地保留整套 old 备份，切换靠目录 rename（cur → old、new �
 - **token 刷新队列怎么做**：多个并发请求同时拿到 401 时，只发一次刷新；其余请求按 clientId 缓存等待，刷新成功后用新 token 重放；刷新失败则回原始业务响应或走兜底。队列在任务停止时清理，防止已取消请求被回调两次。
 - **Cookie 与 Authorization 怎么合并**：从 WebView 的 CookieStore 取当前 Cookie，按 name 去重（后写覆盖旧值）；需要时把 token 写成 Authorization，是否加 Bearer 由页面解析出的标记决定。这样 Native 注入与 H5 自身 Cookie 不会互相覆盖。
 
-### 6.1 Web Token 管理 SDK：两级 Token、并发合并与失效重放
+### 5.1 Web Token 管理 SDK：两级 Token、并发合并与失效重放
 
 **定位**：独立的 WebView Token 注入 SDK，作为 Hybrid 容器的 Token 注入实现——自定义 `WKURLSchemeHandler` 拦截 http/https 请求，注入 `Authorization` 头 / `access_token` Cookie；Token 失效时触发 SSO 刷新并重放被阻断的请求。
 
@@ -183,7 +226,7 @@ A：本地保留整套 old 备份，切换靠目录 rename（cur → old、new �
 
 ---
 
-## 7. JS SDK 客户端设计（H5 侧）
+## 6. JS SDK 客户端设计（H5 侧）
 
 - 场景：H5 侧不能假设 Native 注入一定就绪，也不能把 callback 函数直接传给 Native；SDK 要提供稳定的 Promise 风格 API。
 - 做法：SDK 用单例 + Proxy 防止未初始化调用；调用走约定全局桥对象，传 `target / action / callbackId / data`；callbackId 由随机串 + 自增计数生成，callback 存在本地表里；用 `Promise.race` 在回调与超时之间裁决；等待 Native 注入时用队列 + 有限轮询（20 次 × 50ms），超时清空回调并报错。
@@ -197,18 +240,7 @@ A：本地保留整套 old 备份，切换靠目录 rename（cur → old、new �
 
 ---
 
-## 8. H5 跨端路由与可观测性
-
-- 场景：同一套 H5 既要能在浏览器里跑，也要能在 Native 容器里开新页；线上排障需要日志、错误、性能三类数据能回传。
-- 做法：用路由插件包装 `vue-router.push`，按 `meta.isNative` 和 online/offline 偏好决定是站内跳转还是 Native 开新页，并支持防重复点击；可观测性上注入悬浮调试面板（日志 / 网络），全局捕获 Vue、Promise、资源加载、脚本错误，性能数据通过桥批量上报。
-
-**详情（面试官追问时这样展开）**：
-- **路由怎么决定跳转方式**：开发环境或在线场景优先走在线 URL（hash 路由 + query 编码），离线场景把页面标识拼成离线包内的 pageName 交给 Native；页面 meta 可强制走原生跳转并带页面参数，插件提供 onlyJump 防抖，避免连点开出多个容器。
-- **调试面板怎么做到不侵入业务**：以悬浮按钮注入，支持拖拽、日志/网络分栏、`console.log` 转发到面板、全局错误高亮；关闭面板时解除滚动锁，业务代码不需要改。适合现场排查 JSBridge 调用与 H5 渲染问题。
-- **错误采集怎么覆盖**：Vue errorHandler 取组件路径与堆栈，unhandledrejection 处理未捕获 Promise，window.onerror 处理脚本错误（跨域 `Script error.` 直接忽略），资源错误通过捕获阶段识别 script/link/img；统一格式后上报。
-- **上报通道怎么选**：埋点数据可走图片信标（URL 拼 encoded data）或走 Native 桥写日志；桥不可用时先进本地队列，等桥就绪后逐条 flush。性能数据按批次通过桥上报，避免每条数据一次调用。
-
-## 9. 系统分享：文本 / 图片 / 链接与指定渠道
+## 7. 系统分享：文本 / 图片 / 链接与指定渠道
 
 **场景**：H5 页面要发起分享，Native 提供系统分享面板；同时支持指定渠道（如社交 App）和「保存到相册」，失败或渠道未安装要有回退，不能让页面卡住。
 
@@ -251,7 +283,7 @@ activity.completionWithItemsHandler = { _, completed, _, error in
 
 **面试一句话**：「系统分享不是弹一个面板就完了：内容按类型构造，指定渠道先 `canOpenURL` 且校验 scheme 白名单，图片异步下载失败降级纯文本，iPad 要配 popover 锚点，completion 要防重复回调；Native 守住权限、体积和 scheme 边界，H5 只拿结果。」
 
-## 10. 大文件流式传输到 WebView
+## 8. 大文件流式传输到 WebView
 
 **场景**：H5 要打开大文件或视频，不能把整个文件读进内存；还要支持边下边播、失败重下、页面取消后不再回调。
 
@@ -292,9 +324,9 @@ if activeTasks.contains(ObjectIdentifier(task)) { task.didFinish() }
 
 **面试一句话**：「大文件不能整包进内存：未命中缓存时 URLSession 边下边回传边写盘，命中时按 1MB 分块回传；用 sidecar 还原响应头、单写者避免缓存竞态、taskSet 防止取消后回调。难点不在分块本身，而在缓存状态、任务生命周期和 WebView 回调时机的组合。」
 
-## 11. 容器转场动画与返回手势
+## 9. 容器转场动画与返回手势
 
-### 11.1 转场动画与手势常识
+### 9.1 转场动画与手势常识
 
 **一次转场由三件事组成**：
 - `UINavigationControllerDelegate` 在 push / pop 时返回 `id<UIViewControllerAnimatedTransitioning>`；
@@ -321,7 +353,7 @@ if activeTasks.contains(ObjectIdentifier(task)) { task.didFinish() }
 - 主线程做重活导致动画掉帧；
 - 导航栏隐藏 / 显示时机不对，转场中露出黑条或跳动。
 
-### 11.2 项目里的实现
+### 9.2 项目里的实现
 
 **配置层**：单例管理器提供三个开关 / 参数——`customOpen`（是否启用自定义动画）、`customPop`（是否启用自定义返回手势）、`globalTransition`（全局动画名）；宿主可返回自定义动画对象，返回 nil 才回退到内置动画。
 

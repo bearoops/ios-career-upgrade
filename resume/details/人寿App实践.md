@@ -487,5 +487,5 @@ func handleOpen(url: URL) async {
 ## 相关
 
 - [iOS架构与工程实践.md](iOS架构与工程实践.md)：MVVM、模块化、Swift Concurrency、工程化等通用 iOS 架构主题。
-- [Hybrid与网络层.md](Hybrid与网络层.md)：Hybrid 容器与 JSBridge（与本文的 Native App 能力互补）。
+- [Hybrid与网络层.md](Hybrid与网络层.md)：Hybrid 容器与 JSAPI 桥接（与本文的 Native App 能力互补）。
 - [简历条目-详细内容速查.md](../简历条目-详细内容速查.md)：按关键词定位。
