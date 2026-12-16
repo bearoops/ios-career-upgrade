@@ -141,6 +141,46 @@ A：本地保留整套 old 备份，切换靠目录 rename（cur → old、new �
 - **token 刷新队列怎么做**：多个并发请求同时拿到 401 时，只发一次刷新；其余请求按 clientId 缓存等待，刷新成功后用新 token 重放；刷新失败则回原始业务响应或走兜底。队列在任务停止时清理，防止已取消请求被回调两次。
 - **Cookie 与 Authorization 怎么合并**：从 WebView 的 CookieStore 取当前 Cookie，按 name 去重（后写覆盖旧值）；需要时把 token 写成 Authorization，是否加 Bearer 由页面解析出的标记决定。这样 Native 注入与 H5 自身 Cookie 不会互相覆盖。
 
+### 6.1 Web Token 管理 SDK：两级 Token、并发合并与失效重放
+
+**定位**：独立的 WebView Token 注入 SDK，作为 Hybrid 容器的 Token 注入实现——自定义 `WKURLSchemeHandler` 拦截 http/https 请求，注入 `Authorization` 头 / `access_token` Cookie；Token 失效时触发 SSO 刷新并重放被阻断的请求。
+
+**两级 Token**：
+
+- **主 Token（main）**：用 SSO Token + 用户名 + 设备号向主接口换取，作为全局登录态；
+- **子 Token（child）**：用主 Token + 业务 `clientId` 向子接口换取，每个业务线 / WebView 对应一个；
+- 请求子 Token 时本地没有主 Token，会先请求主 Token；主 Token 失效（401）先刷新主 Token，再重新请求子 Token。
+
+**并发与缓存**：
+
+- 内存维护 `tokenDict`（Token 缓存）、`requestingDict`（请求中标记）、`callbackDict`（同 clientId 的等待回调）；
+- 同一 `clientId` 并发请求只发一次，其余调用排队等回调；多个 WebView 使用相同 `clientId` 时，刷新成功后统一重放；
+- 被 401 阻断的 `WKURLSchemeTask` 按 `clientId` 暂存，拿到新 Token 后用新凭据重放，不把 401 直接抛给页面；
+- 任务取消时从 `taskSet` / 等待队列移除，所有回调前检查任务仍存活，避免取消后重复回调。
+
+**请求注入**：
+
+- 按扩展名分流：js / css / svg / gif / jpg / png 等静态资源直接透传，只拦截 Ajax；
+- 从 `WKHTTPCookieStore` 取全部 Cookie，按 name 去重，替换旧的 `access_token`；
+- 需要登录的请求：`needBearer` 为真时写 `Authorization: Bearer <token>`，否则写裸 Token；Cookie 与 Authorization 同时合并；
+- Token 模型从 `accessTokenCookieOptions` 解析 domain / path / secure / expires 生成 Cookie；主 / 子 Token 的 domain / path 来源不同。
+
+**失效判定与 SSO 闭环**：
+
+- 默认 `HTTP 401` 或 `body.code == 401` 判失效；宿主可实现自定义判定方法，实现后完全覆盖默认逻辑；
+- 失效后标记 `needLogin`，调用宿主 `requestSsoTokenWithInvalidToken:...` 弹登录；返回 YES 后必须回调新 SSO Token，否则等待请求永久挂起；
+- SSO 登录本身用 `requestingDict` 去重，避免并发弹多个登录页；
+- `clearAllToken` 同时清内存 Token、`NSHTTPCookieStorage` 与 `WKWebsiteDataStore` 中的 Cookie。
+
+**接入注意点**：
+
+- 为了让 `WKURLSchemeHandler` 能拦截 http/https，SDK 会 swizzle `WKWebView.handlesURLScheme:`，这是**全局影响**，接入前要评估工程里其他 WebView；
+- 静态资源不注入 Token；主文档请求目前也按 Ajax 处理，需要按业务确认是否拦截；
+- 日志里 Token 只保留末位片段，不能把完整 Token / Cookie 打出来；
+- 宿主协议必须提供主 / 子 Token 接口地址、SSO 配置、登录能力和 scheme handler，缺一项都会让链路断开。
+
+**面试一句话**：「Web Token SDK 把登录态拆成主 / 子两级 Token：主 Token 用 SSO 换，子 Token 用主 Token + clientId 换；同 clientId 并发合并、401 触发 SSO 后重放被阻断的 Ajax 请求，静态资源透传；核心风险是 SSO 回调不闭环、多个 WebView 回调漏发和 Swizzle 的全局影响。」
+
 ---
 
 ## 7. JS SDK 客户端设计（H5 侧）

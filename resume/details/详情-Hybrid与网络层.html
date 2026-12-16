@@ -49,7 +49,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html" style="color:var(--accent);font-weight:600">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-hybrid">Hybrid 与网络层</a></summary><div class="toc-group"><a class="" href="#hybrid-s1">1. Hybrid 容器与 JSBridge</a><a class="" href="#hybrid-s2">2. 离线包多版本管理</a><a class="" href="#hybrid-s3">3. 高频追问与答案</a><a class="" href="#hybrid-s4">4. 预加载、预渲染与四态开关</a><a class="" href="#hybrid-s5">5. 白屏检测与 H5 性能数据</a><a class="sub" href="#hybrid-s5-1">5.1 离线包里 JS 怎么拆：单包 vs 按功能分包</a><a class="" href="#hybrid-s6">6. WebView 请求鉴权注入</a><a class="" href="#hybrid-s7">7. JS SDK 客户端设计（H5 侧）</a><a class="" href="#hybrid-s8">8. H5 跨端路由与可观测性</a><a class="" href="#hybrid-s9">9. 系统分享：文本 / 图片 / 链接与指定渠道</a><a class="" href="#hybrid-s10">10. 大文件流式传输到 WebView</a><a class="" href="#hybrid-s11">11. 容器转场动画与返回手势</a><a class="sub" href="#hybrid-s11-1">11.1 常识</a><a class="sub" href="#hybrid-s11-2">11.2 项目实现</a><a class="" href="#hybrid-s12">相关</a></div></details>
+<details open><summary><a href="#doc-hybrid">Hybrid 与网络层</a></summary><div class="toc-group"><a class="" href="#hybrid-s1">1. Hybrid 容器与 JSBridge</a><a class="" href="#hybrid-s2">2. 离线包多版本管理</a><a class="" href="#hybrid-s3">3. 高频追问与答案</a><a class="" href="#hybrid-s4">4. 预加载、预渲染与四态开关</a><a class="" href="#hybrid-s5">5. 白屏检测与 H5 性能数据</a><a class="sub" href="#hybrid-s5-1">5.1 离线包里 JS 怎么拆：单包 vs 按功能分包</a><a class="" href="#hybrid-s6">6. WebView 请求鉴权注入</a><a class="sub" href="#hybrid-s6-1">6.1 Web Token 管理 SDK</a><a class="" href="#hybrid-s7">7. JS SDK 客户端设计（H5 侧）</a><a class="" href="#hybrid-s8">8. H5 跨端路由与可观测性</a><a class="" href="#hybrid-s9">9. 系统分享：文本 / 图片 / 链接与指定渠道</a><a class="" href="#hybrid-s10">10. 大文件流式传输到 WebView</a><a class="" href="#hybrid-s11">11. 容器转场动画与返回手势</a><a class="sub" href="#hybrid-s11-1">11.1 常识</a><a class="sub" href="#hybrid-s11-2">11.2 项目实现</a><a class="" href="#hybrid-s12">相关</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-hybrid"><h1>Hybrid 与网络层</h1><blockquote><p>说明：本文件从过往金融 / 人寿类 App 工作经历中提炼<strong>面试可讲的技术要点</strong>，已脱敏——不含客户名称、内部仓库名、内部文档路径与业务接口细节。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用。</p></blockquote>
@@ -161,6 +161,43 @@ a:hover{color:var(--accent)}
 <li><strong>token 刷新队列怎么做</strong>：多个并发请求同时拿到 401 时，只发一次刷新；其余请求按 clientId 缓存等待，刷新成功后用新 token 重放；刷新失败则回原始业务响应或走兜底。队列在任务停止时清理，防止已取消请求被回调两次。</li>
 <li><strong>Cookie 与 Authorization 怎么合并</strong>：从 WebView 的 CookieStore 取当前 Cookie，按 name 去重（后写覆盖旧值）；需要时把 token 写成 Authorization，是否加 Bearer 由页面解析出的标记决定。这样 Native 注入与 H5 自身 Cookie 不会互相覆盖。</li>
 </ul>
+<h3 id="hybrid-s6-1">6.1 Web Token 管理 SDK：两级 Token、并发合并与失效重放</h3>
+<p><strong>定位</strong>：独立的 WebView Token 注入 SDK，作为 Hybrid 容器的 Token 注入实现——自定义 <code>WKURLSchemeHandler</code> 拦截 http/https 请求，注入 <code>Authorization</code> 头 / <code>access_token</code> Cookie；Token 失效时触发 SSO 刷新并重放被阻断的请求。</p>
+<p><strong>两级 Token</strong>：</p>
+<ul>
+<li><strong>主 Token（main）</strong>：用 SSO Token + 用户名 + 设备号向主接口换取，作为全局登录态；</li>
+<li><strong>子 Token（child）</strong>：用主 Token + 业务 <code>clientId</code> 向子接口换取，每个业务线 / WebView 对应一个；</li>
+<li>请求子 Token 时本地没有主 Token，会先请求主 Token；主 Token 失效（401）先刷新主 Token，再重新请求子 Token。</li>
+</ul>
+<p><strong>并发与缓存</strong>：</p>
+<ul>
+<li>内存维护 <code>tokenDict</code>（Token 缓存）、<code>requestingDict</code>（请求中标记）、<code>callbackDict</code>（同 clientId 的等待回调）；</li>
+<li>同一 <code>clientId</code> 并发请求只发一次，其余调用排队等回调；多个 WebView 使用相同 <code>clientId</code> 时，刷新成功后统一重放；</li>
+<li>被 401 阻断的 <code>WKURLSchemeTask</code> 按 <code>clientId</code> 暂存，拿到新 Token 后用新凭据重放，不把 401 直接抛给页面；</li>
+<li>任务取消时从 <code>taskSet</code> / 等待队列移除，所有回调前检查任务仍存活，避免取消后重复回调。</li>
+</ul>
+<p><strong>请求注入</strong>：</p>
+<ul>
+<li>按扩展名分流：js / css / svg / gif / jpg / png 等静态资源直接透传，只拦截 Ajax；</li>
+<li>从 <code>WKHTTPCookieStore</code> 取全部 Cookie，按 name 去重，替换旧的 <code>access_token</code>；</li>
+<li>需要登录的请求：<code>needBearer</code> 为真时写 <code>Authorization: Bearer &lt;token&gt;</code>，否则写裸 Token；Cookie 与 Authorization 同时合并；</li>
+<li>Token 模型从 <code>accessTokenCookieOptions</code> 解析 domain / path / secure / expires 生成 Cookie；主 / 子 Token 的 domain / path 来源不同。</li>
+</ul>
+<p><strong>失效判定与 SSO 闭环</strong>：</p>
+<ul>
+<li>默认 <code>HTTP 401</code> 或 <code>body.code == 401</code> 判失效；宿主可实现自定义判定方法，实现后完全覆盖默认逻辑；</li>
+<li>失效后标记 <code>needLogin</code>，调用宿主 <code>requestSsoTokenWithInvalidToken:...</code> 弹登录；返回 YES 后必须回调新 SSO Token，否则等待请求永久挂起；</li>
+<li>SSO 登录本身用 <code>requestingDict</code> 去重，避免并发弹多个登录页；</li>
+<li><code>clearAllToken</code> 同时清内存 Token、<code>NSHTTPCookieStorage</code> 与 <code>WKWebsiteDataStore</code> 中的 Cookie。</li>
+</ul>
+<p><strong>接入注意点</strong>：</p>
+<ul>
+<li>为了让 <code>WKURLSchemeHandler</code> 能拦截 http/https，SDK 会 swizzle <code>WKWebView.handlesURLScheme:</code>，这是<strong>全局影响</strong>，接入前要评估工程里其他 WebView；</li>
+<li>静态资源不注入 Token；主文档请求目前也按 Ajax 处理，需要按业务确认是否拦截；</li>
+<li>日志里 Token 只保留末位片段，不能把完整 Token / Cookie 打出来；</li>
+<li>宿主协议必须提供主 / 子 Token 接口地址、SSO 配置、登录能力和 scheme handler，缺一项都会让链路断开。</li>
+</ul>
+<p><strong>面试一句话</strong>：「Web Token SDK 把登录态拆成主 / 子两级 Token：主 Token 用 SSO 换，子 Token 用主 Token + clientId 换；同 clientId 并发合并、401 触发 SSO 后重放被阻断的 Ajax 请求，静态资源透传；核心风险是 SSO 回调不闭环、多个 WebView 回调漏发和 Swizzle 的全局影响。」</p>
 <hr>
 <h2 id="hybrid-s7">7. JS SDK 客户端设计（H5 侧）</h2>
 <ul>
