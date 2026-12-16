@@ -29,7 +29,7 @@
 - Built a custom scheme handler for streaming large files into WebView: URLSession forwards data while caching to disk on cache misses, then streams in 1MB chunks on hits; sidecar metadata restores response headers, a single writer avoids cache races, and an active-task set prevents callbacks after cancellation.
 - Built configurable push/pop transitions (global toggle, per-page animation name, host-provided animators) and a progress-driven interactive back gesture; the edge gesture lets H5 go back first, then checks direction / edge / stack depth and stays mutually exclusive with the system pop gesture.
 - Quality gate, not test-count padding: core API unit tests plus Appium E2E covering the main flows, 60% coverage; used mutation testing to prove the assertions actually catch regressions instead of just inflating a number.
-- Used the in-house AI model to drive multi-platform logic alignment under SDD (`spec → plan → code`); revised every AI output line by line until I could explain each trade-off out loud, then ran code review and the quality gate uniformly before release.
+- Used the in-house AI model to drive multi-platform logic alignment under SDD (`spec → plan → code`); revised every AI output line by line until I could explain each trade-off out loud, then ran code review and the quality gate uniformly before release; constrained AI output with domain models and conceptual integrity, and held periodic walkthroughs to confirm the team still owned the code.
 
 
 ### BOC Life — SwiftUI Core Developer
