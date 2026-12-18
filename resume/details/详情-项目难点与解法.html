@@ -56,7 +56,7 @@ a:hover{color:var(--accent)}
 <hr>
 <h2 id="difficulty-s1">怎么用这一节</h2>
 <p>面试官问「讲一个你遇到的难点」时，不要挑最炫的，挑<strong>有约束、有取舍、有验证</strong>的。下面 4 个按项目来源组织，统一结构：<strong>难在哪 → 为什么难 → 怎么解 → 怎么验证 → 面试一句话</strong>。</p>
-<p><strong>选择建议</strong>：一次回答挑 2–3 个不同维度的，别全是 UI 细节。推荐组合是「离线包（第 1 个）+ 基础库稳定性（第 2 个）+ SSE 可靠性（第 3 个）」，被追问即时通讯或弱网时再用第 4 个。另外两类属于工程结果而非临场难题，单独看：安全类（接口全链路加密）见 <a href="详情-组件库与SDK.html#components-s5-5">组件库与SDK.md</a> §5.5；并发治理（NSLock → actor）见 <a href="详情-iOS架构与工程实践.html#arch-s4">iOS架构与工程实践.md</a> §4。</p>
+<p><strong>选择建议</strong>：一次回答挑 2–3 个不同维度的，别全是 UI 细节。推荐组合是「离线包（第 1 个）+ 基础库稳定性（第 2 个）+ SSE 可靠性（第 3 个）」，被追问即时通讯或弱网时再用第 4 个。另外两类属于工程结果而非临场难题，单独看：安全类（接口全链路加密）见 <a href="详情-组件库与SDK.html#components-s3-5">组件库与SDK.md</a> §5.5；并发治理（NSLock → actor）见 <a href="详情-iOS架构与工程实践.html#arch-s4">iOS架构与工程实践.md</a> §4。</p>
 <hr>
 <h2 id="difficulty-s2">1. 离线包：下载管理与打开使用</h2>
 <p><strong>两段难点</strong>：离线包要分开看两段——<strong>下载管理</strong>负责同 group 各 module 的版本配套、单模块原子切换与整套回滚；<strong>打开使用</strong>负责「new 切到 cur 时仍有 module 没下载完」的真实中间态。下载做对了，打开侧仍要面对模块未就绪，不能假设整组已经齐全。</p>
@@ -163,7 +163,7 @@ a:hover{color:var(--accent)}
 <li><strong>版本可追溯</strong>：每次发布带 changelog、迁移说明和依赖变更记录，出问题能定位「哪个 SDK 版本声明了什么依赖」，与集成侧的矩阵同源维护。</li>
 </ul>
 <p><strong>一句话</strong>：集成侧管「已有版本怎么解析、验证、锁定」，发布侧管「每个历史版本的依赖声明不可变、兼容线有人守」——矩阵是两边的共同语言。</p>
-<p><strong>展开见</strong>：<a href="详情-组件库与SDK.html#components-s7">组件库与SDK.md</a> §7（基础 SDK 实现）、<a href="详情-组件库与SDK.html#components-s1-1">§1.1</a>（SDK 契约与 SemVer 策略）。</p>
+<p><strong>展开见</strong>：<a href="详情-组件库与SDK.html#components-s5">组件库与SDK.md</a> §7（基础 SDK 实现）、<a href="详情-组件库与SDK.html#components-s1-1">§1.1</a>（SDK 契约与 SemVer 策略）。</p>
 <hr>
 <h2 id="difficulty-s4">3. SSE 流式 AI 客户端的可靠性（开源 Demo）</h2>
 <p><strong>难在哪</strong>：SSE 不是按整行整齐到达的——有半行 chunk、CRLF / CR-only、BOM、心跳、多行 <code>data</code>、<code>[DONE]</code>；错误类型不同，处理方式也不同；切后台和冷启动要续传，而不是把已经上屏的内容重新生成一遍。</p>
