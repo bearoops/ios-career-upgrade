@@ -49,14 +49,14 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html" style="color:var(--accent);font-weight:600">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-difficulty">项目难点与解法</a></summary><div class="toc-group"><a class="" href="#difficulty-s1">怎么用这一节</a><a class="" href="#difficulty-s2">1. 离线包：下载管理与打开使用</a><a class="sub" href="#difficulty-s2-1">1.1 下载管理①：版本配套与三级目录</a><a class="sub" href="#difficulty-s2-2">1.2 下载管理②：原子切换</a><a class="sub" href="#difficulty-s2-3">1.3 打开使用①：模块未就绪时转圈等待下载</a><a class="sub" href="#difficulty-s2-4">1.4 打开使用②：单包还是按功能分包</a><a class="" href="#difficulty-s3">2. 接口全链路加密 100% 覆盖</a><a class="" href="#difficulty-s4">3. 多个 SDK 共用基础库的依赖治理与稳定性</a><a class="" href="#difficulty-s5">4. SSE 流式 AI 客户端的可靠性（开源 Demo）</a><a class="" href="#difficulty-s6">5. BearHttpServer 并发模型从 NSLock 到 actor</a><a class="" href="#difficulty-s7">6. 弱网即时通讯与行情推送（早期项目）</a><a class="" href="#difficulty-s8">相关</a></div></details>
+<details open><summary><a href="#doc-difficulty">项目难点与解法</a></summary><div class="toc-group"><a class="" href="#difficulty-s1">怎么用这一节</a><a class="" href="#difficulty-s2">1. 离线包：下载管理与打开使用</a><a class="sub" href="#difficulty-s2-1">1.1 下载管理①：版本配套与三级目录</a><a class="sub" href="#difficulty-s2-2">1.2 下载管理②：原子切换</a><a class="sub" href="#difficulty-s2-3">1.3 打开使用①：模块未就绪时转圈等待下载</a><a class="sub" href="#difficulty-s2-4">1.4 打开使用②：单包还是按功能分包</a><a class="" href="#difficulty-s3">2. 多个 SDK 共用基础库的依赖治理与稳定性</a><a class="sub" href="#difficulty-s3-1">2.1 版本兼容与依赖管理（两个视角）</a><a class="" href="#difficulty-s4">3. SSE 流式 AI 客户端的可靠性（开源 Demo）</a><a class="" href="#difficulty-s5">4. 即时通讯安全与可靠</a><a class="" href="#difficulty-s6">相关</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-difficulty"><h1>项目难点与解法</h1><blockquote><p>说明：从简历各项目里提炼<strong>面试可直接讲的难点</strong>，已脱敏——不含客户名称、项目代号、内部仓库名、内部配置名与业务接口细节；只保留技术取舍与可公开的能力描述。 规模数字一律用「多个 / 多项 / 大量」表述，避免反向定位到具体项目；开源项目的测试数量属于公开信息，可以保留。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用；每个难点都给出对应的展开文档。</p></blockquote>
 <hr>
 <h2 id="difficulty-s1">怎么用这一节</h2>
-<p>面试官问「讲一个你遇到的难点」时，不要挑最炫的，挑<strong>有约束、有取舍、有验证</strong>的。下面 6 个按项目来源组织，统一结构：<strong>难在哪 → 为什么难 → 怎么解 → 怎么验证 → 面试一句话</strong>。</p>
-<p><strong>选择建议</strong>：一次回答挑 2–3 个不同维度的，别全是 UI 细节。推荐组合是「契约类（Hybrid §1）+ 安全类（第 2 个）+ 稳定性类（第 3 个）」，被追问流式或并发时再用第 4、5 个。</p>
+<p>面试官问「讲一个你遇到的难点」时，不要挑最炫的，挑<strong>有约束、有取舍、有验证</strong>的。下面 4 个按项目来源组织，统一结构：<strong>难在哪 → 为什么难 → 怎么解 → 怎么验证 → 面试一句话</strong>。</p>
+<p><strong>选择建议</strong>：一次回答挑 2–3 个不同维度的，别全是 UI 细节。推荐组合是「离线包（第 1 个）+ 基础库稳定性（第 2 个）+ SSE 可靠性（第 3 个）」，被追问即时通讯或弱网时再用第 4 个。另外两类属于工程结果而非临场难题，单独看：安全类（接口全链路加密）见 <a href="详情-组件库与SDK.html#components-s5-5">组件库与SDK.md</a> §5.5；并发治理（NSLock → actor）见 <a href="详情-iOS架构与工程实践.html#arch-s4">iOS架构与工程实践.md</a> §4。</p>
 <hr>
 <h2 id="difficulty-s2">1. 离线包：下载管理与打开使用</h2>
 <p><strong>两段难点</strong>：离线包要分开看两段——<strong>下载管理</strong>负责同 group 各 module 的版本配套、单模块原子切换与整套回滚；<strong>打开使用</strong>负责「new 切到 cur 时仍有 module 没下载完」的真实中间态。下载做对了，打开侧仍要面对模块未就绪，不能假设整组已经齐全。</p>
@@ -132,36 +132,40 @@ a:hover{color:var(--accent)}
 <p><strong>整段面试一句话</strong>：「离线包分下载管理和打开使用两段：下载侧保证同 group 的 module 版本配套、单模块原子切换，回滚只按整套版本切回 old；打开侧要连过版本配套、下载验签、预加载三道判断：配套不齐不混搭，下载没好就补下转圈，预加载没好就退普通 WebView；再用离线网页预加载把公共资源的读取解析前移、按路由拆包降低解析成本。」</p>
 <p><strong>展开见</strong>：<a href="详情-Hybrid与网络层.html#doc-hybrid">Hybrid与网络层.md</a> §5.1（产物构成、拆包对照表、三个前提的完整说明）。</p>
 <hr>
-<h2 id="difficulty-s3">2. 接口全链路加密 100% 覆盖</h2>
-<p><strong>难在哪</strong>：大量业务接口，靠业务侧「记得调加密入口」一定会漏；证书轮换期新旧证书要并存；启动瞬间并发请求会打出换钥风暴；初始化顺序错了只表现为运行期偶发校验失败，极难定位。</p>
-<p><strong>为什么难</strong>：安全是<strong>工程结果</strong>，不是编码约定——只要有一处裸调 <code>URLSession</code>，「100%」就是假的。</p>
-<p><strong>怎么解</strong>：</p>
-<ul>
-<li>加解密收敛到统一网络层入口，业务侧只声明 Request / Response 模型，接触不到明文收发；</li>
-<li>CI / 单测扫描所有 API 定义，断言都经过加密入口，新增接口漏接直接构建失败；</li>
-<li>证书按域名建库、同域名多证书并存，轮换期自动兼容；</li>
-<li>换钥用共享 Task 单飞，并发只发一次；会话密钥每请求随机生成；</li>
-<li>证书组件必须先于网络组件初始化，顺序错直接启动即崩；信任评估无可用锚点直接判失败，fail-closed。</li>
-</ul>
-<p><strong>怎么验证</strong>：「100%」由 CI 扫描守住；生产用公钥模式 + 备用锚点，证书轮换不必等全量用户更新本地文件。</p>
-<p><strong>面试一句话</strong>：「把 100% 覆盖做成架构强制 + CI 校验，而不是口头规范；真正容易出事的是证书轮换、换钥并发和初始化顺序这些边界。」</p>
-<p><strong>展开见</strong>：<a href="详情-组件库与SDK.html#doc-components">组件库与SDK.md</a> §5。</p>
-<hr>
-<h2 id="difficulty-s4">3. 多个 SDK 共用基础库的依赖治理与稳定性</h2>
+<h2 id="difficulty-s3">2. 多个 SDK 共用基础库的依赖治理与稳定性</h2>
 <p><strong>难在哪</strong>：基础库被多个 SDK 共用，既不能依赖业务组件形成循环，又要提供多语言、存储这类上层能力；同时金融接口同一个字段可能返回数字、字符串或 null，业务侧直接强转就崩。</p>
 <p><strong>为什么难</strong>：<strong>复用与解耦要同时成立</strong>。基础库拿不到上层实现，但又要能用上层能力；脏数据从服务端进来，崩溃点却散布在每个业务页面。</p>
 <p><strong>怎么解</strong>：</p>
 <ul>
 <li>基础库只依赖系统框架，需要上层能力时只定义协议（语言注入、存储注入），由宿主实现后注入，依赖方向单向；</li>
+<li>不同功能 SDK、不同版本依赖的基础库版本本就不同，靠兼容性矩阵 + 集中版本声明 + 包管理器求解显式管理组合空间（详见 §2.1）；</li>
 <li>安全取值把 <code>NSNull</code> 统一归一成 <code>nil</code>，数字、结构体取不到就退默认值，模型基类 KVC 显式忽略未定义 key 与 nil 值；</li>
 <li>权限收敛到统一入口，只对「未决定」状态弹系统授权；</li>
 <li>图片两步压缩：先降采样修方向，再逐档降质量到目标体积。</li>
 </ul>
 <p><strong>怎么验证</strong>：类型不符从「崩溃」变成「降级取默认」；依赖图无循环，各 SDK 可按需集成、按版本独立发布。</p>
-<p><strong>面试一句话</strong>：「难点是复用和解耦同时成立——用协议注入把依赖方向倒过来；稳定性则靠统一安全取值把脏数据挡在业务代码之前。」</p>
-<p><strong>展开见</strong>：<a href="详情-组件库与SDK.html#doc-components">组件库与SDK.md</a> §7。</p>
+<p><strong>面试一句话</strong>：「难点是复用和解耦同时成立——用协议注入把依赖方向倒过来；稳定性则靠统一安全取值把脏数据挡在业务代码之前。版本兼容则是另一层：多版本依赖客观存在，靠矩阵 + 求解显式管理，而不是假装大家都升到最新。」</p>
+<h3 id="difficulty-s3-1">2.1 版本兼容与依赖管理（两个视角）</h3>
+<p>不同功能 SDK、各自不同版本依赖不同基础库版本，是两件事，视角不同，要分开讲——</p>
+<p><strong>① 集成时的兼容处理</strong>（宿主 App 视角，面对已经存在的多个版本组合）：</p>
+<ul>
+<li><strong>查兼容性矩阵</strong>：一张表记清「SDK-A 的 2.x 支持基础库 <code>&gt;=2.3, &lt;4.0</code>」这类范围，随发布同步更新；集成方先对表，确认组合合法；</li>
+<li><strong>集中声明版本</strong>：用 version catalog / Podfile 在一处定义版本，业务只声明「用哪一组」，不在每个模块各写版本号；</li>
+<li><strong>交给包管理器求解</strong>：CocoaPods / SPM 按范围求交集，无解就构建失败而不是隐式挑一个；lockfile 固定结果，保证不同人解析一致；</li>
+<li><strong>不把基础库 vendored 进每个 SDK</strong>：否则每个 SDK 内嵌一份，跨版本组合直接变成重复符号；</li>
+<li><strong>CI 按矩阵边界组合跑测试</strong>：不只测最新版，挑最低支持版 + 最新版这类边界组合验证，避免「能编译但运行期行为不一致」。</li>
+</ul>
+<p><strong>② 发布侧的历史版本与依赖管理</strong>（SDK 提供方视角，管自己发布出去的东西）：</p>
+<ul>
+<li><strong>每个已发布版本的依赖声明是契约</strong>：podspec / Package.swift 里写清依赖基础库的版本范围，一旦发布就不可变——历史版本不能被「悄悄改依赖」，否则重装同版本号却解析出不同行为；</li>
+<li><strong>稳定协议控制兼容面</strong>：基础库只暴露 facade / protocol，新能力用可选参数或 extension 追加，旧接口 deprecated 保留至少一个版本周期再删，让历史 SDK 版本在较新的基础库上仍能跑；</li>
+<li><strong>维护兼容线</strong>：基础库做 breaking change 时走 major，需要评估仍在维护的 SDK 版本是否受影响，必要时保留旧 major 的维护分支，而不是让所有历史版本一起失效；</li>
+<li><strong>版本可追溯</strong>：每次发布带 changelog、迁移说明和依赖变更记录，出问题能定位「哪个 SDK 版本声明了什么依赖」，与集成侧的矩阵同源维护。</li>
+</ul>
+<p><strong>一句话</strong>：集成侧管「已有版本怎么解析、验证、锁定」，发布侧管「每个历史版本的依赖声明不可变、兼容线有人守」——矩阵是两边的共同语言。</p>
+<p><strong>展开见</strong>：<a href="详情-组件库与SDK.html#components-s7">组件库与SDK.md</a> §7（基础 SDK 实现）、<a href="详情-组件库与SDK.html#components-s1-1">§1.1</a>（SDK 契约与 SemVer 策略）。</p>
 <hr>
-<h2 id="difficulty-s5">4. SSE 流式 AI 客户端的可靠性（开源 Demo）</h2>
+<h2 id="difficulty-s4">3. SSE 流式 AI 客户端的可靠性（开源 Demo）</h2>
 <p><strong>难在哪</strong>：SSE 不是按整行整齐到达的——有半行 chunk、CRLF / CR-only、BOM、心跳、多行 <code>data</code>、<code>[DONE]</code>；错误类型不同，处理方式也不同；切后台和冷启动要续传，而不是把已经上屏的内容重新生成一遍。</p>
 <p><strong>为什么难</strong>：流式错误不能简单重试。401 / 400 / 内容审核是确定性失败，重试没有意义；而重来一遍会把已有内容重复上屏。</p>
 <p><strong>怎么解</strong>：</p>
@@ -176,20 +180,22 @@ a:hover{color:var(--accent)}
 <p><strong>面试一句话</strong>：「流式的难点是边界和续传：分帧要抗半行和心跳，重试要按错误类型分流，恢复要把 partial 变成历史，而不是重新生成。」</p>
 <p><strong>展开见</strong>：<a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> §1（含 SSE 解析、断流重试、切后台恢复的源码定位）。</p>
 <hr>
-<h2 id="difficulty-s6">5. BearHttpServer 并发模型从 NSLock 到 actor</h2>
-<p><strong>难在哪</strong>：HTTP 服务器里连接状态、在途请求、资源计数都是共享可变状态。手动 <code>NSLock</code> 容易死锁或忘记解锁；优雅关闭还要先停止接入、释放空闲连接，再等在途请求完成。</p>
-<p><strong>为什么难</strong>：锁的正确性依赖人；一旦漏加或嵌套顺序不一致，问题只在并发压力下偶发，复现和定位都很贵。</p>
-<p><strong>怎么解</strong>：用 <code>actor</code> + <code>async/await</code> 把共享状态的访问串行化，从语言层消除数据竞争；流式请求 / 响应带背压；设置最大连接数、空闲超时、handler 超时 504；关闭按「停接入 → 放空闲 → 等在途」三阶段执行。</p>
-<p><strong>取舍</strong>：actor 把共享状态串行化，吞吐上限受单个 actor 约束，所以只把真正共享的状态放进去，耗时的 I/O 留在 actor 外——不是把所有代码都塞进 actor 就叫并发治理。</p>
-<p><strong>怎么验证</strong>：Swift Testing 累计 92 个用例；CI 跑 <code>swift test</code> 与 <code>xcodebuild</code>。</p>
-<p><strong>面试一句话</strong>：「把锁的正确性交给语言层，actor 消除死锁和忘解锁；可靠性再用超时和资源上限兜住，优雅关闭分三阶段不丢在途请求。」</p>
-<p><strong>展开见</strong>：<a href="详情-iOS架构与工程实践.html#doc-arch">iOS架构与工程实践.md</a> §4；<a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> §2。</p>
-<hr>
-<h2 id="difficulty-s7">6. 弱网即时通讯与行情推送（早期项目）</h2>
-<p><strong>难在哪</strong>：弱网下连接断开是常态，重连成功不等于数据正确——还要补回断线期间发生的事，并且不能重复计数；行情首屏不能空白，也不能重复全量拉取。</p>
-<p><strong>怎么解</strong>：IM 侧用心跳、重连退避、消息 ID 去重、离线补偿和草稿保留；行情侧用本地快照顶住首屏，Socket 增量推送追平。共用方案见 <a href="详情-iOS架构与工程实践.html#arch-s10">iOS架构与工程实践.md</a> §10。</p>
-<p><strong>面试一句话</strong>：「弱网核心是状态补偿：断线后用重连 + 去重 + 离线补偿恢复顺序，首屏用本地快照顶住空白，再用增量推送追平。」</p>
-<h2 id="difficulty-s8">相关</h2>
+<h2 id="difficulty-s5">4. 即时通讯安全与可靠</h2>
+<p><strong>难在哪</strong>：IM 看着只是「发条消息」，但 App 端要同时扛住两件事——<strong>可靠</strong>：弱网下断连是常态，重连成功不等于数据正确，要补回断线期间发生的事、不能重复、不能乱序；<strong>安全</strong>：消息走的是长连接，身份、内容、防重放都要在通道层守住，不能靠「连上了就当可信」。行情推送还多一层：首屏不能空白，也不能重复全量拉取。</p>
+<p><strong>为什么难</strong>：这两件事会互相拉扯——可靠要靠重连和重试，而重试会放大重放与重复投递的风险；加密和鉴权要加在每条消息上，但又要维持长连接的低延迟和心跳节奏。问题只在并发和弱网压力下偶发，复现和定位都很贵。</p>
+<p><strong>怎么解</strong>：</p>
+<ul>
+<li><strong>通道与消息分层</strong>：长连接 / WebSocket / TCP 只是传输，消息层要有唯一 ID、单会话 seq、ACK 与已读回执；连接断了不等于消息丢了，恢复后按 seq 补增量；</li>
+<li><strong>投递语义</strong>：做「至少一次 + 幂等」——服务端可重发，客户端按消息 ID 去重；不迷信「恰好一次」，那是端到端协议难题；</li>
+<li><strong>顺序与状态</strong>：只保证单会话内 seq 递增，跨会话不强序；发送中 / 已发送 / 已送达 / 已读四段状态，本地先乐观更新保证跟手，服务端确认后收敛，失败按 ID 回滚或重试；</li>
+<li><strong>弱网五件套</strong>：心跳、重连退避、去重、离线补偿、草稿保留——目标是「可见、不重、不丢、失败可恢复」，不是「永远在线」；</li>
+<li><strong>安全边界</strong>：连接建立时做身份认证与令牌校验，消息按会话密钥加密、带序号与时间戳防重放，关键操作做服务端二次校验；客户端不做最终裁决，不可信输入都在服务端确认；</li>
+<li><strong>推送的正确定位</strong>：APNs 只负责提醒和唤醒，payload 可能被截断或乱序，不能当完整消息源；真正内容连上后按 seq / 最后一条消息 ID 拉增量；</li>
+<li><strong>行情侧</strong>：本地快照顶住首屏，Socket 增量推送追平，避免首屏空白与重复全量请求。</li>
+</ul>
+<p><strong>怎么验证</strong>：构造断网 / 切后台 / 杀进程后重连，验证消息不重不丢、按序补齐；并发多发与重复投递下用 ID 去重幂等；鉴权失效、过期令牌、重放包能被拒绝；行情侧量首屏无空白、无重复全量拉取。共用方案见 <a href="详情-iOS架构与工程实践.html#arch-s10">iOS架构与工程实践.md</a> §10。</p>
+<p><strong>面试一句话</strong>：「即时通讯的可靠性核心是状态补偿——至少一次 + 按 ID 去重 + 单会话 seq 补增量，弱网用心跳/退避/离线补偿兜住；安全性核心是别把长连接当可信通道——认证、加密、防重放、服务端二次校验缺一不可，推送只做提醒、内容回服务端拉。行情首屏靠本地快照顶住，再用增量推送追平。」</p>
+<h2 id="difficulty-s6">相关</h2>
 <ul>
 <li>总索引：<a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a></li>
 <li>契约与离线包：<a href="详情-Hybrid与网络层.html#doc-hybrid">Hybrid与网络层.md</a> §1–§3</li>

@@ -399,6 +399,15 @@ strip -S libMySDK.a</code></pre>
 <li><strong>async/await 的价值</strong>：异步代码写成线性顺序，可读性好；结构化并发下父任务取消会传播到子任务，配合取消处理器统一清理 socket / timer 资源。</li>
 <li><strong>NSLock → actor 重构怎么保证不回归</strong>：先把受锁保护的状态收拢进 actor，再逐个把同步调用点改成 <code>await</code>，最后用并发场景测试（多任务同时读写同一状态）验证无竞态；依赖完整的 Swift Testing 用例集守住行为不变。</li>
 </ul>
+<p><strong>BearHttpServer 的并发治理怎么落地</strong>：actor 只解决数据竞争，可靠性还要靠资源与超时兜底——</p>
+<ul>
+<li><strong>只把共享状态放进 actor</strong>：连接表、在途请求、空闲计数这类真正共享的可变状态才隔离；耗时的 socket I/O 留在 actor 外，否则单个 actor 的串行化会把吞吐压死——不是把所有代码塞进 actor 就叫并发治理；</li>
+<li><strong>背压 + 资源上限</strong>：流式请求 / 响应用 <code>AsyncStream</code> 做背压，消费者慢时不无限堆积；再设最大连接数、空闲超时、handler 超时返回 504，防止资源耗尽；</li>
+<li><strong>优雅关闭三阶段</strong>：先停止接入新连接 → 释放空闲连接 → 等在途请求完成，不丢在途请求也不截断响应；</li>
+<li><strong>取舍</strong>：actor 串行化让吞吐上限受单个 actor 约束，所以粒度要收在共享状态上，I/O 并发交给 Task；</li>
+<li><strong>怎么验证</strong>：Swift Testing 累计 92 个用例守住行为，CI 跑 <code>swift test</code> 与 <code>xcodebuild</code>；并发场景测试确认多任务读写同一状态无竞态。</li>
+</ul>
+<p><strong>面试一句话</strong>：「把锁的正确性交给语言层，actor 消除死锁和忘解锁；可靠性再用超时和资源上限兜住，优雅关闭分三阶段不丢在途请求。」</p>
 <hr>
 <p><strong>NSLock 什么时候仍然合适</strong>：</p>
 <p>actor 是默认选择，但 NSLock 在这些场景更直接：</p>
