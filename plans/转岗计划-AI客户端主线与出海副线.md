@@ -241,34 +241,10 @@
 
 > 原则：只做事实重排，不虚构。面试官会深挖细节。
 
----
-
-## 8. 面试题库
-
-### 8.1 AI 客户端技术题（中文）
-- SSE 流式渲染怎么做？如何处理乱序、断流、重试和切后台恢复？
-- 长会话的上下文管理、历史裁剪、KV Cache 复用怎么做？
-- 端云协同路由怎么设计？（隐私硬约束、时延、成本三者权衡）
-- Tool Use / 多步推理在客户端如何落地？失败边界怎么处理？
-- 如何评估 AI 功能的效果？AB 实验和反馈信号怎么设计？
-- AI 功能的性能预算怎么定？（首 Token 延迟、内存高水位、功耗、包体积）
-
-### 8.2 英文高频题（用英文准备答案）
-- Tell me about a complex iOS feature you owned end to end.
-- How do you measure and improve performance on client-side AI features?
-- Describe a time you disagreed with a product decision — how did you handle it?
-- Why are you moving into AI client engineering after 10 years of iOS?
-- How do you work asynchronously with distributed teams?
-- Walk me through a failure: what broke and what you changed afterward.
-
-### 8.3 安全加分题（第三标签）
-- 端侧 AI 涉及用户数据处理，如何满足隐私合规要求？
-- Keychain / Secure Enclave 在 AI 功能里怎么用？
-- OWASP MASVS 有哪些相关要求？（海外银行岗会问）
 
 ---
 
-## 9. 求职执行策略
+## 8. 求职执行策略
 
 | 阶段 | 国内 | 海外 | 量化目标 |
 |---|---|---|---|
@@ -292,7 +268,7 @@
 
 ---
 
-## 10. 合规红线
+## 9. 合规红线
 
 - ✅ 所有 AI Demo 与项目使用自有数据或公开数据；不接入真实用户隐私数据
 - ✅ 海外求职使用真实英文简历与作品；不伪造英语等级或项目经历
@@ -302,7 +278,7 @@
 
 ---
 
-## 11. 里程碑与调整机制
+## 10. 里程碑与调整机制
 
 | 时间点 | 里程碑 | 失败信号 | 调整 |
 |---|---|---|---|

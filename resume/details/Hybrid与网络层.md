@@ -471,5 +471,4 @@ if activeTasks.contains(ObjectIdentifier(task)) { task.didFinish() }
 
 ## 相关
 
-- 面试题库 C1 / C3 / C4 / D1 / D2：[面试题库-中英双语.md](../../jobs/面试题库-中英双语.md)
 - 简历条目速查：[简历条目-详细内容速查.md](../简历条目-详细内容速查.md)

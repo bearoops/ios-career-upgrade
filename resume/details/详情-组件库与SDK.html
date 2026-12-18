@@ -468,7 +468,6 @@ static const void *kSecureWindowKey = &amp;kSecureWindowKey;
 <p><strong>面试一句话</strong>：「防截屏不是事后弹提示，而是把敏感视图挂进 <code>secureTextEntry</code> 的安全 canvas，让系统在截图 / 录屏时直接排除；页面级用容器重定向 <code>addSubview</code>，window 级把 <code>window.layer</code> 重挂到安全 layer。代价是依赖系统内部层级、iOS 升级和审核都有不确定性，所以必须做降级和回归，边界是防不住越狱和外接录制。」</p>
 <h2 id="components-s8">8. 相关</h2>
 <ul>
-<li>面试题库 D3：<a href="../../jobs/面试题库-中英双语.md">面试题库-中英双语.md</a></li>
 <li>简历条目速查：<a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a></li>
 </ul></section>
 </main>

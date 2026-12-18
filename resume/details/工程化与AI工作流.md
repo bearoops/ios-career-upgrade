@@ -94,7 +94,7 @@ Mac / TestNG + Maven
 - **H5 定位为什么用 data-testid**：文案和层级会随需求变，用 `data-testid` 作为稳定锚点，前端加属性、测试按 ID 找，H5 改版时只改属性不改测试结构。
 - **端到端覆盖率怎么采**：三端各自通道采集执行覆盖（Appium 的 Native 上下文 + 各 WebView 上下文分别采），和单元覆盖合并统计；目标是识别高风险未覆盖路径，不是单纯追数字。
 - **AI 生成用例怎么保质量**：AI 按接口契约生成用例草稿和边界组合，人审断言是否符合真实业务语义、会不会永远为真；审过才合入，避免「数量涨了但抓不到 bug」。
-- **静态分析与 Web 构建算质量门禁吗**：算。Demo 的 CI 在 push/PR 时跑 `flutter analyze`、`flutter test`、`flutter build web --base-href /demo-flutter/`，发布目录 `docs/` 由 GitHub Pages 托管；数字以 [待办问题清单](../../../demo-flutter/dev-docs/待办问题清单.md) 顶部基线为准（简历测试数会随提交增长，口径见 [面试题库 E4](../../jobs/面试题库-中英双语.md)）。
+- **静态分析与 Web 构建算质量门禁吗**：算。Demo 的 CI 在 push/PR 时跑 `flutter analyze`、`flutter test`、`flutter build web --base-href /demo-flutter/`，发布目录 `docs/` 由 GitHub Pages 托管；数字以 [待办问题清单](../../../demo-flutter/dev-docs/待办问题清单.md) 顶部基线为准（简历测试数会随提交增长，口径见 ）。
 
 ---
 
@@ -182,5 +182,4 @@ A：普通测试可能写出永远为真的断言。变异测试故意注入小 
 
 ## 相关
 
-- 面试题库 E3：[面试题库-中英双语.md](../../jobs/面试题库-中英双语.md)
 - 简历条目速查：[简历条目-详细内容速查.md](../简历条目-详细内容速查.md)

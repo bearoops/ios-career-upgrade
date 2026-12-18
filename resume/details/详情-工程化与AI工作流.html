@@ -132,7 +132,7 @@ a:hover{color:var(--accent)}
 <li><strong>H5 定位为什么用 data-testid</strong>：文案和层级会随需求变，用 <code>data-testid</code> 作为稳定锚点，前端加属性、测试按 ID 找，H5 改版时只改属性不改测试结构。</li>
 <li><strong>端到端覆盖率怎么采</strong>：三端各自通道采集执行覆盖（Appium 的 Native 上下文 + 各 WebView 上下文分别采），和单元覆盖合并统计；目标是识别高风险未覆盖路径，不是单纯追数字。</li>
 <li><strong>AI 生成用例怎么保质量</strong>：AI 按接口契约生成用例草稿和边界组合，人审断言是否符合真实业务语义、会不会永远为真；审过才合入，避免「数量涨了但抓不到 bug」。</li>
-<li><strong>静态分析与 Web 构建算质量门禁吗</strong>：算。Demo 的 CI 在 push/PR 时跑 <code>flutter analyze</code>、<code>flutter test</code>、<code>flutter build web --base-href /demo-flutter/</code>，发布目录 <code>docs/</code> 由 GitHub Pages 托管；数字以 <a href="../../../demo-flutter/dev-docs/待办问题清单.md">待办问题清单</a> 顶部基线为准（简历测试数会随提交增长，口径见 <a href="../../jobs/面试题库-中英双语.md">面试题库 E4</a>）。</li>
+<li><strong>静态分析与 Web 构建算质量门禁吗</strong>：算。Demo 的 CI 在 push/PR 时跑 <code>flutter analyze</code>、<code>flutter test</code>、<code>flutter build web --base-href /demo-flutter/</code>，发布目录 <code>docs/</code> 由 GitHub Pages 托管；数字以 <a href="../../../demo-flutter/dev-docs/待办问题清单.md">待办问题清单</a> 顶部基线为准（简历测试数会随提交增长，口径见 ）。</li>
 </ul>
 <hr>
 <h2 id="eng-s4">4. 变异测试：验证断言是否真的有效</h2>
@@ -195,7 +195,6 @@ a:hover{color:var(--accent)}
 <hr>
 <h2 id="eng-s7">相关</h2>
 <ul>
-<li>面试题库 E3：<a href="../../jobs/面试题库-中英双语.md">面试题库-中英双语.md</a></li>
 <li>简历条目速查：<a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a></li>
 </ul></section>
 </main>

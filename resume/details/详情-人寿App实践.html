@@ -382,7 +382,7 @@ func redactedID(_ id: String, head: Int, tail: Int) -&gt; String {
 <li>注册失败系统不抛异常，要走 <code>didFailToRegisterForRemoteNotificationsWithError</code> 单独处理；</li>
 <li>沙盒 token 只能在开发环境用，环境搞混是「收不到推送」的高频原因。</li>
 </ul>
-<p><strong>送达语义（面试常追问）</strong>：APNs 是尽力而为——不保证送达、不保证顺序，设备离线时同一 App 的多条通知还可能被合并。所以推送只当「提醒 + 唤醒」用，真正的业务内容不能只塞在 payload 里，客户端联网后要按 ID / 序号从服务端拉全量或增量补齐，见 <a href="详情-iOS架构与工程实践.html#arch-s10">iOS架构与工程实践.md</a> §10「离线与推送」。</p>
+<p><strong>送达语义（面试常追问）</strong>：APNs 是尽力而为——不保证送达、不保证顺序，设备离线时同一 App 的多条通知还可能被合并。所以推送只当「提醒 + 唤醒」用，真正的业务内容不能只塞在 payload 里，客户端联网后要按 ID / 序号从服务端拉全量或增量补齐，见 <a href="详情-iOS架构与工程实践.html#arch-s9">iOS架构与工程实践.md</a> §10「离线与推送」。</p>
 <p><strong>常见坑</strong>：</p>
 <ul>
 <li>角标以服务端为准，本地不做加减，避免和服务端不一致；</li>

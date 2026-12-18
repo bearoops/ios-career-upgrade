@@ -534,5 +534,4 @@ static const void *kSecureWindowKey = &kSecureWindowKey;
 
 ## 8. 相关
 
-- 面试题库 D3：[面试题库-中英双语.md](../../jobs/面试题库-中英双语.md)
 - 简历条目速查：[简历条目-详细内容速查.md](../简历条目-详细内容速查.md)

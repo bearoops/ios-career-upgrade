@@ -55,7 +55,7 @@
 - **MVVM 的数据流怎么走**：View 只渲染 ViewModel 输出的状态，用户操作 → ViewModel 方法 → 更新状态 → View 重绘；View 不直接改 Model，状态单向流动，出问题时只要看 ViewModel 输出。
 - **Repo 怎么选数据源**：接口先读本地（快照 / DB）立即返回，同时发网络请求，成功后写回并刷新；失败时由错误分类决定是否用缓存兜底。上层只认 Repo，不关心数据来自本地还是网络。
 - **错误映射层为什么独立**：`FailureClassifier` 把各种异常归一成内部错误枚举，UI 只对枚举决定「重试 / 降级 / 提示」；新增错误类型只改分类器，不散落到每个页面，避免每个页面重复写 `if (error.code == ...)`。
-- **上下文预算裁剪与 Token 落盘怎么讲**：模型无状态，请求体要带 system + 历史 + 当前问题；历史增长就按字符预算裁剪——Demo 用 `lib/chat_context.dart`，6000 字符预算、始终保留 system、清洗续传状态前缀。真实 API 在末帧返回 usage 时随消息落盘；Mock 用字符数近似并标「≈」，不把估算冒充真实计量。见 [面试题库 A5/A6](../../jobs/面试题库-中英双语.md) 与 [待办问题清单](../../../demo-flutter/dev-docs/待办问题清单.md) P0-1。
+- **上下文预算裁剪与 Token 落盘怎么讲**：模型无状态，请求体要带 system + 历史 + 当前问题；历史增长就按字符预算裁剪——Demo 用 `lib/chat_context.dart`，6000 字符预算、始终保留 system、清洗续传状态前缀。真实 API 在末帧返回 usage 时随消息落盘；Mock 用字符数近似并标「≈」，不把估算冒充真实计量。见 [待办问题清单](../../../demo-flutter/dev-docs/待办问题清单.md) P0-1。
 
 ### 2.1 MVVM 详解与架构对比
 
@@ -400,7 +400,7 @@ strip -S libMySDK.a
 
 **真实佐证**：[BearHttpServer](../../../BearHttpServer/) 用 `actor` 管理连接状态与空闲超时（`IdleTimeoutGuard`、`HandlerResponseOnce`、`HTTPDateFormatter`），完成过 NSLock → actor 重构。
 
-**面试一句话**：见 [面试题库 B1](../../jobs/面试题库-中英双语.md) 与 [BearHttpServer 相关条目](../简历条目-详细内容速查.md)。
+**面试一句话**：见 [BearHttpServer 相关条目](../简历条目-详细内容速查.md)。
 
 **详情（面试官追问时这样展开）**：
 
@@ -635,7 +635,7 @@ func updatePath(_ layer: CAShapeLayer, points: [CGPoint]) {
 - **HTTP/1.1 实现**：[BearHttpServer](../../../BearHttpServer/) 从零实现——keep-alive、Content-Length、chunked 编解码、`Expect: 100-continue`、HEAD 无 body；
 - **SQLite / CoreData 多线程与迁移**：读写队列分离 / WAL 模式，CoreData 用 `viewContext` 主线程读 + `performBackgroundTask` 后台写，通过 `objectID` 跨上下文；轻量迁移处理加字段，复杂变更用 MappingModel。
 
-**面试一句话**：见 [面试题库 B4](../../jobs/面试题库-中英双语.md) 与 [人寿App实践.md](人寿App实践.md) §1。
+**面试一句话**：见 [人寿App实践.md](人寿App实践.md) §1。
 
 **详情（面试官追问时这样展开）**：
 
@@ -837,23 +837,7 @@ end
 
 **面试一句话**：「Debug 专用 SDK 的边界要落在构建配置上：文件不进 target，Search Paths 和 `-framework` 只在 Debug 配；Release 不链接、不嵌入，再用 `otool -L` 和 `Frameworks/` 目录验证。只靠 `#if DEBUG` 挡不住链接器。」
 
-## 8. 其他技术栈（知道即可，不主动展开）
-
-| 术语 | 一句话定位 | 佐证 |
-|---|---|---|
-| Objective-C | 老代码维护与runtime 特性，与 Swift 混编 | 早期项目与组件库 |
-| JavaScript / TypeScript | Hybrid 桥接层与 H5 模块 | [Hybrid与网络层](Hybrid与网络层.md) §1 |
-| Python（脚本） | 构建/发布脚本、AI 辅助工具链 | 工程化实践 |
-| 微信小程序 | 独立交付商家售后与工具类小程序 | [早期项目经历](早期项目经历.md) §5 |
-| AVFoundation / PDFKit | 扫码、PDF 预览 | [组件库与SDK](组件库与SDK.md) §2 |
-
-**详情（面试官追问时这样展开）**：这些属于「知道即可、不主动展开」的栈，但被随机抽到要能接住——Objective-C 讲清与 Swift 混编的桥接头和 runtime 场景；JS/TS 指 Hybrid 桥接层；Python 用于构建/发布脚本和 AI 辅助工具链；微信小程序独立交付过商家售后与工具类；AVFoundation / PDFKit 分别对应扫码和 PDF 预览。每条按上表一句话定位到对应 details 文档再展开，不要在现场从头编。
-
----
-
----
-
-## 9. 数据库：SQLite3、WAL 与版本迁移
+## 8. 数据库：SQLite3、WAL 与版本迁移
 
 
 **WAL（Write-Ahead Logging）**：
@@ -1025,9 +1009,9 @@ final class IMMessageStore {
 
 > 复杂迁移（如字段改名、表拆分）要显式 MappingModel，并在测试中用旧版本 DB 验证；不能靠 `infer` 猜。
 
-## 10. 即时通讯与弱网可用性（共用）
+## 9. 即时通讯与弱网可用性（共用）
 
-### 10.1 即时通讯与弱网可用性
+### 9.1 即时通讯与弱网可用性
 
 **场景**：社交类 App 的消息、动态、推荐流等核心模块，需要在弱网环境下稳定可用。
 
@@ -1180,7 +1164,7 @@ func perform(_ action: MessageAction, for message: Message) async {
 
 ---
 
-### 10.2 行情 / 数据推送
+### 9.2 行情 / 数据推送
 
 **场景**：金融行情类页面，首屏不能空白，数据要实时。
 
@@ -1199,7 +1183,6 @@ func perform(_ action: MessageAction, for message: Message) async {
 
 ---
 
-## 11. 相关
+## 10. 相关
 
 - [简历条目-详细内容速查](../简历条目-详细内容速查.md)
-- [面试题库](../../jobs/面试题库-中英双语.md)
