@@ -327,6 +327,71 @@ func redactedID(_ id: String, head: Int, tail: Int) -&gt; String {
 <li><strong>多语言与字体缩放怎么贯通</strong>：项目里由设计系统统一配置，Native 与 H5 共用语言 / 字号设置；文案 key、App 内切换、语言包兜底和动态字体适配见 <a href="详情-iOS架构与工程实践.html#arch-s5-1">iOS架构与工程实践.md</a> §5.1。</li>
 </ul>
 <h2 id="life-s5">5. 推送、角标与点击通知到 H5</h2>
+<h3 id="life-s5-1">5.1 推送常识</h3>
+<p><strong>是什么</strong>：远程推送走苹果的 APNs（Apple Push Notification service）。App 不直接连 APNs，系统替设备维持一条长连接；业务服务端把请求发给 APNs，APNs 按 device token 下发到设备。所以推送依赖「服务端 → APNs → 设备」这条链路，不是 App 自己轮询。</p>
+<p><strong>完整链路</strong>：</p>
+<ol>
+<li>首次启动调 <code>UNUserNotificationCenter.requestAuthorization</code> 申请 alert / badge / sound 权限；</li>
+<li>调 <code>UIApplication.registerForRemoteNotifications</code> 注册；</li>
+<li>系统回调 <code>didRegisterForRemoteNotificationsWithDeviceToken</code> 给出 device token，App 上传业务服务端；</li>
+<li>服务端按 token 组装 payload 调 APNs（HTTP/2，token-based JWT 或证书两种认证）；</li>
+<li>APNs 下发：前台交给 App 决定展示、后台 / 锁屏由系统展示；</li>
+<li>用户点击 → <code>didReceive response</code>，App 按 payload 做路由。</li>
+</ol>
+<p><strong>前置条件</strong>：</p>
+<table><thead><tr><th>项</th><th>说明</th></tr></thead><tbody>
+<tr><td>App ID</td><td>开启 Push Notifications capability</td></tr>
+<tr><td>认证方式</td><td><code>.p8</code> token-based（推荐，无过期日）或 <code>.p12</code> 证书（有有效期，需续期）</td></tr>
+<tr><td>签名环境</td><td><code>aps-environment</code> 由签名配置决定，开发走沙盒、上架走生产，两套 token 不通用</td></tr>
+<tr><td>设备</td><td>远程推送必须真机，模拟器收不到</td></tr>
+<tr><td>用户授权</td><td>权限被拒就收不到横幅；要能降级到应用内红点 / 消息中心</td></tr>
+</tbody></table>
+<p><strong>三种通知形态</strong>：</p>
+<table><thead><tr><th>形态</th><th>触发方</th><th>特点</th></tr></thead><tbody>
+<tr><td>远程通知</td><td>服务端 → APNs</td><td>可离线到达、跨设备；依赖网络与 APNs</td></tr>
+<tr><td>本地通知</td><td>App 本地 <code>UNNotificationRequest</code></td><td>不依赖网络，用于定时 / 条件提醒</td></tr>
+<tr><td>静默推送</td><td>远程 payload 带 <code>content-available: 1</code>，不带 alert / sound / badge</td><td>不打扰用户、后台唤醒刷新内容；有配额且系统不保证立即送达</td></tr>
+</tbody></table>
+<p><strong>payload 结构</strong>（脱敏示例）：</p>
+<pre><code class="language-json">{
+  "aps": {
+    "alert": { "title": "...", "body": "..." },
+    "badge": 3,
+    "sound": "default",
+    "content-available": 1,
+    "mutable-content": 1
+  },
+  "业务自定义字段": "..."
+}</code></pre>
+<ul>
+<li><code>aps</code> 是系统保留字典，展示、角标、声音、静默标记都放这里；业务字段放同级；</li>
+<li><code>alert</code> 可以是字符串或字典；<code>mutable-content: 1</code> 配 Notification Service Extension 才能在展示前改内容 / 解密 / 下载富媒体附件；</li>
+<li>payload 有体积上限（约 4KB），内容多就让客户端按标识回服务端拉。</li>
+</ul>
+<p><strong>回调分场景</strong>：</p>
+<table><thead><tr><th>状态</th><th>回调</th><th>要点</th></tr></thead><tbody>
+<tr><td>前台收到</td><td><code>UNUserNotificationCenterDelegate.willPresent(_:withCompletionHandler:)</code></td><td>前台默认不弹横幅，要在这里指定 <code>presentationOptions</code> 才会展示</td></tr>
+<tr><td>用户点击</td><td><code>didReceive(_:withCompletionHandler:)</code></td><td>从 response 的 payload 取路由参数；处理完调 completionHandler</td></tr>
+<tr><td>后台唤醒</td><td>静默推送触发 <code>didReceiveRemoteNotification</code> + <code>fetchCompletionHandler</code></td><td>必须调 completionHandler，否则系统按超时处理、影响后续配额</td></tr>
+<tr><td>冷启动点击</td><td><code>launchOptions[.remoteNotification]</code></td><td>此时页面栈还没就绪，要暂存等首页起来再处理（见 §5.2）</td></tr>
+</tbody></table>
+<p><strong>device token 的几个事实</strong>：</p>
+<ul>
+<li>它是「App + 设备 + 环境」维度的标识，<strong>不是用户标识</strong>，不能拿它当用户账号；</li>
+<li>重装 App、换设备、备份恢复后可能变，所以每次启动都注册并把最新 token 更新到服务端；</li>
+<li>注册失败系统不抛异常，要走 <code>didFailToRegisterForRemoteNotificationsWithError</code> 单独处理；</li>
+<li>沙盒 token 只能在开发环境用，环境搞混是「收不到推送」的高频原因。</li>
+</ul>
+<p><strong>送达语义（面试常追问）</strong>：APNs 是尽力而为——不保证送达、不保证顺序，设备离线时同一 App 的多条通知还可能被合并。所以推送只当「提醒 + 唤醒」用，真正的业务内容不能只塞在 payload 里，客户端联网后要按 ID / 序号从服务端拉全量或增量补齐，见 <a href="详情-iOS架构与工程实践.html#arch-s10">iOS架构与工程实践.md</a> §10「离线与推送」。</p>
+<p><strong>常见坑</strong>：</p>
+<ul>
+<li>角标以服务端为准，本地不做加减，避免和服务端不一致；</li>
+<li>payload 超 4KB 会被拒，长文本改成「提示 + 回服务端拉详情」；</li>
+<li>用户关了通知权限要有降级路径，别把关键链路只挂在推送上；</li>
+<li>静默推送有配额、不可当实时通道，处理完及时调 completionHandler；</li>
+<li>证书 / token 过期或环境用错是收不到推送的首要排查点，先看注册回调再查服务端发送日志。</li>
+</ul>
+<h3 id="life-s5-2">5.2 项目里的实现</h3>
 <p><strong>场景</strong>：App 要接收系统推送、维护应用图标角标，并在用户点击通知后把页面带到对应的 H5 内容（如通知中心）；冷启动或未登录时点击也不能丢。</p>
 <p><strong>做法</strong>：</p>
 <ul>

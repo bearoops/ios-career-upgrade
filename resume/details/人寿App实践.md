@@ -327,6 +327,83 @@ func redactedID(_ id: String, head: Int, tail: Int) -> String {
 
 ## 5. 推送、角标与点击通知到 H5
 
+### 5.1 推送常识
+
+**是什么**：远程推送走苹果的 APNs（Apple Push Notification service）。App 不直接连 APNs，系统替设备维持一条长连接；业务服务端把请求发给 APNs，APNs 按 device token 下发到设备。所以推送依赖「服务端 → APNs → 设备」这条链路，不是 App 自己轮询。
+
+**完整链路**：
+
+1. 首次启动调 `UNUserNotificationCenter.requestAuthorization` 申请 alert / badge / sound 权限；
+2. 调 `UIApplication.registerForRemoteNotifications` 注册；
+3. 系统回调 `didRegisterForRemoteNotificationsWithDeviceToken` 给出 device token，App 上传业务服务端；
+4. 服务端按 token 组装 payload 调 APNs（HTTP/2，token-based JWT 或证书两种认证）；
+5. APNs 下发：前台交给 App 决定展示、后台 / 锁屏由系统展示；
+6. 用户点击 → `didReceive response`，App 按 payload 做路由。
+
+**前置条件**：
+
+| 项 | 说明 |
+|---|---|
+| App ID | 开启 Push Notifications capability |
+| 认证方式 | `.p8` token-based（推荐，无过期日）或 `.p12` 证书（有有效期，需续期） |
+| 签名环境 | `aps-environment` 由签名配置决定，开发走沙盒、上架走生产，两套 token 不通用 |
+| 设备 | 远程推送必须真机，模拟器收不到 |
+| 用户授权 | 权限被拒就收不到横幅；要能降级到应用内红点 / 消息中心 |
+
+**三种通知形态**：
+
+| 形态 | 触发方 | 特点 |
+|---|---|---|
+| 远程通知 | 服务端 → APNs | 可离线到达、跨设备；依赖网络与 APNs |
+| 本地通知 | App 本地 `UNNotificationRequest` | 不依赖网络，用于定时 / 条件提醒 |
+| 静默推送 | 远程 payload 带 `content-available: 1`，不带 alert / sound / badge | 不打扰用户、后台唤醒刷新内容；有配额且系统不保证立即送达 |
+
+**payload 结构**（脱敏示例）：
+
+```json
+{
+  "aps": {
+    "alert": { "title": "...", "body": "..." },
+    "badge": 3,
+    "sound": "default",
+    "content-available": 1,
+    "mutable-content": 1
+  },
+  "业务自定义字段": "..."
+}
+```
+
+- `aps` 是系统保留字典，展示、角标、声音、静默标记都放这里；业务字段放同级；
+- `alert` 可以是字符串或字典；`mutable-content: 1` 配 Notification Service Extension 才能在展示前改内容 / 解密 / 下载富媒体附件；
+- payload 有体积上限（约 4KB），内容多就让客户端按标识回服务端拉。
+
+**回调分场景**：
+
+| 状态 | 回调 | 要点 |
+|---|---|---|
+| 前台收到 | `UNUserNotificationCenterDelegate.willPresent(_:withCompletionHandler:)` | 前台默认不弹横幅，要在这里指定 `presentationOptions` 才会展示 |
+| 用户点击 | `didReceive(_:withCompletionHandler:)` | 从 response 的 payload 取路由参数；处理完调 completionHandler |
+| 后台唤醒 | 静默推送触发 `didReceiveRemoteNotification` + `fetchCompletionHandler` | 必须调 completionHandler，否则系统按超时处理、影响后续配额 |
+| 冷启动点击 | `launchOptions[.remoteNotification]` | 此时页面栈还没就绪，要暂存等首页起来再处理（见 §5.2） |
+
+**device token 的几个事实**：
+
+- 它是「App + 设备 + 环境」维度的标识，**不是用户标识**，不能拿它当用户账号；
+- 重装 App、换设备、备份恢复后可能变，所以每次启动都注册并把最新 token 更新到服务端；
+- 注册失败系统不抛异常，要走 `didFailToRegisterForRemoteNotificationsWithError` 单独处理；
+- 沙盒 token 只能在开发环境用，环境搞混是「收不到推送」的高频原因。
+
+**送达语义（面试常追问）**：APNs 是尽力而为——不保证送达、不保证顺序，设备离线时同一 App 的多条通知还可能被合并。所以推送只当「提醒 + 唤醒」用，真正的业务内容不能只塞在 payload 里，客户端联网后要按 ID / 序号从服务端拉全量或增量补齐，见 [iOS架构与工程实践.md](iOS架构与工程实践.md) §10「离线与推送」。
+
+**常见坑**：
+- 角标以服务端为准，本地不做加减，避免和服务端不一致；
+- payload 超 4KB 会被拒，长文本改成「提示 + 回服务端拉详情」；
+- 用户关了通知权限要有降级路径，别把关键链路只挂在推送上；
+- 静默推送有配额、不可当实时通道，处理完及时调 completionHandler；
+- 证书 / token 过期或环境用错是收不到推送的首要排查点，先看注册回调再查服务端发送日志。
+
+### 5.2 项目里的实现
+
 **场景**：App 要接收系统推送、维护应用图标角标，并在用户点击通知后把页面带到对应的 H5 内容（如通知中心）；冷启动或未登录时点击也不能丢。
 
 **做法**：
