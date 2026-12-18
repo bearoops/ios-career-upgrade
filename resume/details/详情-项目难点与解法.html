@@ -216,7 +216,7 @@ a:hover{color:var(--accent)}
 </ul>
 <p><strong>怎么验证</strong>：模拟写到一半断开蓝牙、App 切后台 / 被杀、设备掉电再上电，验证能从断点续传且最终固件完整生效；注入错误帧 / 错误签名，验证设备拒绝切换并保留旧固件；核对 MTU 分包与 notify 流控下无丢包、无乱序。</p>
 <p><strong>面试一句话</strong>：「OTA 的难点不是写特征，而是状态机与中断恢复：分片带序号 + ACK 断点续传，蓝牙断开或 App 被回收后接着传；签名校验 + A/B 双分区保证要么新固件完整生效、要么旧固件原样可用，绝不覆盖在运行的固件；再按 MTU 和 notify 回执控速、把失败分类，才敢在真机上做升级。」</p>
-<p><strong>展开见</strong>：<a href="详情-早期项目经历.html#doc-early">早期项目经历.md</a> §3（BLE 协议从零制定）、§6.1（配网与固件升级顺序）。</p>
+<p><strong>展开见</strong>：<a href="详情-早期项目经历.html#doc-early">早期项目经历.md</a> §5（BLE 协议从零制定）、§5.1（配网与固件升级顺序）。</p>
 <hr>
 <h2 id="difficulty-s7">相关</h2>
 <ul>
@@ -224,7 +224,7 @@ a:hover{color:var(--accent)}
 <li>契约与离线包：<a href="详情-Hybrid与网络层.html#doc-hybrid">Hybrid与网络层.md</a> §1–§3</li>
 <li>安全与基础库：<a href="详情-组件库与SDK.html#doc-components">组件库与SDK.md</a> §5、§7</li>
 <li>并发与工程化：<a href="详情-iOS架构与工程实践.html#doc-arch">iOS架构与工程实践.md</a> §4；<a href="详情-工程化与AI工作流.html#doc-eng">工程化与AI工作流.md</a> §4</li>
-<li>早期项目：<a href="详情-早期项目经历.html#doc-early">早期项目经历.md</a> §1、§2</li>
+<li>早期项目：<a href="详情-早期项目经历.html#doc-early">早期项目经历.md</a> §1、§5</li>
 </ul></section>
 </main>
 </div>

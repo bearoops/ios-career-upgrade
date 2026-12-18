@@ -49,7 +49,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html" style="color:var(--accent);font-weight:600">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-eng">工程化与 AI 工作流</a></summary><div class="toc-group"><a class="" href="#eng-s1">1. SDD / spec → plan → code 工作流</a><a class="" href="#eng-s2">2. OpenSpec 与规范驱动</a><a class="" href="#eng-s3">3. 自动化测试</a><a class="sub" href="#eng-s3-1">3.1 端到端执行链路</a><a class="" href="#eng-s4">4. 变异测试：验证断言是否真的有效</a><a class="" href="#eng-s5">5. 提交门禁、CI 与规范检查</a><a class="" href="#eng-s6">6. 高频追问与答案</a><a class="" href="#eng-s7">相关</a></div></details>
+<details open><summary><a href="#doc-eng">工程化与 AI 工作流</a></summary><div class="toc-group"><a class="" href="#eng-s1">1. SDD / spec → plan → code 工作流</a><a class="" href="#eng-s2">2. OpenSpec 与规范驱动</a><a class="" href="#eng-s3">3. 自动化测试</a><a class="sub" href="#eng-s3-1">3.1 端到端执行链路</a><a class="" href="#eng-s4">4. 变异测试：验证断言是否真的有效</a><a class="" href="#eng-s5">5. 提交门禁、CI 与规范检查</a><a class="" href="#eng-s7">相关</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-eng"><h1>工程化与 AI 工作流</h1><blockquote><p>说明：本文件从过往工作经历中提炼<strong>面试可讲的技术要点</strong>，已脱敏——不含客户名称、内部仓库名、内部文档路径与内部工具代号。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用。</p></blockquote>
@@ -68,7 +68,7 @@ a:hover{color:var(--accent)}
 <ul>
 <li><strong>spec 写到什么粒度</strong>：写清「做什么、边界在哪、怎么验收」——需求背景、功能范围、系统边界、接口契约、数据模型、验收标准；不写具体怎么实现，避免把设计决策提前锁死。</li>
 <li><strong>plan 由 AI 出、人审什么</strong>：AI 基于 spec 拆任务、列改动点、标测试点；人重点审三件事——有没有理解错需求、边界条件漏没漏、改动范围有没有越界。审过之后才进编码。</li>
-<li><strong>写代码怎么验收</strong>：按 plan 拆小、一次改一个点，逐行读 diff、能讲清为什么这么写；讲不清就拆开重写或自己写，行为正确性由测试兜底。详见 §6 第一个问答。</li>
+<li><strong>写代码怎么验收</strong>：按 plan 拆小、一次改一个点，逐行读 diff、能讲清为什么这么写；讲不清就拆开重写或自己写，行为正确性由测试兜底。核心模块再用变异测试验证断言不是摆设（见 §4）。</li>
 <li><strong>变异测试怎么做</strong>：见 §4——故意注入小 bug 跑测试，没失败就说明断言是摆设。这里只强调它在门禁里的位置：单测是入口闸门，变异测试负责验证闸门本身有没有用。</li>
 <li><strong>P0/P1/P2 分级</strong>：P0（阻断上线，如数据错误、崩溃）不修完不发布；P1（重要但可排期）明确负责人和版本；P2（优化）进 backlog。</li>
 </ul>
@@ -188,10 +188,6 @@ a:hover{color:var(--accent)}
 <li><strong>怎么可追溯可回滚</strong>：每次发布对应一个版本 tag 和 commit，Spec 版本号与 tag 对齐；出问题按 tag 回退版本、切回上一个制品即可，不用重新构建历史版本。</li>
 </ul>
 <p><strong>面试一句话</strong>：「流程治理是三层：本地 Hooks 提前挡、CI 做不可绕过的门禁、发布脚本把版本与制品串成一条可追溯的链；SwiftLint 让 review 聚焦逻辑，变异测试验证断言不是摆设。组件怎么分发是另一条线，放在架构专题讲。」</p>
-<hr>
-<h2 id="eng-s6">6. 高频追问与答案</h2>
-<p><strong>Q：AI 辅助会不会写出你讲不清的代码？</strong> A：会遇到，但不会合并。AI 一次生成大段代码时，出现我没完全看懂的片段是常态，我的规则是「讲不清就不合并」。具体三道关：一是按 spec / plan 拆小，一次只让它改一个点，避免大块产出；二是逐行读 diff，说不清为什么这么写的，要么拆开重写、要么自己写；三是行为靠测试兜底，核心模块再用变异测试验证断言不是摆设。真正的风险不是「AI 写错」，而是「没看懂却合并了」——所以卡的是「能不能讲清」，不是「跑不跑得通」。</p>
-<p><strong>Q：变异测试解决什么问题？</strong> A：普通测试可能写出永远为真的断言。变异测试故意注入小 bug，如果测试没失败，说明断言无效——用它验证测试质量，而不是测试数量。</p>
 <hr>
 <h2 id="eng-s7">相关</h2>
 <ul>

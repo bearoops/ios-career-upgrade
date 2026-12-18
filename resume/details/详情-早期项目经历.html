@@ -49,7 +49,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html" style="color:var(--accent);font-weight:600">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-early">早期项目经历</a></summary><div class="toc-group"><a class="" href="#early-s1">1. 即时通讯与弱网可用性（项目事实）</a><a class="" href="#early-s2">2. 行情 / 数据推送（项目事实）</a><a class="" href="#early-s3">3. 原生–Web 桥接与基础能力复用</a><a class="" href="#early-s4">4. 实名验证与多级缓存</a><a class="" href="#early-s5">5. 健康类 App：曲线图表与蓝牙设备连接</a><a class="sub" href="#early-s5-1">5.1 设备配网常识（BLE → Wi-Fi）</a><a class="sub" href="#early-s5-2">5.2 设备 MFi 常识</a><a class="sub" href="#early-s5-3">设备操作上的区别</a><a class="" href="#early-s6">相关</a></div></details>
+<details open><summary><a href="#doc-early">早期项目经历</a></summary><div class="toc-group"><a class="" href="#early-s1">1. 即时通讯与弱网可用性（项目事实）</a><a class="" href="#early-s5">5. 健康类 App：曲线图表与蓝牙设备连接</a><a class="sub" href="#early-s5-1">5.1 设备配网常识（BLE → Wi-Fi）</a><a class="sub" href="#early-s5-2">5.2 设备 MFi 常识</a><a class="sub" href="#early-s5-3">设备操作上的区别</a><a class="" href="#early-s6">相关</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-early"><h1>早期项目经历</h1><blockquote><p>说明：本文件从早期工作经历中提炼<strong>面试可讲的技术要点</strong>，已脱敏——不含客户名称、App 名称、内部仓库名与业务接口细节。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用。</p></blockquote>
@@ -140,37 +140,6 @@ a:hover{color:var(--accent)}
     private let endpoint = URL(string: "wss://example.invalid/im")!
 }</code></pre>
 <blockquote><p>示例只演示「建连 → 心跳 → 断线退避重连 → 按最后一条消息 ID 补增量 → 待发队列重放」主链路；帧格式、鉴权、服务端幂等和草稿落表要按实际协议补。</p></blockquote>
-<hr>
-<h2 id="early-s2">2. 行情 / 数据推送（项目事实）</h2>
-<p><strong>场景</strong>：金融行情页冷启动不能空白，数据要实时刷新。</p>
-<p><strong>项目里的做法</strong>：冷启动先读本地快照渲染首屏，再由 Socket 增量推送刷新；推送通道自带心跳与重连，重连后按快照版本补齐增量，不重复全量拉取。</p>
-<p><strong>展开见</strong>：<a href="详情-iOS架构与工程实践.html#arch-s9-2">iOS架构与工程实践.md</a> §10.2——行情推送与弱网补偿共用方案。</p>
-<hr>
-
-<h2 id="early-s3">3. 原生–Web 桥接与基础能力复用</h2>
-<ul>
-<li>设计原生–Web 桥接协议，统一 JS 调用入口与回调约定；</li>
-<li>整合推送 / 分享 / 登录链路供多业务复用；</li>
-<li>与硬件部门协作从零制定蓝牙 BLE 通信协议，解决扫描过滤、特征 ID 确定、OTA 固件升级。</li>
-</ul>
-<p><strong>详情（面试官追问时这样展开）</strong>：</p>
-<ul>
-<li><strong>桥接协议怎么设计</strong>：统一「方法名 + 参数字典 + callbackId」的调用格式，Native 侧一个入口分发到各能力模块；回调统一 <code>{code, data, message}</code>，错误码跨端一致，前端不用猜；新增能力靠注册新 method，不改壳工程。</li>
-<li><strong>蓝牙 BLE 协议怎么从零定</strong>：和设备端约定 Service / Characteristic UUID，扫描时按广播里的厂商标识过滤目标设备；连接后发现服务、订阅特征值，数据按「帧头 + 序号 + 长度 + 校验 + 载荷」分包，接收端按序号重组，丢包重传。其中 OTA 固件升级是这段里最容易出事的一环——状态机、断点续传、签名校验与回滚见 <a href="详情-项目难点与解法.html#difficulty-s6">项目难点与解法.md</a> §5。</li>
-<li><strong>推送 / 分享 / 登录链路复用怎么讲</strong>：把三条链路收敛成基础能力层——推送负责到达与跳转，分享统一入口与回调，登录态由统一会话管理读取；业务只依赖统一入口/协议，新业务不必各接一套。这条按「复用边界」讲，不展开具体第三方 SDK 接入细节。</li>
-</ul>
-<hr>
-<h2 id="early-s4">4. 实名验证与多级缓存</h2>
-<ul>
-<li>实名验证端到端：身份证 OCR + 活体检测，配合请求加密、定位、IM、图片加载与多级缓存；</li>
-<li>图片多级缓存 + 内存 / 磁盘分工；敏感接口禁用缓存，避免数据残留。</li>
-</ul>
-<p><strong>详情（面试官追问时这样展开）</strong>：</p>
-<ul>
-<li><strong>多级缓存怎么分层</strong>：内存层放热点小图（快但随进程释放），磁盘层放大图和可复用响应（持久化、容量可限量），网络层只在前两层 miss 时发起；命中后回填上一级。</li>
-<li><strong>敏感接口怎么禁缓存</strong>：按接口维度标记「不缓存」，绕过内存/磁盘层直接走网络；同时在响应头约束不落盘，退出登录后清空相关缓存，避免数据残留串号。</li>
-<li><strong>实名链路里 IM 与定位的角色</strong>：身份核验主链路仍是 OCR + 活体；定位提供环境信息、IM 承接结果通知，两者是辅助能力，不把它们说成核验本身。被追问时按「主链路 + 辅助校验/触达」定位回答。</li>
-</ul>
 <hr>
 <h2 id="early-s5">5. 健康类 App：曲线图表与蓝牙设备连接</h2>
 <p><strong>场景</strong>：健康类 App 的发现频道、轻断食与个人中心，要展示指标曲线并连接穿戴设备取数。</p>
