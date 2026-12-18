@@ -49,14 +49,14 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html" style="color:var(--accent);font-weight:600">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-difficulty">项目难点与解法</a></summary><div class="toc-group"><a class="" href="#difficulty-s1">怎么用这一节</a><a class="" href="#difficulty-s2">1. 离线包：下载管理与打开使用</a><a class="sub" href="#difficulty-s2-1">1.1 下载管理①：版本配套与三级目录</a><a class="sub" href="#difficulty-s2-2">1.2 下载管理②：原子切换</a><a class="sub" href="#difficulty-s2-3">1.3 打开使用①：模块未就绪时转圈等待下载</a><a class="sub" href="#difficulty-s2-4">1.4 打开使用②：单包还是按功能分包</a><a class="" href="#difficulty-s3">2. 多个 SDK 共用基础库的依赖治理与稳定性</a><a class="sub" href="#difficulty-s3-1">2.1 版本兼容与依赖管理（两个视角）</a><a class="" href="#difficulty-s4">3. SSE 流式 AI 客户端的可靠性（开源 Demo）</a><a class="" href="#difficulty-s5">4. 即时通讯安全与可靠</a><a class="" href="#difficulty-s6">相关</a></div></details>
+<details open><summary><a href="#doc-difficulty">项目难点与解法</a></summary><div class="toc-group"><a class="" href="#difficulty-s1">怎么用这一节</a><a class="" href="#difficulty-s2">1. 离线包：下载管理与打开使用</a><a class="sub" href="#difficulty-s2-1">1.1 下载管理①：版本配套与三级目录</a><a class="sub" href="#difficulty-s2-2">1.2 下载管理②：原子切换</a><a class="sub" href="#difficulty-s2-3">1.3 打开使用①：模块未就绪时转圈等待下载</a><a class="sub" href="#difficulty-s2-4">1.4 打开使用②：单包还是按功能分包</a><a class="" href="#difficulty-s3">2. 多个 SDK 共用基础库的依赖治理与稳定性</a><a class="sub" href="#difficulty-s3-1">2.1 版本兼容与依赖管理（两个视角）</a><a class="" href="#difficulty-s4">3. SSE 流式 AI 客户端的可靠性（开源 Demo）</a><a class="" href="#difficulty-s5">4. 即时通讯安全与可靠</a><a class="" href="#difficulty-s6">5. 蓝牙 OTA 固件升级的可靠性（早期项目）</a><a class="" href="#difficulty-s7">相关</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-difficulty"><h1>项目难点与解法</h1><blockquote><p>说明：从简历各项目里提炼<strong>面试可直接讲的难点</strong>，已脱敏——不含客户名称、项目代号、内部仓库名、内部配置名与业务接口细节；只保留技术取舍与可公开的能力描述。 规模数字一律用「多个 / 多项 / 大量」表述，避免反向定位到具体项目；开源项目的测试数量属于公开信息，可以保留。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用；每个难点都给出对应的展开文档。</p></blockquote>
 <hr>
 <h2 id="difficulty-s1">怎么用这一节</h2>
-<p>面试官问「讲一个你遇到的难点」时，不要挑最炫的，挑<strong>有约束、有取舍、有验证</strong>的。下面 4 个按项目来源组织，统一结构：<strong>难在哪 → 为什么难 → 怎么解 → 怎么验证 → 面试一句话</strong>。</p>
-<p><strong>选择建议</strong>：一次回答挑 2–3 个不同维度的，别全是 UI 细节。推荐组合是「离线包（第 1 个）+ 基础库稳定性（第 2 个）+ SSE 可靠性（第 3 个）」，被追问即时通讯或弱网时再用第 4 个。另外两类属于工程结果而非临场难题，单独看：安全类（接口全链路加密）见 <a href="详情-组件库与SDK.html#components-s3-5">组件库与SDK.md</a> §5.5；并发治理（NSLock → actor）见 <a href="详情-iOS架构与工程实践.html#arch-s4">iOS架构与工程实践.md</a> §4。</p>
+<p>面试官问「讲一个你遇到的难点」时，不要挑最炫的，挑<strong>有约束、有取舍、有验证</strong>的。下面 5 个按项目来源组织，统一结构：<strong>难在哪 → 为什么难 → 怎么解 → 怎么验证 → 面试一句话</strong>。</p>
+<p><strong>选择建议</strong>：一次回答挑 2–3 个不同维度的，别全是 UI 细节。推荐组合是「离线包（第 1 个）+ 基础库稳定性（第 2 个）+ SSE 可靠性（第 3 个）」，被追问即时通讯或弱网时再用第 4 个，问到硬件 / 嵌入式协作再用第 5 个。另外两类属于工程结果而非临场难题，单独看：安全类（接口全链路加密）见 <a href="详情-组件库与SDK.html#components-s3-5">组件库与SDK.md</a> §5.5；并发治理（NSLock → actor）见 <a href="详情-iOS架构与工程实践.html#arch-s4">iOS架构与工程实践.md</a> §4。</p>
 <hr>
 <h2 id="difficulty-s2">1. 离线包：下载管理与打开使用</h2>
 <p><strong>两段难点</strong>：离线包要分开看两段——<strong>下载管理</strong>负责同 group 各 module 的版本配套、单模块原子切换与整套回滚；<strong>打开使用</strong>负责「new 切到 cur 时仍有 module 没下载完」的真实中间态。下载做对了，打开侧仍要面对模块未就绪，不能假设整组已经齐全。</p>
@@ -193,9 +193,32 @@ a:hover{color:var(--accent)}
 <li><strong>推送的正确定位</strong>：APNs 只负责提醒和唤醒，payload 可能被截断或乱序，不能当完整消息源；真正内容连上后按 seq / 最后一条消息 ID 拉增量；</li>
 <li><strong>行情侧</strong>：本地快照顶住首屏，Socket 增量推送追平，避免首屏空白与重复全量请求。</li>
 </ul>
-<p><strong>怎么验证</strong>：构造断网 / 切后台 / 杀进程后重连，验证消息不重不丢、按序补齐；并发多发与重复投递下用 ID 去重幂等；鉴权失效、过期令牌、重放包能被拒绝；行情侧量首屏无空白、无重复全量拉取。共用方案见 <a href="详情-iOS架构与工程实践.html#arch-s9">iOS架构与工程实践.md</a> §10。</p>
+<p><strong>怎么验证</strong>：构造断网 / 切后台 / 杀进程后重连，验证消息不重不丢、按序补齐；并发多发与重复投递下用 ID 去重幂等；鉴权失效、过期令牌、重放包能被拒绝；行情侧量首屏无空白、无重复全量拉取。共用方案见 <a href="详情-iOS架构与工程实践.html#arch-s9">iOS架构与工程实践.md</a> §9。</p>
 <p><strong>面试一句话</strong>：「即时通讯的可靠性核心是状态补偿——至少一次 + 按 ID 去重 + 单会话 seq 补增量，弱网用心跳/退避/离线补偿兜住；安全性核心是别把长连接当可信通道——认证、加密、防重放、服务端二次校验缺一不可，推送只做提醒、内容回服务端拉。行情首屏靠本地快照顶住，再用增量推送追平。」</p>
-<h2 id="difficulty-s6">相关</h2>
+<hr>
+<h2 id="difficulty-s6">5. 蓝牙 OTA 固件升级的可靠性（早期项目）</h2>
+<p><strong>难在哪</strong>：和设备部门协作从零定 BLE 通信协议，OTA 是里面最容易出事的一段——固件几百 KB 要拆成上百帧经 BLE 逐包写入，是一次只能写 20 字节的事务；中途蓝牙断开、App 退后台、手机锁屏、设备掉电都可能发生，而固件写到一半断电会让设备「变砖」。还要在资源受限的设备端完成校验与跳转，出问题不能靠「重来一遍」解决。</p>
+<p><strong>为什么难</strong>：难点不在「写特征」这个 API，而在<strong>状态机与中断恢复</strong>——</p>
+<ol>
+<li><strong>链路不可靠</strong>：BLE 连接会断、会进后台、会被系统回收，写入过程中任何时刻都可能中断；连续写又受 MTU 和 iOS 后台限制，不能一味加速；</li>
+<li><strong>设备端是受限环境</strong>：bootloader 空间小、RAM 有限，不能像 App 一样缓存整包或做复杂校验，协议必须让设备端能边收边校验；</li>
+<li><strong>失败代价高</strong>：普通业务失败可以重试，固件写坏可能导致设备无法启动；必须保证「要么新固件完整生效，要么旧固件原样可用」；</li>
+<li><strong>双端协作</strong>：协议是和设备端一起定的，帧格式、状态流转、错误码要双方对齐，联调排障成本远高于纯 App 侧功能。</li>
+</ol>
+<p><strong>怎么解</strong>：</p>
+<ul>
+<li><strong>固定状态机</strong>：版本检查 → 进 bootloader → 分片传输 → 校验和 → 重启生效，每步有明确的进入条件与超时，不靠「写完再说」；</li>
+<li><strong>分片 + 序号 + 断点续传</strong>：固件按帧拆包，每帧带「帧头 + 序号 + 长度 + 校验 + 载荷」；设备端按序号重组，中断后从 ACK 的下一个序号续传，而不是从头再传一遍；</li>
+<li><strong>签名校验 + 双分区回滚</strong>：升级前校验固件签名防刷入错误 / 恶意固件；设备端采用 A/B 分区——新固件写到备用区，校验通过才切换启动标志，失败自动回到旧固件，绝不覆盖正在运行的区域；</li>
+<li><strong>写入节奏控制</strong>：按协商后的 MTU 分包，用写特征 + notify 回执做流控（收到回执再写下一批），避免写太快被设备丢弃；iOS 侧声明蓝牙后台模式，用系统状态恢复在 App 被回收后恢复 central，重连已连接外设而不重走扫描；</li>
+<li><strong>失败分类</strong>：明确区分「连接断开 / 设备超时 / 校验失败 / 签名错误 / 设备电量不足」，每类给不同处理，失败保留旧固件可回滚；</li>
+<li><strong>上下游顺序</strong>：固件升级放在配网成功之后——先认证、加密下发凭据、设备侧确认并在目标网络内重新发现，再做 OTA；不在半配网状态下升级。</li>
+</ul>
+<p><strong>怎么验证</strong>：模拟写到一半断开蓝牙、App 切后台 / 被杀、设备掉电再上电，验证能从断点续传且最终固件完整生效；注入错误帧 / 错误签名，验证设备拒绝切换并保留旧固件；核对 MTU 分包与 notify 流控下无丢包、无乱序。</p>
+<p><strong>面试一句话</strong>：「OTA 的难点不是写特征，而是状态机与中断恢复：分片带序号 + ACK 断点续传，蓝牙断开或 App 被回收后接着传；签名校验 + A/B 双分区保证要么新固件完整生效、要么旧固件原样可用，绝不覆盖在运行的固件；再按 MTU 和 notify 回执控速、把失败分类，才敢在真机上做升级。」</p>
+<p><strong>展开见</strong>：<a href="详情-早期项目经历.html#doc-early">早期项目经历.md</a> §3（BLE 协议从零制定）、§6.1（配网与固件升级顺序）。</p>
+<hr>
+<h2 id="difficulty-s7">相关</h2>
 <ul>
 <li>总索引：<a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a></li>
 <li>契约与离线包：<a href="详情-Hybrid与网络层.html#doc-hybrid">Hybrid与网络层.md</a> §1–§3</li>

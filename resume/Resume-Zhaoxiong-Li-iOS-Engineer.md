@@ -83,7 +83,7 @@
 **Sep 2014 – Aug 2017 ｜ Shenzhen**
 
 - Designed iOS architecture and core features; defined a complete Bluetooth LE device communication protocol with the hardware team, solving scanning / filtering, characteristic-ID discovery and OTA firmware upgrades.
-- Independently delivered the "Ami" merchant after-sales mini program and the "Shuoyan" utility with a custom BLE protocol.
+- Independently delivered a merchant after-sales mini program and a utility app with a custom BLE protocol.
 
 ## Open Source
 
