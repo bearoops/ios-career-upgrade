@@ -67,7 +67,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <p class="dates"><em>2023.09 – 至今 ｜ 深圳中银香港 · 驻场</em></p>
 <p class="lead">主导项目技术攻关，熟悉项目每个细节，具备从 0 到 1 重建整个项目的能力；积极探索行内 AI 辅助开发与自动化测试等新技术。</p>
 <ul>
-<li><strong>架构搭建与契约决策</strong>：从 0 到 1 搭建 Hybrid SDK 与设计系统；主导迭代，与三端共同制定<strong><a href="details/详情-Hybrid与网络层.html#hybrid-s1-3">通用 JSAPI 契约</a></strong>——核心判断是接口要通用、易用、易扩展，避免各端各写一套导致长期维护成本失控。</li>
+<li><strong>架构搭建与契约决策</strong>：从 0 到 1 搭建 Hybrid SDK 与设计系统；主导迭代，与三端共同制定<strong><a href="details/详情-Hybrid与网络层.html#hybrid-s1-4">通用 JSAPI 契约</a></strong>——核心判断是接口要通用、易用、易扩展，避免各端各写一套导致长期维护成本失控。</li>
 <li><strong>离线包技术方案</strong>：与 Android / 前端 / 后端共同设计<a href="details/详情-Hybrid与网络层.html#hybrid-s2">离线包多版本管理方案</a>，重点解决同 group 各 module 版本配套与<strong>整套回滚</strong>——旧包已在本地，按整套切回 old，无需重新下载，也不做单个 module 回滚。</li>
 <li><strong><a href="details/详情-Hybrid与网络层.html#hybrid-s7">大文件流式传输</a></strong>：自定义 scheme 拦截 WebView 资源请求，未命中缓存时 URLSession 边下边回传并写盘，命中后按 1MB 分块回传；用 sidecar 还原响应头、单写者防缓存竞态、taskSet 防取消后回调。</li>
 <li><strong><a href="details/详情-Hybrid与网络层.html#hybrid-s4-1">Web Token 管理 SDK</a></strong>：主 / 子两级 Token 缓存与换取；同 clientId 并发请求合并；401 触发 SSO 刷新并重放被阻断的 Ajax 请求；自定义 scheme 只拦截 Ajax，静态资源透传，注入 Authorization / access_token Cookie。</li>

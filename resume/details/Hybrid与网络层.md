@@ -13,9 +13,83 @@
 
 **能力范围**：25+ 项（WebView 级 + 少量容器专属）——App 信息、登出、字体缩放、多语言、权限、通讯录、离线包信息、PDF 打开、原生跳转、分享、弹窗、MFA、文件上传、日志等。
 
-**跨端目标**：与 Android / 前端 / 后端共同制定通用 JSAPI 契约，目标是**通用、易用、易扩展**，避免各端各写一套；契约细节与扩展方式见 §1.3。
+**跨端目标**：与 Android / 前端 / 后端共同制定通用 JSAPI 契约，目标是**通用、易用、易扩展**，避免各端各写一套；契约细节与扩展方式见 §1.4。
 
-### 1.1 调用链：一次 JSAPI 调用怎么走完
+### 1.1 原生与 JS 交互常识
+
+**为什么需要桥**：JS 跑在 WebView 的沙箱里，拿不到相机、通讯录、文件系统等系统能力；Native 也不能直接读 JS 的变量和函数。两边是两个独立的执行环境，只能靠约定好的通道传消息——这就是「桥」要解决的唯一问题。
+
+**JS 调 Native 的三条路**：
+
+| 通道 | 原理 | 局限 |
+|---|---|---|
+| 拦截 URL scheme | H5 改 `location.href` 到自定义协议，Native 在导航代理里拦下并解析 | 只适合传简单参数、URL 有长度上限；连续调用会互相覆盖 |
+| `WKScriptMessageHandler`（无回复） | H5 调 `window.webkit.messageHandlers.<name>.postMessage(body)`，Native 在 `userContentController(_:didReceive:)` 里接收 | 单向：JS 发完拿不到返回值；name 要提前注册 |
+| `WKScriptMessageHandlerWithReply`（带回复） | 同个 `postMessage`，但注册用 `addScriptMessageHandler(_:contentWorld:name:)`，Native 在 `userContentController(_:didReceive:replyHandler:)` 里调 `replyHandler(reply, errorMessage)` | iOS 14+；只回一次，reply 只能是 NSNumber / NSString / NSDate / NSArray / NSDictionary / NSNull |
+| JavaScriptCore 注入 | 原生对象挂到 `JSContext`（UIWebView 时代） | WKWebView 不能直接拿 `JSContext`，这条路基本退场 |
+
+**带回复的 messageHandler（iOS 14+，现在的首选）**：需要「JS 调一次、拿一个返回值」时，用 `WKScriptMessageHandlerWithReply` 替代自己拼 callbackId。JS 侧照旧调 `window.webkit.messageHandlers.<name>.postMessage(body)`，拿到的是一个 **Promise**；Native 在 `userContentController(_:didReceive:replyHandler:)` 里处理完调 `replyHandler(reply, errorMessage)`——成功给 reply、`errorMessage` 传 nil，失败 reply 传 nil 并给错误串，Promise 随之 resolve / reject。也有 `async -> (Any?, String?)` 的异步版实现。Apple 的取舍很明确：**不需要回 JS 就用普通 `WKScriptMessageHandler`，需要回就用 WithReply**。
+
+**代码示例**（脱敏）：
+
+```swift
+// 遵守协议（iOS 14+）
+final class BridgeReplyHandler: NSObject, WKScriptMessageHandlerWithReply {
+    // 配置 WebView 时注册（name 全局唯一，非空）：
+    // contentController.addScriptMessageHandler(self, contentWorld: .page, name: "bridge")
+
+    func userContentController(_ controller: WKUserContentController,
+                               didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        guard let body = message.body as? [String: Any],
+              let action = body["action"] as? String else {
+            replyHandler(nil, "invalid payload")   // 失败：reply 给 nil，第二个参数给错误串
+            return
+        }
+        // 统一鉴权、参数校验（略）
+        let result: [String: Any] = ["ok": true, "action": action]
+        replyHandler(result, nil)                  // 成功：errorMessage 传 nil；每条 message 只调一次
+    }
+
+    // 也可用 async 版（二选一，不需要手动调 replyHandler）
+    // func userContentController(_ controller: WKUserContentController,
+    //                            didReceive message: WKScriptMessage) async -> (Any?, String?) {
+    //     return (["ok": true], nil)
+    // }
+}
+```
+
+```javascript
+// JS 侧：带回复的 postMessage 返回 Promise
+try {
+  const res = await window.webkit.messageHandlers.bridge
+    .postMessage({ action: "getAppInfo", data: {} });
+  // res 就是 replyHandler 的第一个参数
+} catch (err) {
+  // err 是 errorMessage 字符串
+}
+```
+
+**它替代不了什么**：`replyHandler` 是**一次调用只回一次**，且 reply 类型受上面那张白名单限制。所以① Native 要分多次回调（进度、扫码结果回来后的后续步骤）② Native 主动推事件给 H5（消息中心刷新）③ 要兼容 iOS 13 及以下——这三种场景仍需自己维护 callbackId / 事件订阅那套（见 §1.2、§5）。三端共用一套契约时也不能单端换实现，否则 Android / 前端对不上。
+
+**Native 调 JS**：`WKWebView.evaluateJavaScript(_:completionHandler:)` 在页面上下文里执行字符串，结果 / 错误走 completion。注入脚本用 `WKUserScript` 配 `atDocumentStart`，保证页面脚本跑之前桥对象就存在。
+
+**同步还是异步**：跨通道调用本质异步，不要设计成同步等返回。老办法用拦 `alert` / `prompt` 做「伪同步」，WKWebView 不可靠也不该用。取返回值的正确形态现在有两种：iOS 14+ 用 WithReply 的 Promise（首选），要兼容低版本或多段回调再用 callbackId（见 §1.2）。
+
+**callbackId 的本质**：JS 函数不能跨环境交给 Native 持有，所以只传一个字符串 id；JS 侧把 id → 函数存进本地表，Native 回调时带 id 取回执行并删除。一次即失效既解决跨环境传函数，也顺带防重复回调和重放。
+
+**数据与类型边界**：两边只传 JSON 可序列化的数据（字符串 / 数字 / 字典 / 数组），函数、Date、循环引用都过不去；参数要转义，回调解析要反向解码（见 §5）。
+
+**生命周期与常见坑**：
+- 桥对象随 WebView 注入，页面刷新 / 跳转后可能丢失，调用前要确认桥已就绪（H5 侧有限轮询，见 §5）；
+- `WKScriptMessageHandler` 会强引用宿主，注册方要自己管理释放，避免 WebView 关不掉；
+- 用 WithReply 时**每条 message 必须调一次 replyHandler**，漏调 JS 侧 Promise 会永远挂着；且 reply 类型必须在白名单内，传闭包 / 自定义对象会失败；
+- `evaluateJavaScript` 必须回主线程调，回调里的 DOM 操作也在主线程；
+- 桥上的入参全部不可信，鉴权与参数校验留在原生侧（见 §1.3）。
+
+**面试一句话**：「原生和 JS 是两个隔离环境，桥就是传消息的约定。JS 调原生走拦截 scheme 或注入 messageHandler，原生调 JS 走 evaluateJavaScript；要返回值时 iOS 14+ 首选 `WKScriptMessageHandlerWithReply`——postMessage 拿 Promise、Native 调 replyHandler，省掉自己拼 callbackId；但只回一次、类型受限、且要兼容低版本或多段回调时仍得用 callbackId 映射本地表。调用一律异步、只传可序列化 JSON，鉴权留在原生侧。」
+
+### 1.2 调用链：一次 JSAPI 调用怎么走完
 
 1. **初始化**：每个 WebView 初始化自己的桥接上下文、回调表和 callbackId 映射；JSAPI 生命周期跟随 WebView。
 2. **H5 调用**：H5 调当前 WebView 注入的桥对象，传 `target / action / callbackId / data`。
@@ -27,14 +101,14 @@
 
 **宿主侧能力怎么注册（人寿 App）**：业务 App 用 Swift 的 `@objc` 方法逐个暴露能力，统一把入参解析成强类型 Request，再调用同步或异步处理；成功 / 失败统一回 `{code, msg, result, data}`。像「用户取消上传」这类预期分支按业务码返回，不当异常抛。新增能力只加一个方法，不动桥内核。
 
-### 1.2 安全边界
+### 1.3 安全边界
 
 - **细粒度鉴权**：离线鉴权包按 group / module / page 三级授权 action，在线页按 domain / path 授权；鉴权包更新后自动刷新，未授权直接回专用错误码，不回显内部信息；在线降级等兜底场景有明确放行规则。
 - **日志脱敏**：打印调用参数前先按 `password / token / idCard / secret` 等敏感键名列表替换为 `***`，长文本截断，避免 token / 证件号落日志。
 - **敏感能力**：文件上传、通讯录、MFA 等再叠加系统权限校验与用户授权（MFA 见 [人寿App实践.md](人寿App实践.md) §2.3）。
 - **能力边界**：离线包下载安全（密钥交换、双层解密、验签）属于**离线包链路**，不是 JSAPI 能力，详见 §2。
 
-### 1.3 三端 JSAPI 契约统一
+### 1.4 三端 JSAPI 契约统一
 
 **难在哪**：Hybrid SDK 从 0 到 1，Android / iOS / 前端 / 后端同时参与，最终要支撑多项桥接能力。各端如果各自定义字段名和回调格式，同一个能力会走出三种行为，H5 得写兼容分支，长期维护成本失控。
 
