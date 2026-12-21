@@ -262,3 +262,149 @@ flowchart LR
 - 协议抽象隔离传输层（`CocoaMQTTSocketProtocol`），便于替换和单测。
 - 串行队列收口状态与队列，避免多线程竞态。
 - 把「连接 / 拆帧 / 重传 / 业务回调」分成四层，业务侧只依赖门面与错误分类。
+
+### 11.4 内部主逻辑代码示例（脱敏伪代码）
+
+下面**不是 CocoaMQTT 源码**，而是把上面四条链路压缩成能在白板上讲清的最小实现。`Frame / FrameType / QoS` 为简化占位，真实库还要处理 MQTT 5 属性、最大包长、最小编码和会话存储。
+
+**① Reader：把字节流拆成一帧一帧**
+
+```swift
+final class PacketReader {
+    enum State { case header, length, payload }
+
+    private var state: State = .header
+    private var header: UInt8 = 0
+    private var length = 0
+    private var multiplier = 1
+    private var payload: [UInt8] = []
+
+    var onFrame: (UInt8, Data) -> Void = { _, _ in }
+
+    func feed(_ input: [UInt8]) {
+        var i = 0
+        while i < input.count {
+            switch state {
+            case .header:
+                header = input[i]; i += 1
+                state = .length
+
+            case .length:
+                let b = input[i]; i += 1
+                length += Int(b & 0x7f) * multiplier
+                if b & 0x80 == 0 {
+                    if length == 0 { emit() } else { state = .payload }
+                } else {
+                    multiplier *= 128
+                }
+
+            case .payload:
+                let need = length - payload.count
+                let take = min(need, input.count - i)
+                payload.append(contentsOf: input[i..<(i + take)])
+                i += take
+                if payload.count == length { emit() }
+            }
+        }
+    }
+
+    private func emit() {
+        onFrame(header & 0xf0, Data(payload))
+        reset()
+    }
+
+    private func reset() {
+        state = .header; header = 0
+        length = 0; multiplier = 1
+        payload = []
+    }
+}
+```
+
+**② Deliver：待发队列 + 飞行窗口 + QoS 重传**
+
+```swift
+final class DeliveryEngine {
+    private var queue: [Frame] = []
+    private var inflight: [UInt16: Frame] = [:]
+    private var nextID: UInt16 = 1
+    private let windowSize = 10
+
+    func add(_ frame: Frame) {
+        queue.append(frame)
+        drain()
+    }
+
+    private func drain() {
+        while inflight.count < windowSize, let next = queue.first {
+            queue.removeFirst()
+            var frame = next
+            frame.msgid = nextID &+= 1
+            frame.dup = false
+            inflight[frame.msgid] = frame
+            transport.write(frame.encoded())   // 真实库走 eventLoopQueue → socket
+            scheduleRetry(frame.msgid)          // 3.1.1 下 5s 后置 dup 重发
+        }
+    }
+
+    func ack(_ msgid: UInt16, type: FrameType) {
+        guard let frame = inflight[msgid] else { return }
+
+        if frame.qos == .qos1, type == .puback {
+            inflight.removeValue(forKey: msgid)
+        } else if frame.qos == .qos2, type == .pubrec {
+            // PUBLISH 被 PUBREL 替换，继续占飞行窗口直到 PUBCOMP
+            let pubrel = Frame(type: .pubrel, msgid: msgid, qos: .qos2)
+            inflight[msgid] = pubrel
+            transport.write(pubrel.encoded())
+        } else if type == .pubcomp {
+            inflight.removeValue(forKey: msgid)
+        }
+        drain()
+    }
+
+    private func scheduleRetry(_ msgid: UInt16) { /* 定时器 + nextRetryAtUptimeNs */ }
+}
+```
+
+**③ 核心类：状态编排与 Delegate 回调**
+
+```swift
+final class MiniMQTT {
+    private let reader = PacketReader()
+    private let deliver = DeliveryEngine()
+    private var subscriptions: [String: QoS] = [:]
+
+    func connect(host: String, port: UInt16 = 8883) {
+        reader.onFrame = { [weak self] type, payload in
+            self?.handle(type: FrameType(type), payload: payload)
+        }
+        transport.connect(host: host, port: port)   // TCP + TLS 由 Socket 层负责
+    }
+
+    private func handle(type: FrameType, payload: Data) {
+        switch type {
+        case .connack:
+            deliver.resume()                         // 放行 CONNECT 期间暂存的消息
+            subscriptions.forEach { subscribe($0.key, qos: $0.value) }
+        case .publish:
+            delegate?.didReceive(parsePublish(payload))
+        case .puback, .pubrec, .pubcomp:
+            deliver.ack(msgid(from: payload), type: type)
+        case .pingresp:
+            keepAlive.reset()
+        default:
+            break
+        }
+    }
+
+    func publish(_ frame: Frame) { deliver.add(frame) }
+
+    func subscribe(_ topic: String, qos: QoS) {
+        subscriptions[topic] = qos
+        transport.write(Frame(type: .subscribe, topic: topic, qos: qos).encoded())
+    }
+}
+```
+
+> 对应关系：Reader 对应 `CocoaMQTTReader`，Deliver 对应 `CocoaMQTTDeliver`，MiniMQTT 对应 `CocoaMQTT`；Socket 层被收进 `transport` 占位。面试讲的时候强调「库把协议拆成四层，业务只依赖门面」。
