@@ -411,7 +411,7 @@ final class MiniMQTT {
 
 ### 11.5 transport 的 MGCDAsyncSocket 实现示例
 
-CocoaMQTT 的 `CocoaMQTTSocket` 包装 `MGCDAsyncSocket`（CocoaAsyncSocket 分支）。下面按它的接口形态写脱敏示例，展示 `connect / write / readData(toLength:tag:) / disconnect` 和事件转发；不是逐行源码，证书信任评估在真实库里由 `CocoaMQTTServerTrustEvaluator` 单独处理。
+CocoaMQTT 的 `CocoaMQTTSocket` 包装 `MGCDAsyncSocket`（CocoaAsyncSocket 分支）。下面按它的接口形态写脱敏示例，展示 `connect / write / readData(toLength:tag:) / disconnect` 和事件转发；示例类名沿用 `CocoaMQTTSocket` 便于对照，但实现是教学简化版、不是库源码，证书信任评估在真实库里由 `CocoaMQTTServerTrustEvaluator` 单独处理。
 
 **协议抽象**
 
@@ -437,7 +437,7 @@ protocol MQTTSocketDelegate: AnyObject {
 ```swift
 import MqttCocoaAsyncSocket
 
-final class MGCDMQTTSocket: NSObject, MQTTSocketProtocol {
+final class CocoaMQTTSocket: NSObject, MQTTSocketProtocol {
     private let socket = MGCDAsyncSocket()
     private weak var delegate: MQTTSocketDelegate?
     private var tlsSettings: [String: NSObject]?
@@ -476,7 +476,7 @@ final class MGCDMQTTSocket: NSObject, MQTTSocketProtocol {
     }
 }
 
-extension MGCDMQTTSocket: MGCDAsyncSocketDelegate {
+extension CocoaMQTTSocket: MGCDAsyncSocketDelegate {
     func socket(_ sock: MGCDAsyncSocket, didConnectToHost host: String, port: UInt16) {
         #if os(iOS)
         _ = sock.enableBackgroundingOnSocket()   // 后台保活
