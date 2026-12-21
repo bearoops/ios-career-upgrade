@@ -216,3 +216,49 @@ final class MQTTService: NSObject, CocoaMQTTDelegate {
 ```
 
 > 示例要点：Client ID 固定 + `cleanSession = false` 才能恢复会话；QoS 1 仍要按业务 ID 去重；Retain 用于发布「最新状态」，遗嘱主题要和在线状态主题一致；UI 更新回主线程。
+
+## 11. CocoaMQTT 内部主逻辑
+
+> 依据 emqx/CocoaMQTT 源码与 Wiki（2021）梳理；库仍在演进，具体行为以锁定的版本 tag 为准。
+
+核心类 `CocoaMQTT` 不做拆包和重传，只做**状态与编排**：连接状态 `connState`、配置（Client ID / Keep Alive / Clean Session / 遗嘱）、订阅表 `subscriptions`、自动重连退避（默认 1s 起，指数增长到 128s），并把回调切到 `delegateQueue`（默认主线程）。对外暴露 `connect / publish / subscribe / ping / disconnect` 这套门面。
+
+### 11.1 收发两条链路
+
+```mermaid
+flowchart LR
+  subgraph 发送
+    A[业务 API] --> B[CocoaMQTT 核心]
+    B --> C[Deliver]
+    C --> D[Socket]
+  end
+  subgraph 接收
+    E[Socket] --> F[Reader]
+    F --> G[CocoaMQTT 核心]
+    G --> H[Delegate]
+  end
+```
+
+**接收链路：Socket → Reader → 核心类 → Delegate**
+
+- `CocoaMQTTSocket` 包装 `MGCDAsyncSocket`（CocoaAsyncSocket 分支），只负责 TCP 连接、TLS 信任评估、iOS 后台 socket，以及把 read / write / disconnect 事件转发给核心类；通过 `CocoaMQTTSocketProtocol` 抽象，便于替换和测试。
+- `CocoaMQTTReader` 是三段式状态机：`readHeader()` 读 1 字节固定头 → `readLength()` 读剩余长度（最多 4 字节，校验最小编码和最大包长）→ `readPayload()` 读负载 → `frameReady()` 按 `FrameType` 构造 `FrameConnAck / FramePublish / FramePubAck / FramePubRec / FramePubRel / FramePubComp / FrameSubAck / FrameUnsubAck / FramePingResp / FrameDisconnect / FrameAuth` 并回调 delegate。协议错误就 `socket.disconnect()`，然后回到 `readHeader()` 继续下一包。
+
+**发送链路：API → 核心类 → Deliver → Socket**
+
+- `CocoaMQTTDeliver` 是 QoS 引擎，跑在串行队列 `deliver.cocoamqtt.emqx` 上。
+- `mqueue` 待发队列（默认上限 1000）、`inflight` 飞行窗口（默认 10）、`connectionQueue` 暂存 CONNECT 期间的新消息、`storage` 用于会话恢复。
+- 路径是 `add()` → `tryTransport()` → `deliver()` → `sendfun()`，再经 `eventLoopQueue` 回到核心类写 socket。
+- QoS 0 直接发；QoS 1/2 进 `inflight`，带 `nextRetryAtUptimeNs`；MQTT 3.1.1 下 `awaitingTimer` 默认 5000ms 重发，重发时置 `dup = true`。
+- `ack(by:)` 根据 `PUBACK / PUBREC / PUBCOMP` 移除 inflight；QoS 2 收到 PUBREC 时把 `FramePublish` 替换成 `FramePubRel`。MQTT 5 还受 `receiveMaximum` 发送配额约束。
+
+### 11.2 连接保活与恢复
+
+- `keepAlive` 定时发 PINGREQ；断线时按 `autoReconnect` 退避重连（1s → 128s 上限）。
+- `cleanSession = false` 时配合 Deliver 的 `storage` 恢复未确认消息；`subscriptions` 保存当前订阅表，重连后据此确认订阅。
+
+### 11.3 对自己封装 SDK 的启示
+
+- 协议抽象隔离传输层（`CocoaMQTTSocketProtocol`），便于替换和单测。
+- 串行队列收口状态与队列，避免多线程竞态。
+- 把「连接 / 拆帧 / 重传 / 业务回调」分成四层，业务侧只依赖门面与错误分类。
