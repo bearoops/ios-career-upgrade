@@ -409,117 +409,85 @@ final class MiniMQTT {
 
 > 对应关系：Reader 对应 `CocoaMQTTReader`，Deliver 对应 `CocoaMQTTDeliver`，MiniMQTT 对应 `CocoaMQTT`；Socket 层被收进 `transport` 占位。面试讲的时候强调「库把协议拆成四层，业务只依赖门面」。
 
-### 11.5 transport 的 MGCDAsyncSocket 实现示例
+### 11.5 MGCDAsyncSocket 直接使用示例
 
-CocoaMQTT 的 `CocoaMQTTSocket` 包装 `MGCDAsyncSocket`（CocoaAsyncSocket 分支）。下面按它的接口形态写脱敏示例，展示 `connect / write / readData(toLength:tag:) / disconnect` 和事件转发；示例类名沿用 `CocoaMQTTSocket` 便于对照，但实现是教学简化版、不是库源码，证书信任评估在真实库里由 `CocoaMQTTServerTrustEvaluator` 单独处理。
-
-**协议抽象**
-
-```swift
-protocol MQTTSocketProtocol: AnyObject {
-    func setDelegate(_ delegate: MQTTSocketDelegate?, queue: DispatchQueue)
-    func connect(host: String, port: UInt16, timeout: TimeInterval) throws
-    func write(_ data: Data, tag: Int)
-    func read(length: UInt, timeout: TimeInterval, tag: Int)
-    func disconnect()
-}
-
-protocol MQTTSocketDelegate: AnyObject {
-    func socketDidConnect(_ socket: MQTTSocketProtocol)
-    func socket(_ socket: MQTTSocketProtocol, didRead data: Data, tag: Int)
-    func socket(_ socket: MQTTSocketProtocol, didWrite tag: Int)
-    func socket(_ socket: MQTTSocketProtocol, didDisconnect error: Error?)
-}
-```
-
-**用 MGCDAsyncSocket 实现**
+`MGCDAsyncSocket` 是 CocoaAsyncSocket 的 MQTT 分支（模块名 `MqttCocoaAsyncSocket`），本身就是一个 GCD 异步 TCP socket：内部跑在自己的串行队列上，读写请求会排队，delegate 回调异步投到你指定的队列。下面示例**直接使用它**完成「连接 → TLS → 按长度读 → 写 → 断开」，对应 CocoaMQTT 里被 `CocoaMQTTSocket` 包装的那一层；不是 `MGCDAsyncSocket` 的源码。
 
 ```swift
 import MqttCocoaAsyncSocket
 
-final class CocoaMQTTSocket: NSObject, MQTTSocketProtocol {
+final class DirectSocketDemo: NSObject, MGCDAsyncSocketDelegate {
     private let socket = MGCDAsyncSocket()
-    private weak var delegate: MQTTSocketDelegate?
-    private var tlsSettings: [String: NSObject]?
-    private var enableTLS = false
+    private let queue = DispatchQueue(label: "mqtt.socket")
+    private let host: String
+    private let port: UInt16
+    private let useTLS: Bool
 
-    func setDelegate(_ delegate: MQTTSocketDelegate?, queue: DispatchQueue) {
-        self.delegate = delegate
-        socket.setDelegate(self, delegateQueue: queue)   // 回调切到核心类队列
+    init(host: String, port: UInt16 = 8883, useTLS: Bool = true) {
+        self.host = host
+        self.port = port
+        self.useTLS = useTLS
+        super.init()
     }
 
-    func configureTLS(serverName: String, certificates: [SecCertificate] = []) {
-        enableTLS = true
-        var settings: [String: NSObject] = [
-            kCFStreamSSLPeerName as String: serverName as NSString
-        ]
-        if !certificates.isEmpty {
-            settings[kCFStreamSSLCertificates as String] = certificates as NSArray
+    func start() {
+        socket.setDelegate(self, delegateQueue: queue)
+        do {
+            try socket.connect(toHost: host, onPort: port, withTimeout: 10)
+        } catch {
+            print("connect failed: \(error)")
         }
-        tlsSettings = settings
+
+        // 排队式 API：连接还没建好也可以先提交读写，库会在连上后自动执行
+        socket.write(Data([0x10]), withTimeout: -1, tag: 100)
+        socket.readData(toLength: 1, withTimeout: -1, tag: 0)
     }
 
-    func connect(host: String, port: UInt16, timeout: TimeInterval) throws {
-        try socket.connect(toHost: host, onPort: port, withTimeout: timeout)
-    }
-
-    func write(_ data: Data, tag: Int) {
-        socket.write(data, withTimeout: -1, tag: tag)
-    }
-
-    func read(length: UInt, timeout: TimeInterval, tag: Int) {
-        socket.readData(toLength: length, withTimeout: timeout, tag: tag)
-    }
-
-    func disconnect() {
-        socket.disconnect()
-    }
-}
-
-extension CocoaMQTTSocket: MGCDAsyncSocketDelegate {
     func socket(_ sock: MGCDAsyncSocket, didConnectToHost host: String, port: UInt16) {
         #if os(iOS)
-        _ = sock.enableBackgroundingOnSocket()   // 后台保活
+        _ = sock.enableBackgroundingOnSocket()   // iOS 后台保活
         #endif
-        if enableTLS {
-            sock.startTLS(tlsSettings ?? [:])    // 等 socketDidSecure 再报连接成功
+        if useTLS {
+            sock.startTLS([kCFStreamSSLPeerName as String: host as NSString])
         } else {
-            delegate?.socketDidConnect(self)
+            onReady(sock)
         }
     }
 
     func socketDidSecure(_ sock: MGCDAsyncSocket) {
-        delegate?.socketDidConnect(self)
+        onReady(sock)                            // TLS 握手完成后才发 MQTT CONNECT
+    }
+
+    private func onReady(_ sock: MGCDAsyncSocket) {
+        sock.write(connectFrame(), withTimeout: -1, tag: 1)
+        // 读请求已在 start() 里排好队，这里不必再发起
     }
 
     func socket(_ sock: MGCDAsyncSocket, didRead data: Data, withTag tag: Int) {
-        delegate?.socket(self, didRead: data, tag: tag)
+        switch tag {
+        case 0:                                  // 固定头
+            _ = data.first ?? 0
+            sock.readData(toLength: 1, withTimeout: 30, tag: 1)
+        case 1:                                  // 剩余长度（示例只处理单字节）
+            let length = UInt(data.first ?? 0)
+            sock.readData(toLength: length, withTimeout: 30, tag: 2)
+        default:                                 // 负载
+            handle(frame: data)
+            sock.readData(toLength: 1, withTimeout: -1, tag: 0)
+        }
     }
 
     func socket(_ sock: MGCDAsyncSocket, didWriteDataWithTag tag: Int) {
-        delegate?.socket(self, didWrite: tag)
+        // 写完成回调：可用来确认报文已交给内核，不等同于对端 ACK
     }
 
     func socketDidDisconnect(_ sock: MGCDAsyncSocket, withError err: Error?) {
-        delegate?.socket(self, didDisconnect: err)
+        // 通知上层状态机；要区分用户主动断开与意外断开
     }
+
+    private func connectFrame() -> Data { Data() }  // 按 MQTT CONNECT 格式构造
+    private func handle(frame: Data) {}             // 交给 Reader / 业务层
 }
 ```
 
-**和 Reader 的配合**：Socket 不自己拆包，而是按 Reader 的请求读指定长度；`tag` 区分当前读到的是哪一段（header = 0，length = 1，payload = 2）。
-
-```swift
-func socketDidConnect(_ socket: MQTTSocketProtocol) {
-    reader.start()                         // 第一次 read(length: 1, tag: header)
-}
-
-func socket(_ socket: MQTTSocketProtocol, didRead data: Data, tag: Int) {
-    switch tag {
-    case 0: reader.headerReady(data.first!)  // 固定头
-    case 1: reader.lengthReady(data.first!)  // 剩余长度
-    default: reader.payloadReady(data)       // 变长负载
-    }
-}
-```
-
-> 要点：`transport` 只做字节管道与事件转发；协议状态、拆帧和 QoS 重传分别在 Reader / Deliver 里，核心类通过协议注入把这几层拼起来。
+> 要点：`MGCDAsyncSocket` 的价值是「排队式非阻塞读写 + delegate 队列」。连接尚未建立就可以 `write` / `readData`，库负责排队；`tag` 区分当前完成的是固定头 / 剩余长度 / 负载，还是某次写入。CocoaMQTT 的 `CocoaMQTTSocket` 就是把这个类包成 `CocoaMQTTSocketProtocol`，再把回调转发给 Reader / Deliver。
