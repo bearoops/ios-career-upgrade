@@ -409,85 +409,196 @@ final class MiniMQTT {
 
 > 对应关系：Reader 对应 `CocoaMQTTReader`，Deliver 对应 `CocoaMQTTDeliver`，MiniMQTT 对应 `CocoaMQTT`；Socket 层被收进 `transport` 占位。面试讲的时候强调「库把协议拆成四层，业务只依赖门面」。
 
-### 11.5 MGCDAsyncSocket 直接使用示例
+### 11.5 MGCDAsyncSocket 内部实现（源码梳理）
 
-`MGCDAsyncSocket` 是 CocoaAsyncSocket 的 MQTT 分支（模块名 `MqttCocoaAsyncSocket`），本身就是一个 GCD 异步 TCP socket：内部跑在自己的串行队列上，读写请求会排队，delegate 回调异步投到你指定的队列。下面示例**直接使用它**完成「连接 → TLS → 按长度读 → 写 → 断开」，对应 CocoaMQTT 里被 `CocoaMQTTSocket` 包装的那一层；不是 `MGCDAsyncSocket` 的源码。
+> 依据 `leeway1208/MqttCocoaAsyncSocket` 中 `Source/GCD/MGCDAsyncSocket.m` 梳理。这里讲内部机制，不是接口用法；代码块是节选式伪代码，变量名与源码一致。
 
-```swift
-import MqttCocoaAsyncSocket
+#### 1. 单队列收口所有状态
 
-final class DirectSocketDemo: NSObject, MGCDAsyncSocketDelegate {
-    private let socket = MGCDAsyncSocket()
-    private let queue = DispatchQueue(label: "mqtt.socket")
-    private let host: String
-    private let port: UInt16
-    private let useTLS: Bool
+`MGCDAsyncSocket` 的核心是一个**串行 socketQueue**（常量 `MGCDAsyncSocketQueueName = @"MGCDAsyncSocket"`）。所有可变状态都只在它上面改；delegate 回调则异步投递到 `delegateQueue`，两者分离。
 
-    init(host: String, port: UInt16 = 8883, useTLS: Bool = true) {
-        self.host = host
-        self.port = port
-        self.useTLS = useTLS
-        super.init()
-    }
+```objc
+NSString *const MGCDAsyncSocketQueueName = @"MGCDAsyncSocket";
+NSString *const MGCDAsyncSocketThreadName = @"MGCDAsyncSocket-CFStream";
 
-    func start() {
-        socket.setDelegate(self, delegateQueue: queue)
-        do {
-            try socket.connect(toHost: host, onPort: port, withTimeout: 10)
-        } catch {
-            print("connect failed: \(error)")
-        }
+@implementation MGCDAsyncSocket {
+    uint32_t flags;              // 状态位
+    uint16_t config;             // 配置位
+    int stateIndex;              // 连接代次，防止旧回调
+    int socket4FD, socket6FD, socketUN;
 
-        // 排队式 API：连接还没建好也可以先提交读写，库会在连上后自动执行
-        socket.write(Data([0x10]), withTimeout: -1, tag: 100)
-        socket.readData(toLength: 1, withTimeout: -1, tag: 0)
-    }
+    dispatch_queue_t socketQueue;
+    dispatch_queue_t delegateQueue;
+    __weak id delegate;
 
-    func socket(_ sock: MGCDAsyncSocket, didConnectToHost host: String, port: UInt16) {
-        #if os(iOS)
-        _ = sock.enableBackgroundingOnSocket()   // iOS 后台保活
-        #endif
-        if useTLS {
-            sock.startTLS([kCFStreamSSLPeerName as String: host as NSString])
-        } else {
-            onReady(sock)
-        }
-    }
+    dispatch_source_t accept4Source, accept6Source, acceptUNSource;
+    dispatch_source_t connectTimer, readTimer, writeTimer;
+    dispatch_source_t readSource, writeSource;
 
-    func socketDidSecure(_ sock: MGCDAsyncSocket) {
-        onReady(sock)                            // TLS 握手完成后才发 MQTT CONNECT
-    }
+    NSMutableArray *readQueue;
+    NSMutableArray *writeQueue;
+    MGCDAsyncReadPacket *currentRead;
+    MGCDAsyncWritePacket *currentWrite;
 
-    private func onReady(_ sock: MGCDAsyncSocket) {
-        sock.write(connectFrame(), withTimeout: -1, tag: 1)
-        // 读请求已在 start() 里排好队，这里不必再发起
-    }
+    unsigned long socketFDBytesAvailable;
+    MGCDAsyncSocketPreBuffer *preBuffer;   // 默认 4 KiB
 
-    func socket(_ sock: MGCDAsyncSocket, didRead data: Data, withTag tag: Int) {
-        switch tag {
-        case 0:                                  // 固定头
-            _ = data.first ?? 0
-            sock.readData(toLength: 1, withTimeout: 30, tag: 1)
-        case 1:                                  // 剩余长度（示例只处理单字节）
-            let length = UInt(data.first ?? 0)
-            sock.readData(toLength: length, withTimeout: 30, tag: 2)
-        default:                                 // 负载
-            handle(frame: data)
-            sock.readData(toLength: 1, withTimeout: -1, tag: 0)
-        }
-    }
-
-    func socket(_ sock: MGCDAsyncSocket, didWriteDataWithTag tag: Int) {
-        // 写完成回调：可用来确认报文已交给内核，不等同于对端 ACK
-    }
-
-    func socketDidDisconnect(_ sock: MGCDAsyncSocket, withError err: Error?) {
-        // 通知上层状态机；要区分用户主动断开与意外断开
-    }
-
-    private func connectFrame() -> Data { Data() }  // 按 MQTT CONNECT 格式构造
-    private func handle(frame: Data) {}             // 交给 Reader / 业务层
+    CFStreamClientContext streamContext;
+    CFReadStreamRef readStream;
+    CFWriteStreamRef writeStream;
+    SSLContextRef sslContext;
+    MGCDAsyncSocketPreBuffer *sslPreBuffer;
 }
 ```
 
-> 要点：`MGCDAsyncSocket` 的价值是「排队式非阻塞读写 + delegate 队列」。连接尚未建立就可以 `write` / `readData`，库负责排队；`tag` 区分当前完成的是固定头 / 剩余长度 / 负载，还是某次写入。CocoaMQTT 的 `CocoaMQTTSocket` 就是把这个类包成 `CocoaMQTTSocketProtocol`，再把回调转发给 Reader / Deliver。
+它通过 queue-specific key 判断自己是否已经在 socketQueue 上，避免在队列里再次同步：
+
+```objc
+if (dispatch_get_specific(IsOnSocketQueueOrTargetQueueKey)) {
+    block();
+} else {
+    dispatch_sync(socketQueue, block);
+}
+```
+
+#### 2. 读写被封装成 Packet
+
+每次 `readData` / `write` 不是直接操作 socket，而是生成一个包，带上 `tag`、`timeout`、buffer 和进度，放进队列；`currentRead` / `currentWrite` 是正在处理的那个包。
+
+```objc
+@interface MGCDAsyncReadPacket : NSObject {
+@public
+    NSMutableData *buffer;
+    NSUInteger startOffset;
+    NSUInteger bytesDone;
+    NSUInteger maxLength;
+    NSTimeInterval timeout;
+    NSUInteger readLength;
+    NSData *term;               // 按终止符读时使用
+    long tag;
+}
+@end
+
+@interface MGCDAsyncWritePacket : NSObject {
+@public
+    NSData *buffer;             // retain not copy，性能考虑
+    NSUInteger bytesDone;
+    NSTimeInterval timeout;
+    long tag;
+}
+@end
+
+@interface MGCDAsyncSpecialPacket : NSObject {
+@public
+    NSDictionary *tlsSettings;  // 插进读写队列，用来中断队列做 TLS 升级
+}
+@end
+```
+
+`preBuffer` 是自定义缓冲区，不是环形缓冲区：当 socket 上可读字节数大于当前 read 请求时，多出来的部分先放到 4 KiB 的 `preBuffer`，下一次 read 直接从这里取。源码注释明确说环形缓冲区要浪费一倍内存，所以改成这种简单指针式缓冲。
+
+#### 3. 连接流程：DNS、双栈、stateIndex
+
+```objc
+flags |= kSocketStarted;
+[readQueue removeAllObjects];
+[writeQueue removeAllObjects];
+
+int aStateIndex = stateIndex;
+dispatch_async(globalConcurrentQueue, ^{
+    NSArray *addresses = [self lookupHost:host port:port error:&err];
+    dispatch_async(socketQueue, ^{
+        if (aStateIndex != stateIndex) return;   // 期间断过连，丢弃旧结果
+        [self lookup:aStateIndex didSucceedWithAddress4:address4 address6:address6];
+    });
+});
+```
+
+要点：
+
+- DNS 查询和阻塞的 `connect()` 都丢到 global concurrent queue，不阻塞 socketQueue。
+- 同时创建 IPv4 / IPv6 socket，主地址先连，备用地址延迟 `alternateAddressDelay`（默认 0.3s）再连，谁先成功用谁。
+- 每次连接代次保存在 `stateIndex`；`endConnectTimeout` 会递增它，旧回调回来时发现 `aStateIndex != stateIndex` 就丢弃。
+- 连接成功后 `didConnect:` 置 `kConnected`，先做 CFStream 的 Part1，再回调 delegate，最后回 socketQueue 做 Part2。
+
+```objc
+- (void)didConnect:(int)aStateIndex {
+    if (aStateIndex != stateIndex) return;
+    flags |= kConnected;
+    [self endConnectTimeout];
+
+    SetupStreamsPart1();        // createReadAndWriteStream / registerForStreamCallbacks
+    dispatch_async(delegateQueue, ^{
+        [delegate socket:self didConnectToHost:host port:port];
+        dispatch_async(socketQueue, ^{ SetupStreamsPart2(); });
+    });
+}
+```
+
+Part1 要在 delegate 回调前做，是因为 `kCFStreamNetworkServiceTypeBackground` 这类属性只能在 stream 未打开时设置；Part2 才 `addStreamsToRunLoop` + `openStreams`，随后 `fcntl(F_SETFL, O_NONBLOCK)`、创建读写 dispatch source，并 `maybeDequeueRead` / `maybeDequeueWrite`。
+
+#### 4. 读写事件循环
+
+TCP 连接建立后，用 GCD dispatch source 监听 fd 可读 / 可写，事件都投递到 socketQueue：
+
+```objc
+readSource = dispatch_source_create(DISPATCH_SOURCE_TYPE_READ, fd, 0, socketQueue);
+dispatch_source_set_event_handler(readSource, ^{
+    [self doReadBytes];
+});
+
+writeSource = dispatch_source_create(DISPATCH_SOURCE_TYPE_WRITE, fd, 0, socketQueue);
+dispatch_source_set_event_handler(writeSource, ^{
+    [self doWriteBytes];
+});
+```
+
+读路径的关键不是「读一次」，而是**按当前 read packet 的需求量读**：
+
+1. `maybeDequeueRead` 从 `readQueue` 取出下一个包作为 `currentRead`。
+2. `MGCDAsyncReadPacket` 用 `readLengthForNonTermWithHint` / `readLengthForTermWithHint` 决定本次读多少。
+3. 如果 socket 上可读字节多于当前请求，多出的进 `preBuffer`，由 `readLengthForTermWithPreBuffer` / `searchForTermAfterPreBuffering` 处理。
+4. 读满后 `endCurrentRead`，把 `tag` 和数据通过 delegateQueue 回调，然后继续 `maybeDequeueRead`。
+5. `readTimer` / `writeTimer` 负责包级超时，超时错误分别是 `readTimeoutError` / `writeTimeoutError`。
+
+#### 5. TLS 是插进队列的「特殊包」
+
+`startTLS:` 不直接抢占 socket，而是把 `MGCDAsyncSpecialPacket(tlsSettings)` 插进读写队列，再用状态位协调两端：
+
+- `kQueuedTLS`：TLS 已入队
+- `kStartingReadTLS` / `kStartingWriteTLS`：读写两侧开始握手
+- `kSocketSecure`：握手完成
+- `sslContext` + `sslPreBuffer`：SecureTransport 上下文与握手期间缓冲
+- iOS 上还有 `kUsingCFStreamForTLS` / `kSecureSocketHasBytesAvailable`，走 CFStream 路径
+
+握手完成后继续消费队列里剩下的读写包，所以 TLS 升级和正常读写共用同一套队列模型。
+
+#### 6. 关闭流程
+
+`closeWithError:` 是唯一的收口，开头断言必须在 socketQueue：
+
+```objc
+NSAssert(dispatch_get_specific(IsOnSocketQueueOrTargetQueueKey),
+         @"Must be dispatched on socketQueue");
+
+[self endConnectTimeout];
+if (currentRead)  [self endCurrentRead];
+if (currentWrite) [self endCurrentWrite];
+[readQueue removeAllObjects];
+[writeQueue removeAllObjects];
+[preBuffer reset];
+
+// iOS：CFReadStreamSetClient / CFWriteStreamSetClient 清回调
+//      CFReadStreamClose / CFWriteStreamClose / CFRelease
+// TLS：SSLClose(sslContext)，CFRelease(sslContext)
+// 取消 readSource / writeSource / timer，由 cancel handler 关 fd
+```
+
+`disconnect` 是同步关闭；`disconnectAfterReading` / `disconnectAfterWriting` 只设置 flag，由 `maybeClose` 检查 `readQueue`、`writeQueue`、`currentRead`、`currentWrite` 都空了才真正关闭。
+
+#### 7. 面试时讲这四点就够
+
+1. **串行 socketQueue + 独立 delegateQueue**：状态被单队列收口，回调不阻塞内部状态机。
+2. **读写包携带 tag / timeout / buffer**：所以 CocoaMQTT Reader 才能按 header / length / payload 三段请求读取，并靠 tag 对上回调。
+3. **preBuffer 解决粘包与过量读取**：4 KiB 自定义缓冲，避免环形缓冲区双倍内存。
+4. **stateIndex + 队列化 TLS + 统一 close**：旧连接回调被代次挡掉，TLS 不破坏队列顺序，关闭路径只有一个收口。
