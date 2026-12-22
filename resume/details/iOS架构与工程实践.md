@@ -523,12 +523,9 @@ print("caller after Task")   // 通常先打印
 
 **`await processItems(...)` 下一行何时打印**：总是在 `processItems` 返回之后，但「返回」的时机不确定——若内部 yield 后被立即恢复，看起来像同步跑完，下一行紧跟最后一条打印；若有其他任务竞争，下一行会被推迟，中间可能插入别的任务输出。需要确定性顺序时用 `Task.sleep` 或 actor / 串行队列显式序列化，不要依赖 yield。
 
-**和 C# `Task.Yield()` 的区别（被追问时补）**：C# 的 `Yield()` 返回自定义 `YieldAwaitable`（不是 `Task`），不支持 `ConfigureAwait(false)`；Swift 的 `Task.yield()` 是 `async` 函数，调用必须写 `await`。两者都回到捕获的上下文、都不切线程、都不能用来「保持 UI 响应」——C# 在 UI 同步上下文里排队的工作优先级高，Swift 里 `@MainActor` 天然回到主线程，但调度公平性都由运行时决定。
-
 **常见坑**：
 - 靠「多 yield 几次」强制 UI 刷新或保证其他任务先跑——不保证，用 `Task.sleep` 或显式同步；
 - 以为 yield 能省 CPU——循环还在快速重排，要降 CPU 用非零 `Task.sleep` 或等取消信号；
-- 库代码里用 yield 想替代 `ConfigureAwait(false)`——语义不同，且可能引入多余上下文切换；
 - 把 yield 当「切到后台线程」——切线程用 `Task.detached` 或独立 actor。
 
 **面试一句话**：「`Task.yield()` 是轻量的异步让出原语，制造挂起点让调用方先继续；它不切线程、不省 CPU、不保证公平，多次 yield 也不叠加效果。我在 MainActor 的长循环里周期性 yield 给 UI 喘息，但要把 UI 刷新或执行顺序做成确定的，用 sleep 或显式序列化。」
