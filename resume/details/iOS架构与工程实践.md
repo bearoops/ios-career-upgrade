@@ -473,6 +473,66 @@ actor 是默认选择，但 NSLock 在这些场景更直接：
 
 **面试一句话**：「Task 是 Swift Concurrency 的调度入口和句柄，不是线程。async 函数只是定义异步能力，真正跑起来要靠 Task；Task {} 是非结构化的，不继承父子等待关系，必须自己保存句柄、自己取消；结构化并发用 async let / TaskGroup，取消会传播。取消是协作式的，任务内部要主动检查。」
 
+### 4.2 `Task.yield()` 的作用与调度边界
+
+**一句话**：`await Task.yield()` 制造一个**显式挂起点**，告诉执行器「我愿意让出，别的任务可以先跑」；它**不切线程、不省 CPU、不保证公平轮转**，只是给调度器一个建议。
+
+**它解决什么问题**：Swift 的 `await` 是「可能挂起」标记，不是「必定挂起」——被调 async 函数内部若没有任何真正未完成的挂起点，会同步跑完，调用方拿不到控制权。`Task.yield()` 就是人为造一个挂起点。典型场景：在 `@MainActor` 的长循环里周期性让出，让 UI 和其他任务有机会插入。
+
+**调用方示例（在 MainActor 上让 UI 有机会刷新）**：
+
+```swift
+@MainActor
+func updateProgress() async {
+    for i in 1...100 {
+        progress = Double(i) / 100.0
+        await Task.yield()   // 让出 MainActor 执行权，UI 有机会渲染
+    }
+}
+
+Button("开始") {
+    Task { await updateProgress() }
+}
+```
+
+`yield` 只是「让出机会」，**不保证 UI 一定渲染**；要明确延迟用 `try await Task.sleep(for:)`。
+
+**多次 yield 会怎样**：效果不叠加、不保证公平。Apple 文档明确——若当前任务优先级最高，执行器可能立刻恢复它，所以 yield **不保证避免资源饥饿**。紧密循环里每次都 yield 还会累积「挂起 + 重新调度」的开销，反而降低吞吐；推荐做法是长任务里**每 N 次迭代 yield 一次**（如每 1000 个元素），给其他任务「周期性呼吸」。
+
+**打印顺序（面试爱追问）**：
+
+| 维度 | 结论 |
+|---|---|
+| 单任务内循环 | `process 1 → 2 → 3` 确定——`for` 顺序执行，yield 不重排本任务语句 |
+| 与调用方代码 | `Task { }` 闭包异步投递、不同步执行，调用方 `print` 通常先输出 |
+| 多个并发任务 | 交错顺序**不确定**，yield 只提供机会，不保证严格交替 |
+| 多次 yield | 若没有其他任务等待，调度器可能立刻恢复当前任务，看起来像「没让出」 |
+
+```swift
+func processItems(_ items: [Int]) async {
+    for item in items {
+        print("process \(item)")
+        await Task.yield()
+    }
+}
+
+Task { await processItems([1, 2, 3]) }
+print("caller after Task")   // 通常先打印
+// 典型输出：caller after Task / process 1 / process 2 / process 3（不保证固定）
+```
+
+**`await processItems(...)` 下一行何时打印**：总是在 `processItems` 返回之后，但「返回」的时机不确定——若内部 yield 后被立即恢复，看起来像同步跑完，下一行紧跟最后一条打印；若有其他任务竞争，下一行会被推迟，中间可能插入别的任务输出。需要确定性顺序时用 `Task.sleep` 或 actor / 串行队列显式序列化，不要依赖 yield。
+
+**和 C# `Task.Yield()` 的区别（被追问时补）**：C# 的 `Yield()` 返回自定义 `YieldAwaitable`（不是 `Task`），不支持 `ConfigureAwait(false)`；Swift 的 `Task.yield()` 是 `async` 函数，调用必须写 `await`。两者都回到捕获的上下文、都不切线程、都不能用来「保持 UI 响应」——C# 在 UI 同步上下文里排队的工作优先级高，Swift 里 `@MainActor` 天然回到主线程，但调度公平性都由运行时决定。
+
+**常见坑**：
+- 靠「多 yield 几次」强制 UI 刷新或保证其他任务先跑——不保证，用 `Task.sleep` 或显式同步；
+- 以为 yield 能省 CPU——循环还在快速重排，要降 CPU 用非零 `Task.sleep` 或等取消信号；
+- 库代码里用 yield 想替代 `ConfigureAwait(false)`——语义不同，且可能引入多余上下文切换；
+- 把 yield 当「切到后台线程」——切线程用 `Task.detached` 或独立 actor。
+
+**面试一句话**：「`Task.yield()` 是轻量的异步让出原语，制造挂起点让调用方先继续；它不切线程、不省 CPU、不保证公平，多次 yield 也不叠加效果。我在 MainActor 的长循环里周期性 yield 给 UI 喘息，但要把 UI 刷新或执行顺序做成确定的，用 sleep 或显式序列化。」
+
 ---
 
 ## 5. UI 与性能：Core Animation / Auto Layout / Modifier / 预加载
