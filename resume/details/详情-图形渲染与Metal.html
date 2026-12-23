@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>图形渲染与 Metal · 详情速查</title>
+<style>
+
+:root{--ink:#1a1a1a;--ink2:#4a4a4a;--line:#e3e3e3;--brand:#0d4a7a;--accent:#0f7a6f;--bg:#fff;--chip:#f4f6f8;--side:#f7f9fb;}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.65;background:#eef1f4}
+.layout{display:flex;max-width:1400px;margin:18px auto;background:var(--bg);border-radius:8px;box-shadow:0 2px 18px rgba(0,0,0,.08);overflow:hidden}
+aside{width:300px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:18px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h2{font-size:14px;margin:0 0 10px;color:var(--brand)}
+aside .back{display:block;margin-bottom:12px;font-size:12px;color:var(--accent)}
+aside input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:12px;margin-bottom:12px}
+details{margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;font-size:12.5px;color:#102f46}
+.toc-group{display:flex;flex-direction:column;margin-top:5px;padding-left:8px;border-left:2px solid #dce7ee}
+aside a{display:block;padding:2px 0;color:#34576d;text-decoration:none;font-size:12px}
+aside a.sub{padding-left:12px;color:#5a7180;font-size:11.5px}
+aside a:hover{color:var(--accent);text-decoration:underline}
+main{padding:28px 36px 60px;min-width:0;flex:1}
+main>section{margin-bottom:52px;border-top:2px solid var(--brand);padding-top:10px}
+main h1{font-size:20px;color:var(--brand);margin:6px 0 16px}
+main h2{font-size:16px;margin:26px 0 8px;padding-left:9px;border-left:4px solid var(--accent);color:#102f46;scroll-margin-top:12px}
+main h3{font-size:14px;margin:20px 0 6px;color:#17435f;scroll-margin-top:12px}
+main h4{font-size:13px;margin:16px 0 5px;color:#17435f}
+p{margin:6px 0}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11.8px;background:var(--chip);padding:1px 4px;border-radius:3px;color:#17435f}
+pre{background:#0f1e2a;color:#dbe7ef;padding:12px 14px;border-radius:8px;overflow:auto;font-size:11.8px;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+pre.mermaid{background:var(--chip);color:#34576d;border:1px dashed #b9c9d6;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:12.3px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--chip);color:#102f46}
+blockquote{margin:10px 0;padding:8px 12px;background:#f5faf9;border-left:3px solid var(--accent);color:#334}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9}
+a:hover{color:var(--accent)}
+@media print{body{background:#fff}.layout{display:block;box-shadow:none;margin:0}aside{display:none}main{padding:0}pre.mermaid{display:none}}
+
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+<h2>图形渲染与 Metal</h2>
+<a class="back" href="../详情速查.html">← 详情速查总目录</a>
+<a class="back" href="../简历-李招雄-iOS工程师.html">← 返回中文简历</a>
+<a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
+<input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
+<details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a><a href="详情-音视频与FFmpeg.html">音视频与 FFmpeg</a><a href="详情-图形渲染与Metal.html" style="color:var(--accent);font-weight:600">图形渲染与 Metal</a></div></details>
+<details open><summary><a href="#doc-gfx">图形渲染与 Metal</a></summary><div class="toc-group"><a class="" href="#gfx-s1">1. 项目定位：同一效果、双后端对照</a><a class="" href="#gfx-s2">2. 双后端架构：协议与画布</a><a class="" href="#gfx-s3">3. 共用层与九个示例覆盖的管线</a><a class="" href="#gfx-s4">4. 高频追问与答案</a><a class="" href="#gfx-s5">相关</a></div></details>
+</aside>
+<main>
+<section class="doc" id="doc-gfx"><h1>图形渲染与 Metal（脱敏版）</h1>
+<blockquote><p>说明：本文件整理自本人独立开源项目 <a href="https://github.com/bearoops/OpenGLKit">OpenGLKit</a>，只含公开技术要点与系统 API，不涉及任何公司代码或隐私。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用。</p></blockquote>
+<hr>
+<h2 id="gfx-s1">1. 项目定位：同一效果、双后端对照</h2>
+<p><strong>场景</strong>：OpenGL ES 与 Metal 的差异光看文档容易停留在名词层面，想通过「同一份几何数据与矩阵、两套完整实现、可实时切换」把渲染管线和 API 差异真正跑通、讲清。</p>
+<p><strong>做法</strong>：做一个 SwiftUI 示例集 App，包含 <strong>9 个经典 OpenGL ES 3.0 示例</strong>，每个都配一一对应的 Metal 实现；详情页用分段控件一键切换后端、画布即时重绘，下方逐项列出两套 API 的代码对照；首页另有 10 个维度的整体对比页。配套四份文档：OpenGL 常识速查、Metal 常识速查、MSL 解说与双后端工程实现说明。</p>
+<p><strong>面试一句话</strong>：「9 个渲染示例、两套完整后端，共用几何与矩阵层，App 内一键切换并逐项对照 API——把&#x27;OpenGL ES 和 Metal 差在哪&#x27;变成可运行、可验证的对比，而不是背概念。」</p>
+<hr>
+<h2 id="gfx-s2">2. 双后端架构：协议与画布</h2>
+<p><strong>场景</strong>：两套后端的生命周期、帧驱动、资源释放方式完全不同，需要一个干净的分层让示例实现专注在渲染本身。</p>
+<p><strong>做法</strong>：SwiftUI 目录/详情页按所选后端分别桥接 <code>GLRendererViewRepresentable</code> / <code>MetalRendererViewRepresentable</code>；两侧各自定义渲染器协议 <code>GLExampleRenderer</code> / <code>MetalExampleRenderer</code>（<code>setup</code> → <code>resize</code> → 每帧绘制 → <code>teardown</code>），9 个示例各自实现一份；几何体与矩阵数学抽到 <code>GLGeometry</code> / <code>GLMath</code> 共用层。</p>
+<p><strong>面试一句话</strong>：「用协议把渲染器生命周期统一成 setup / resize / draw / teardown，画布层各自封装 EAGL 与 MetalKit，几何与矩阵共用一份——差异被隔离在后端层，示例层可以一一对照。」</p>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul><li><strong>两套渲染器协议的关键差别</strong>：OpenGL 侧每帧 <code>draw(time:aspect:targetFramebuffer:)</code> 直接发出 GL 调用，<code>glUniform*</code> / <code>glDraw*</code> <strong>即时生效</strong>；Metal 侧 <code>encode(in:renderPassDescriptor:drawable:...)</code> 只是把命令<strong>录制</strong>进 command buffer，GPU 在 <code>commit()</code> 后才读取 buffer 内容。这个差别直接决定了 uniform 内存能不能复用（见下文踩坑）。</li><li><strong>画布与帧驱动对照</strong>：OpenGL 用 <code>UIView</code> + <code>CAEAGLLayer</code> + <code>EAGLContext(api: .openGLES3)</code>，自建 framebuffer（颜色 renderbuffer 由 <code>renderbufferStorage(_:from:)</code> 从图层分配、深度 <code>GL_DEPTH_COMPONENT24</code>），<code>CADisplayLink</code> 驱动，结尾 <code>presentRenderbuffer</code>；Metal 用 <code>MTKView</code> + <code>MTLDevice</code> + <code>MTLCommandQueue</code>，直接取 <code>currentRenderPassDescriptor</code> 的 drawable 与 <code>depth32Float</code> 附件，<code>MTKViewDelegate.draw(in:)</code> 驱动，结尾 <code>present(drawable)</code> + <code>commit()</code>。</li><li><strong>物理像素与前后台</strong>：OpenGL 侧设 <code>contentScaleFactor = screen.scale</code>、<code>glViewport</code> 用 backing 尺寸；Metal 侧 <code>drawableSize</code> 已含 scale。两侧都监听 <code>willResignActive</code> / <code>didBecomeActive</code>，用 <code>isPaused</code> 停/启帧驱动，避免后台空转。</li><li><strong>为什么资源释放写在 <code>cleanup()</code> 而不是 <code>deinit</code></strong>：<code>glDelete*</code> 必须在对应 <code>EAGLContext</code> 为 current 时调用，而 <code>deinit</code> 不保证时机与上下文状态；因此 <code>dismantleUIView</code> → <code>cleanup()</code> 里显式 <code>teardown()</code> 与释放，Metal 侧虽然由 ARC 管理对象，也走同一入口保持一致。</li></ul>
+<hr>
+<h2 id="gfx-s3">3. 共用层与九个示例覆盖的管线</h2>
+<p><strong>场景</strong>：要让两套后端「严格对照」，前提是几何数据与矩阵计算不能各写一份导致比较失真。</p>
+<p><strong>做法</strong>：<code>GLMath</code> 用 <code>simd_float4x4</code>（列主序，与 GLSL / MSL 内存布局一致）实现透视投影、lookAt、平移/缩放/Rodrigues 旋转与法线矩阵 <code>simd_transpose(simd_inverse(self))</code>；<code>GLGeometry</code> 程序化生成彩色立方体、纯位置立方体、XY 四边形与 UV 球，返回 <code>[Float]</code> 交错顶点数组 + <code>[UInt16]</code> 索引，顶点布局同时供 <code>glVertexAttribPointer</code> 与 MSL 按 stride 手动取字段复用。</p>
+<p><strong>面试一句话</strong>：「用 <code>simd</code> 列主序矩阵和交错顶点布局做共用层，保证 OpenGL ES 与 Metal 跑的是同一份几何与变换，对照结果才有意义。」</p>
+<p><strong>九个示例覆盖的链路</strong>：</p>
+<table><thead><tr><th>分类</th><th>示例</th><th>核心知识点</th></tr></thead><tbody><tr><td>基础管线</td><td>Hello Triangle</td><td>着色器编译链接、VBO/VAO、<code>glDrawArrays</code> / <code>drawPrimitives</code></td></tr><tr><td>基础管线</td><td>顶点颜色与插值</td><td>交错 VBO、EBO 索引、<code>varying</code> / <code>[[stage_in]]</code></td></tr><tr><td>基础管线</td><td>纹理贴图</td><td>纹理上传、mipmap、UV 翻转、采样器</td></tr><tr><td>几何与光照</td><td>3D 立方体：MVP 与深度测试</td><td>透视投影、深度测试、背面剔除、EBO</td></tr><tr><td>几何与光照</td><td>Phong 光照</td><td>世界空间法线、法线矩阵、Blinn-Phong</td></tr><tr><td>混合与后处理</td><td>混合与半透明</td><td>Alpha 混合、关闭深度写入、由远到近排序</td></tr><tr><td>混合与后处理</td><td>离屏渲染与后处理</td><td>FBO / 多 pass、渲染到纹理、灰度与暗角</td></tr><tr><td>批量与粒子</td><td>实例化绘制</td><td>divisor / <code>[[instance_id]]</code>，一次 Draw Call 绘制 256 个立方体</td></tr><tr><td>批量与粒子</td><td>点精灵粒子</td><td><code>gl_PointSize</code> / <code>[[point_size]]</code>、加色混合</td></tr></tbody></table>
+<hr>
+<h2 id="gfx-s4">4. 高频追问与答案</h2>
+<p><strong>Q：OpenGL ES 与 Metal 在 NDC 深度范围上有什么坑？</strong> A：OpenGL 的 NDC 深度是 <code>[-1, 1]</code>，Metal 是 <code>[0, 1]</code>。本项目两侧共用 GLSL 习惯的投影矩阵（near=0.1、far=100），几何体都在相机前方且投影后 z 落在 <code>[0, 1]</code> 内，所以两边都能正常深度测试；但正式 Metal 工程应按 <code>[0, 1]</code> 约定写投影矩阵，不能默认照搬 OpenGL 的矩阵。</p>
+<p><strong>Q：同一个 command buffer 里复用一块 uniform 内存为什么出错？</strong> A：Metal 的 <code>encode</code> 只是录制命令，GPU 在 <code>commit()</code> 时才读取 buffer。若多次 draw 共用同一偏移，前几次会全部读到最后一次写入的值。做法是按 256 字节对齐为每次 draw 分配独立 offset。</p>
+<p><strong>Q：Metal 调试中遇到 pipeline 与 framebuffer 深度附件不匹配怎么定位？</strong> A：开启 Metal API Validation（<code>MTL_DEBUG_LAYER</code>）后报错会直接指出 pipeline 的 pixelFormat（<code>.invalid</code>）与 framebuffer 的 <code>.depth32Float</code> 不一致。原因是主 framebuffer 始终带深度附件而 <code>makePipeline</code> 默认不声明深度格式。修复是让所有提交到主 framebuffer 的 pipeline 统一声明 <code>.depth32Float</code>，是否真的测深度交给 encoder 的 <code>depthStencilState</code> 决定——「有没有附件」和「开不开深度测试」是两件事。</p>
+<p><strong>Q：半透明叠加为什么会画错？</strong> A：Alpha 混合要 <code>glDepthMask(GL_FALSE)</code> 关闭深度写入，并按由远到近排序再绘制，画完恢复状态；否则后面的物体因深度被提前写入而被剔掉。离屏后处理纹理的 <code>depth32Float</code> 存储模式要用 <code>.private</code>，<code>.shared</code> 在 iOS 设备会断言失败。</p>
+<p><strong>Q：mipmap 纹理全黑、全屏四边形读越界，分别是什么问题？</strong> A：<code>MIN_FILTER</code> 设为 mipmap 过滤却没调 <code>glGenerateMipmap</code>，纹理不完整就全黑；行字节非 4 对齐要设 <code>GL_UNPACK_ALIGNMENT = 1</code>。全屏四边形是 4 顶点 + 6 索引，必须用 <code>drawIndexedPrimitives</code>，按 6 顶点直读会越界。</p>
+<hr>
+<h2 id="gfx-s5">相关</h2>
+<ul><li>本人开源项目：<a href="https://github.com/bearoops/OpenGLKit">OpenGLKit</a></li><li>简历条目速查：<a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a></li></ul>
+</section>
+</main>
+</div>
+</body>
+</html>
