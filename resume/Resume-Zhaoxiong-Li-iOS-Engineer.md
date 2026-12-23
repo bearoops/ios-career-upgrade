@@ -6,7 +6,7 @@
 
 +86 150 1413 4223 ｜ 164508906@qq.com ｜ Shenzhen, China ｜ [GitHub](https://github.com/bearoops)
 
-> 12 years in mobile development; over the last three, led the Hybrid front-end architecture and a financial-grade iOS SDK library at Bank of China (Hong Kong) — delivered eight SDKs from scratch (including a shared base SDK) covering the bank's app portfolio, and independently built the Bank of China Life SwiftUI app (authentication, design system, network layer). Well-versed in financial compliance (anti-screenshot / anti-recording, end-to-end API encryption and decryption, certificate validation and key exchange). Independently developed and open-sourced BearHttpServer and a streaming AI chat demo.
+> 12 years in mobile development; over the last three, led the Hybrid front-end architecture and a financial-grade iOS SDK library at Bank of China (Hong Kong) — delivered eight SDKs from scratch (including a shared base SDK) covering the bank's app portfolio, and independently built the Bank of China Life SwiftUI app (authentication, design system, network layer). Well-versed in financial compliance (anti-screenshot / anti-recording, end-to-end API encryption and decryption, certificate validation and key exchange). Independently developed and open-sourced BearHttpServer, a streaming AI chat demo, FFmpegKit (audio/video bridge), and OpenGLKit (dual-backend rendering samples).
 
 ## Technical Skills
 
@@ -18,6 +18,7 @@
 - **Cross-platform & foundations**: Flutter 3.50 / Dart 3.14, SwiftUI / UIKit, Hybrid containers and JSBridge (25+ capabilities), offline packages with canary rollout and instant rollback; Objective-C / JS / TS / Python collaboration; SQLite / CoreData, URLSession / Network.framework.
 - **Web page open speed (offline packages + preloading)**: offline packages localize H5 assets and Native resolves them by domain + path without HTTP; preloading warms a WebView with `common.js` in the background, then swaps the hash so the Vue router loads only the target `business.js`. The win is on **subsequent page opens** only.
 - **Media**: PDFKit, AVFoundation, QR recognition (multi-code, GBK decoding).
+- **Audio/video & graphics**: Swift bridge over FFmpeg C API (probe; demux → decode → filter → encode → mux pipeline, IO-interrupt cancellation, HLS packaging); side-by-side AVFoundation comparison and VideoToolbox / AudioToolbox hardware encoding; OpenGL ES 3.0 and Metal dual-backend rendering (pipeline, lighting, blending, offscreen post-processing, instancing, particles) over shared `simd` math and geometry.
 
 ## Professional Experience
 
@@ -91,19 +92,37 @@
 
 **Nov 2026 – Present ｜ Swift 5.9 / Network.framework ｜ MIT ｜ v0.5.0**
 
-- Zero-dependency HTTP/1.1 server for Apple platforms: `NWListener` / `NWConnection` connection management with limits on connections, idle timeouts and handler timeouts (504); HTTP/1.0 / 1.1, keep-alive, `Content-Length`, chunked encoding, `Expect: 100-continue` and bodyless `HEAD` responses.
-- TLS/HTTPS via `SecIdentity` and PKCS#12, CR/LF sanitization against header injection, and graceful shutdown that drains in-flight requests.
-- Streaming requests and responses with backpressure; `actor` + `async/await` concurrency; **92 Swift Testing cases, with mutation testing to confirm assertions catch real regressions**.
-- Ships an optional `BearHttpServerRouting` module with SwiftPM, GitHub Actions CI and SemVer; followed `spec → plan → code` with P0/P1/P2 release-readiness gates; completed an NSLock → actor refactor, moving from manual locking to language-level guarantees.
+> Zero-dependency HTTP/1.1 server for Apple platforms, embeddable in iOS/macOS apps for local or LAN services.
+
+- **Protocol & concurrency**: `NWListener` / `NWConnection` with connection and timeout limits; HTTP/1.0/1.1, keep-alive, chunked, `Expect: 100-continue`, TLS/HTTPS; backpressured streaming and `actor` + `async/await` concurrency.
+- **Reliability & engineering**: graceful shutdown draining in-flight requests, CR/LF header sanitization; SwiftPM + CI + SemVer, **92 Swift Testing cases with mutation testing**, `spec → plan → code`.
 
 ### [Streaming AI Chat Demo](https://github.com/bearoops/demo-flutter) — Sole Author
 
 **Dec 2026 – Present ｜ Flutter 3.50 / Dart 3.14 ｜ v1.0.0 ｜ [Live demo](https://bearoops.github.io/demo-flutter/)**
 
-- Portfolio piece for AI client roles: one UI and parsing / retry stack across iOS, Android and Web; zero-config Mock mode by default, or any OpenAI-compatible streaming endpoint.
-- Manual SSE framing (partial chunks, CRLF, heartbeats, multi-line data, `[DONE]`); `dart:io HttpClient` on IO and `package:http` on Web via conditional imports; token-by-token rendering with `Stream` and `StringBuffer`.
-- Error-aware retry with exponential backoff: 401 / 400 / moderation fail fast, while network / 429 / 5xx / timeout errors retry with partial assistant content carried forward; background snapshots resume on foreground and prompt for recovery after process kill.
-- `sqflite` persistence with schema migration and multi-session management, 6 error categories, context trimmed by character budget and token usage stored per message; `flutter analyze` clean, **159 tests passing**, Web build and GitHub Pages deployment.
+> AI client portfolio piece: one UI and parsing / retry stack across iOS, Android and Web; zero-config Mock mode or any OpenAI-compatible streaming endpoint.
+
+- **Streaming & reliability**: manual SSE framing with conditional imports; error-aware exponential backoff, partial-output continuation, background snapshots and cold-start recovery.
+- **Data & quality**: `sqflite` sessions and drafts, 6 error categories, context budget trimming; `flutter analyze` clean, **159 tests passing**, GitHub Pages deployment.
+
+### [FFmpegKit / BearDemo](https://github.com/bearoops/FFmpegKit) — Sole Author
+
+**Dec 2026 – Present ｜ Swift 5.9 / FFmpeg 9.0.3 / AVFoundation / VideoToolbox ｜ MIT**
+
+> iOS / macOS audio-video demo app plus a pure Swift bridge, comparing FFmpeg, AVFoundation and low-level hardware frameworks on the same tasks with measurable time and output size.
+
+- **Bridge & samples**: `FFmpegProbe` / `FFmpegTranscoder` facades over a single demux → decode → filter → encode → mux pipeline with `AVIOInterruptCB` cancellation; 16 FFmpeg + 6 paired AVFoundation + 4 VideoToolbox / AudioToolbox samples.
+- **Engineering & licensing**: custom slim arm64 `FFmpeg.xcframework` (LGPL 2.1+, no GPL components), SwiftPM / Xcode dual integration, automatic `mpeg4` fallback on simulator.
+
+### [OpenGLKit](https://github.com/bearoops/OpenGLKit) — Sole Author
+
+**Dec 2026 – Present ｜ SwiftUI / OpenGL ES 3.0 / Metal ｜ MIT**
+
+> Dual-backend graphics sample app: 9 classic examples each implemented in full for both OpenGL ES 3.0 and Metal over shared geometry and matrix math, with live backend switching.
+
+- **Architecture & coverage**: `GLExampleRenderer` / `MetalExampleRenderer` unify lifecycle, `CAEAGLLayer` and `MTKView` canvases, shared `simd` math and geometry; covers pipeline, lighting, blending, FBO post-processing, instancing and particles.
+- **Engineering depth**: handles NDC depth-range differences, Metal 256-byte uniform alignment, depth-attachment matching and GL teardown timing; validated with Metal API Validation enabled.
 
 ## Education
 

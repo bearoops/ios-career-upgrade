@@ -51,7 +51,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <p class="subtitle">iOS 工程师 / 移动端架构（金融综合）</p>
 <p class="contact">📱 15014134223 ｜ ✉️ 164508906@qq.com ｜ 📍 深圳 ｜ 本科 ｜ 12 年经验</p>
 <p class="keywords">关键词：AI 客户端流式可靠性（SSE / 断流重试 / 断点续传）· 金融安全合规（全链路加密 / 证书 / 防截屏）· 客户端架构与从 0 到 1 · spec → plan → code 与变异测试 · Flutter / Swift / SwiftUI · 开源作品集</p>
-<p class="lead">12 年移动端从业经历，近 3 年主导香港中银 Hybrid 前端架构与金融级 iOS SDK 组件库建设：从 0 到 1 交付 8 个 SDK（含基础 SDK），覆盖全行系统 App；独立负责中银人寿 SwiftUI App 的登录认证、设计系统与网络层；熟悉金融合规（防截屏/录屏、全链路接口加解密、证书与密钥交换）。业余独立开发并开源 BearHttpServer 与流式 AI 对话 Demo。</p>
+<p class="lead">12 年移动端从业经历，近 3 年主导香港中银 Hybrid 前端架构与金融级 iOS SDK 组件库建设：从 0 到 1 交付 8 个 SDK（含基础 SDK），覆盖全行系统 App；独立负责中银人寿 SwiftUI App 的登录认证、设计系统与网络层；熟悉金融合规（防截屏/录屏、全链路接口加解密、证书与密钥交换）。业余独立开发并开源 BearHttpServer、流式 AI 对话 Demo、FFmpegKit 音视频桥接库与 OpenGLKit 双后端渲染示例集。</p>
 <h2>核心能力与技能</h2>
 <ul>
 <li><strong>AI 客户端与可靠性</strong>：<a href="details/详情-项目难点与解法.html#difficulty-s4">SSE 流式解析</a>（<code>dart:io</code> / <code>package:http</code> 条件导入）、逐字渲染；<strong>按错误类型分流的重试</strong>（网络/429/5xx 重试、401/400/审核直接失败）+ 指数退避 jitter；<strong>断点续传</strong>（partial 作为 assistant 历史回传）、切后台快照落盘与冷启动恢复；6 类错误分类、Token 用量、多轮上下文预算裁剪。</li>
@@ -61,6 +61,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <li><strong>跨端与基础</strong>：Flutter 3.50 / Dart 3.14、SwiftUI / UIKit、<a href="details/详情-Hybrid与网络层.html#hybrid-s1">Hybrid 容器与 JSAPI 桥接</a>（25+ 能力）、<a href="details/详情-Hybrid与网络层.html#hybrid-s2">离线包多版本与秒级回滚</a>；Objective-C / JS / TS / Python 协作；SQLite / CoreData、URLSession / Network.framework。</li>
 <li><strong>网页打开速度（离线包 + 预加载）</strong>：<a href="details/详情-Hybrid与网络层.html#hybrid-s2">离线包</a>把 H5 资源本地化，Native 按域名 + 路径命中本地文件，不走 HTTP；<a href="details/详情-Hybrid与网络层.html#hybrid-s3">预加载</a>在后台预热 WebView 并加载 <code>common.js</code>，预热成功后替换 hash，由 Vue 路由按需加载 <code>business.js</code>；收益在<strong>后续页面打开</strong>，与首屏无关。</li>
 <li><strong>多媒体</strong>：PDFKit、AVFoundation；<a href="details/详情-组件库与SDK.html#components-s6">二维码识别 SDK</a>（多码同屏 / 物件识别）；<strong><a href="details/详情-组件库与SDK.html#components-s6">扫码乱码排查</a></strong>：系统仅返回纠错后数据，自行按 bit 从比特流还原内容（补齐 Numeric / Alphanumeric / Byte 三种模式解码），再按 GBK / GB18030 探测解码、否则 UTF-8，失败走回调兜底。</li>
+<li><strong>音视频与图形渲染</strong>：FFmpeg C API Swift 桥接（探测 / 解封装→解码→滤镜→编码→封装管线、取消中断回调、HLS 封装）；AVFoundation 同任务对比与 VideoToolbox / AudioToolbox 硬编硬解；OpenGL ES 3.0 与 Metal 双后端渲染（管线、光照、混合、离屏后处理、实例化、粒子），<code>simd</code> 矩阵与几何共用层。</li>
 </ul>
 <h2>工作经历</h2>
 <h3>港中银前端架构项目 · iOS / 负责人 / 前端架构师 / 主程</h3>
@@ -123,21 +124,32 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 </ul>
 <h2>开源项目</h2>
 <h3><a href="https://github.com/bearoops/BearHttpServer">BearHttpServer</a> · 独立作者</h3>
-<p class="dates"><em>2026.11 – 至今 ｜ Swift 5.9 / Network.framework ｜ MIT ｜ 当前版本 v0.5.0</em></p>
-<p class="lead">面向 Apple 平台的零依赖轻量 HTTP/1.1 服务器，从协议解析到连接管理全部用 Swift 原生实现，可嵌入 iOS/macOS 应用内提供本地或局域网 HTTP 服务。</p>
+<p class="dates"><em>2026.11 – 至今 ｜ Swift 5.9 / Network.framework ｜ MIT ｜ v0.5.0</em></p>
+<p class="lead">面向 Apple 平台的零依赖 HTTP/1.1 服务器，可嵌入 iOS/macOS 提供本地或局域网服务。</p>
 <ul>
-<li><strong>协议与连接</strong>：基于 <code>NWListener</code> / <code>NWConnection</code> 管理 TCP 连接与资源上限（最大连接数、空闲超时、handler 超时 504）；支持 HTTP/1.0 / 1.1、keep-alive、<code>Content-Length</code> 与 chunked 编解码、<code>Expect: 100-continue</code>、<code>HEAD</code> 无 body 响应。</li>
-<li><strong>安全与可靠性</strong>：TLS/HTTPS（<code>SecIdentity</code> 与 PKCS#12 加载）、响应头 CR/LF 清洗防注入；优雅关闭先停止接入、释放空闲连接，再等待在途请求完成。</li>
-<li><strong>流式与并发</strong>：带背压的流式请求/响应；服务端以 <code>actor</code> + <code>async/await</code> 组织并发，Swift Testing 累计 <strong>92 个测试用例</strong>。</li>
-<li><strong>工程与 AI 协作</strong>：可选 <code>BearHttpServerRouting</code> 路由模块；SwiftPM + GitHub Actions CI + SemVer；以 <code>spec → plan → code</code> 推进，<strong>用变异测试验证断言确实能抓回归</strong>（不只是数量），按 P0/P1/P2 做上线就绪审查；完成 <a href="details/详情-iOS架构与工程实践.html#arch-s4">NSLock → actor 并发重构</a>——从手动锁到语言层保证，消除死锁与忘解锁。</li>
+<li><strong>协议与并发</strong>：<code>NWListener</code> / <code>NWConnection</code> 连接与资源上限；HTTP/1.0/1.1、keep-alive、chunked、<code>Expect: 100-continue</code>、TLS/HTTPS；带背压流式响应，<code>actor</code> + <code>async/await</code> 并发。</li>
+<li><strong>可靠性与工程</strong>：优雅关闭等在途请求、响应头 CR/LF 清洗；SwiftPM + CI + SemVer，Swift Testing <strong>92 用例</strong>，<strong>用变异测试验证断言有效性</strong>，按 spec → plan → code 推进。</li>
 </ul>
 <h3><a href="https://github.com/bearoops/demo-flutter">流式 AI 对话 Demo</a> · 独立作者</h3>
 <p class="dates"><em>2026.12 – 至今 ｜ Flutter 3.50 / Dart 3.14 ｜ v1.0.0 ｜ <a href="https://bearoops.github.io/demo-flutter/">在线演示</a></em></p>
-<p class="lead">AI 客户端岗位作品集：一套 UI、解析与重试逻辑覆盖 iOS / Android / Web，默认 Mock 零配置演示，也可接任意 OpenAI 兼容流式接口。</p>
+<p class="lead">AI 客户端作品集：一套 UI / 解析 / 重试覆盖 iOS、Android、Web，默认 Mock 零配置，也可接 OpenAI 兼容流式接口。</p>
 <ul>
-<li><strong>流式内核</strong>：<a href="details/详情-项目难点与解法.html#difficulty-s4">手动 SSE 分帧</a>（半行 chunk / CRLF / 心跳 / 多行 data / <code>[DONE]</code>）；IO 用 <code>dart:io HttpClient</code>、Web 用 <code>package:http</code> 条件导入；<code>Stream</code> 订阅 + <code>StringBuffer</code> 逐字上屏。</li>
-<li><strong>可靠性与续传</strong>：指数退避重试按错误类型分流——401 / 400 / 内容审核直接失败，网络 / 429 / 5xx / 超时才重试；重试把 partial 作为 assistant 历史续传；切后台把流式快照落盘，回前台自动续传，冷启动询问恢复。</li>
-<li><strong>数据与质量</strong>：<code>sqflite</code> 保存会话与草稿并迁移旧数据；6 类错误分类、多轮上下文按字符预算裁剪、Token 用量随消息落盘；<code>flutter analyze</code> 0 issue、<strong>159 个测试通过</strong>、Web 构建与 GitHub Pages 发布通过。</li>
+<li><strong>流式与可靠性</strong>：<a href="details/详情-项目难点与解法.html#difficulty-s4">手动 SSE 分帧</a> + 条件导入；指数退避按错误类型分流、partial 续传、切后台快照落盘与冷启动恢复。</li>
+<li><strong>数据与质量</strong>：<code>sqflite</code> 会话与草稿、6 类错误分类、上下文预算裁剪；<code>flutter analyze</code> 0 issue、<strong>159 测试通过</strong>、GitHub Pages 发布。</li>
+</ul>
+<h3><a href="https://github.com/bearoops/FFmpegKit">FFmpegKit / BearDemo</a> · 独立作者</h3>
+<p class="dates"><em>2026.12 – 至今 ｜ Swift 5.9 / FFmpeg 9.0.3 / AVFoundation / VideoToolbox ｜ MIT</em></p>
+<p class="lead">iOS / macOS 音视频演示工程与纯 Swift 桥接库，同一任务在 FFmpeg、AVFoundation、底层硬件框架三层对照耗时与产物。</p>
+<ul>
+<li><strong>桥接与示例</strong>：<code>FFmpegProbe</code> / <code>FFmpegTranscoder</code> 门面统一「解封装 → 解码 → 滤镜 → 编码 → 封装」管线，<code>AVIOInterruptCB</code> 中断阻塞 IO；16 个 FFmpeg + 6 个 AVFoundation 配对 + 4 个 VideoToolbox / AudioToolbox 示例。</li>
+<li><strong>工程与合规</strong>：自编译精简 arm64 <code>FFmpeg.xcframework</code>（LGPL 2.1+，无 GPL 组件），SwiftPM / Xcode 双集成，模拟器自动退回 <code>mpeg4</code>。</li>
+</ul>
+<h3><a href="https://github.com/bearoops/OpenGLKit">OpenGLKit</a> · 独立作者</h3>
+<p class="dates"><em>2026.12 – 至今 ｜ SwiftUI / OpenGL ES 3.0 / Metal ｜ MIT</em></p>
+<p class="lead">双后端图形渲染示例集：9 个经典示例各配 OpenGL ES 3.0 与 Metal 完整实现，共用几何与矩阵，App 内一键切换对照 API。</p>
+<ul>
+<li><strong>架构与覆盖</strong>：<code>GLExampleRenderer</code> / <code>MetalExampleRenderer</code> 统一生命周期，<code>CAEAGLLayer</code> 与 <code>MTKView</code> 画布，<code>simd</code> 矩阵与几何共用；覆盖管线、光照、混合、FBO 后处理、实例化、粒子。</li>
+<li><strong>工程深度</strong>：处理 NDC 深度差异、Metal uniform 256B 对齐、深度附件匹配与 GL 资源释放时机，Metal API Validation 下验证通过。</li>
 </ul>
 <h2>教育背景</h2>
 <p><strong>湖南科技大学</strong> ｜ 本科 ｜ 2010 年入学</p>
