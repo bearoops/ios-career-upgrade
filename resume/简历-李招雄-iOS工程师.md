@@ -17,7 +17,6 @@
 - **AI 客户端与可靠性**：SSE 流式解析（`dart:io` / `package:http` 条件导入）、逐字渲染；**按错误类型分流的重试**（网络/429/5xx 重试、401/400/审核直接失败）+ 指数退避 jitter；**断点续传**（partial 作为 assistant 历史回传）、切后台快照落盘与冷启动恢复；6 类错误分类、Token 用量、多轮上下文预算裁剪。
 - **安全与合规（金融刚需）**：请求**全链路加密 100% 覆盖**、证书校验与密钥交换、防截屏/录屏、生物识别与 SSO。
 - **架构与判断层**：从 0 到 1 的 Hybrid 容器与 8 个 SDK 设计；MVVM / Repo-Request-Response 分层、**协议化 TDD**（协议 + 测试替身注入）、Swift Concurrency（actor / async-await）并发状态治理；**模块化与二进制交付**（Framework / XCFramework、静态/动态选型、符号剥离与签名、SemVer 兼容策略）、性能取舍（列表懒加载 / 预加载；原生首屏快照见早期行情项目）。
-- **稳定性与基础库**：以基础 SDK 为公共底座，支撑另外 7 个业务 SDK——**防崩溃的安全取值**（服务端字段类型不稳时统一归一、类型不符退默认值，把崩溃变成降级）、权限统一入口（只对「未决定」弹窗）、图片降采样 + 逐档降质量到目标体积、相册 / 相机 / 文件 App 的 `async throws` 统一封装。
 - **AI 协作质量门禁**：`spec → plan → code` 工作流——AI 产出逐条回改到「能当面讲清每处取舍」才保留；**变异测试验证断言有效性**、P0/P1/P2 上线就绪审查；Git Hooks + CI + 从 0 搭建的 Appium 端到端自动化框架与测试脚本。
 - **跨端与基础**：Flutter 3.50 / Dart 3.14、SwiftUI / UIKit、Hybrid 容器与 JSAPI 桥接（25+ 能力）、离线包多版本与秒级回滚；Objective-C / JS / TS / Python 协作；SQLite / CoreData、URLSession / Network.framework。
 - **网页打开速度（离线包 + 预加载）**：[离线包](details/详情-Hybrid与网络层.html#hybrid-s2)把 H5 资源本地化，Native 按域名 + 路径命中本地文件，不走 HTTP；[预加载](details/详情-Hybrid与网络层.html#hybrid-s3)在后台预热 WebView 并加载 `common.js`，预热成功后替换 hash，由 Vue 路由按需加载 `business.js`；收益在**后续页面打开**，与首屏无关。
@@ -36,6 +35,7 @@
 - **架构搭建与契约决策**：从 0 到 1 搭建 Hybrid SDK；主导迭代，与三端共同制定**通用 JSAPI 契约**——核心判断是接口要通用、易用、易扩展，避免各端各写一套导致长期维护成本失控。
 - **离线包技术方案**：与 Android / 前端 / 后端共同设计离线包多版本管理方案，重点解决同 group 各 module 版本配套与**整套回滚**——旧包已在本地，按整套切回 old，无需重新下载，也不做单个 module 回滚。
 - **大文件流式传输**：自定义 scheme 拦截 WebView 资源请求，未命中缓存时 URLSession 边下边回传并写盘，命中后按 1MB 分块回传；用 sidecar 还原响应头、单写者防缓存竞态、taskSet 防取消后回调。
+- **Web Token 管理 SDK**：主 / 子两级 Token 缓存与换取；同 clientId 并发请求合并；401 触发 SSO 刷新并重放被阻断的 Ajax 请求；自定义 scheme 只拦截 Ajax，静态资源透传，注入 Authorization / access_token Cookie。
 - **转场动画与手势**：容器支持自定义 push/pop 转场（全局开关 + 单页动画名 + 宿主自定义代理）与进度驱动的交互返回；边缘手势先让 H5 返回，再判方向 / 边缘 / 栈深，并与系统侧滑互斥。
 - **Appium 自动化测试搭建与测试脚本**：从 0 搭建端到端自动化框架——TestNG + Maven 组织用例，Appium Server（W3C WebDriver / XCUITest）经 WebDriverAgent 打通 Mac 脚本到 iPhone 页面操作链路；编写测试脚本覆盖核心业务流程，Native 用 `accessibilityIdentifier`、WebView 用 `data-testid` 稳定定位，BaseTest / WebViewHelper 封装多 WebView 上下文切换，设备 udid / bundleId / WDA 端口写入 CI 环境不硬编码；失败保留截图与 page source 便于复现，配合核心接口单测与**变异测试验证断言确实能抓到回归**。
 - **AI 协作的验收责任**：使用行内 AI 模型按 SDD（`spec → plan → code`）推进多端逻辑统一；AI 产出逐条回改并确认能讲清取舍，上线前统一过代码评审与质量门禁；用领域模型与概念完整性约束 AI 产出，定期反讲确保人仍掌控代码。
@@ -60,8 +60,8 @@
 
 > 亮点：1、组件业务覆盖全。涉及银行、人寿、行家等金融类Hybrid App的公共组件需求，包括加密、防截屏、扫码、协议预览、手写签名等；2、精通业务特性诉求；3、0～1开发；4、接口两端统一，规范易用。
 
-- **从 0 到 1**：设计并交付 **8 个 SDK（含 1 个基础 SDK）** —— Logger（文件日志 + 崩溃捕获 + 上传策略）、AntiCapture（敏感页面防截屏/录屏）、QRCode（二维码识别，支持多码同时识别、二维码物件识别、GBK 内容解码）、Agreement（PDF 协议预览 + 滚动到底校验 + JS 桥接）、手写签名（手写笔迹采集 + 签名图片生成）、Networking / Certificate、基础 SDK（公共底座）—— 按需集成、按版本发布，支撑港中银全系 App 统一接入与并行迭代。
-- **基础库与稳定性**：8 个 SDK 中，基础 SDK 作为公共底座，只依赖系统框架，需要上层能力时用协议注入，保证依赖单向不循环。核心是**防崩溃的安全取值**——服务端字段类型不稳定（同一字段数字 / 字符串 / null 混用）时统一归一、类型不符退默认值，把「类型不符崩溃」变成「降级取默认」；另含权限统一入口（只对「未决定」弹窗，相册受限状态单独处理）、图片两步压缩（先降采样修方向、再逐档降质量到目标体积）、文件选择统一 `async throws` 封装（含安全作用域资源访问）。
+- **从 0 到 1**：设计并交付 **8 个 SDK（含 1 个基础 SDK）** —— Logger（文件日志 + 崩溃捕获 + 上传策略）、AntiCapture（敏感页面防截屏/录屏）、QRCode（二维码识别，支持多码同时识别、二维码物件识别、GBK 内容解码）、Agreement（PDF 协议预览 + 滚动到底校验 + JS 桥接）、手写签名（手写笔迹采集 + 签名图片生成）、Networking（统一网络层）、Certificate（证书处理与密钥交换）、基础 SDK（公共底座）—— 按需集成、按版本发布，支撑港中银全系 App 统一接入与并行迭代。
+- **基础库与稳定性**：8 个 SDK 中，基础 SDK 作为公共底座，只依赖系统框架，需要上层能力时用[协议注入](details/详情-组件库与SDK.html#components-s5-7)——底座配置对象暴露日志 / 存储 / 网络 / 多语言等协议注入点，宿主在启动时注入实现，底座只依赖协议不 import 具体类，保证依赖单向不循环、实现可替换。核心是**防崩溃的安全取值**——服务端字段类型不稳定（同一字段数字 / 字符串 / null 混用）时统一归一、类型不符退默认值，把「类型不符崩溃」变成「降级取默认」；另含权限统一入口（只对「未决定」弹窗，相册受限状态单独处理）、图片两步压缩（先降采样修方向、再逐档降质量到目标体积）、文件选择统一 `async throws` 封装（含安全作用域资源访问）。
 - **接口与工程化**：制定命名、SemVer 与兼容性策略——稳定 facade + 协议、可选参数扩展、废弃过渡，业务侧升级不改调用代码；配套接入文档与示例；配置 Git Hooks（pre-commit / commit-msg）门禁与打包发布脚本，SDK 发布从手工操作变为一条命令。
 
 ### 海南辣椒红 · iOS 工程师
@@ -106,7 +106,7 @@
 > AI 客户端作品集：一套 UI / 解析 / 重试覆盖 iOS、Android、Web，默认 Mock 零配置，也可接 OpenAI 兼容流式接口。
 
 - **流式与可靠性**：手动 SSE 分帧 + 条件导入；指数退避按错误类型分流、partial 续传、切后台快照落盘与冷启动恢复。
-- **数据与质量**：`sqflite` 会话与草稿、6 类错误分类、上下文预算裁剪；`flutter analyze` 0 issue、**159 测试通过**、GitHub Pages 发布。
+- **数据与质量**：`sqflite` 会话与草稿、6 类错误分类、上下文预算裁剪；`flutter analyze` 0 issue、**160+ 测试通过**、GitHub Pages 发布。
 
 ### [FFmpegKit / BearDemo](https://github.com/bearoops/FFmpegKit) · 独立作者
 *2026.12 – 至今 ｜ Swift 5.9 / FFmpeg 9.0.3 / AVFoundation / VideoToolbox ｜ MIT*

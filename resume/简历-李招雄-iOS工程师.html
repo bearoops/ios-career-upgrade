@@ -75,7 +75,6 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <li><strong><a href="details/详情-Hybrid与网络层.html#hybrid-s8">转场动画与手势</a></strong>：容器支持自定义 push/pop 转场（全局开关 + 单页动画名 + 宿主自定义代理）与进度驱动的交互返回；边缘手势先让 H5 返回，再判方向 / 边缘 / 栈深，并与系统侧滑互斥。</li>
 <li><strong><a href="details/详情-工程化与AI工作流.html#eng-s3">Appium 自动化测试搭建与测试脚本</a></strong>：从 0 搭建端到端自动化框架——TestNG + Maven 组织用例，Appium Server（W3C WebDriver / XCUITest）经 WebDriverAgent 打通 Mac 脚本到 iPhone 页面操作链路；编写测试脚本覆盖核心业务流程，Native 用 <code>accessibilityIdentifier</code>、WebView 用 <code>data-testid</code> 稳定定位，BaseTest / WebViewHelper 封装多 WebView 上下文切换，设备 udid / bundleId / WDA 端口写入 CI 环境不硬编码；失败保留截图与 page source 便于复现，配合核心接口单测与<strong><a href="details/详情-工程化与AI工作流.html#eng-s4">变异测试验证断言确实能抓到回归</a></strong>。</li>
 <li><strong>AI 协作的验收责任</strong>：使用行内 AI 模型按 <a href="details/详情-工程化与AI工作流.html#eng-s1">SDD</a>（<code>spec → plan → code</code>）推进多端逻辑统一；AI 产出逐条回改并确认能讲清取舍，上线前统一过代码评审与质量门禁；用领域模型与概念完整性约束 AI 产出，定期反讲确保人仍掌控代码。</li>
-
 </ul>
 <h3>中银人寿 App · SwiftUI 核心开发者</h3>
 <p class="dates"><em>2023.09 – 至今 ｜ 港中银项目子团队</em></p>
@@ -95,7 +94,8 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <p class="dates"><em>2023.09 – 至今 ｜ 港中银项目</em></p>
 <p class="lead">覆盖多条金融业务线的共性组件需求（日志、防截屏、扫码、协议预览、手写签名等），精通业务特性诉求；全部从 0 到 1 开发，接口两端统一、规范易用。</p>
 <ul>
-<li><strong>从 0 到 1</strong>：设计并交付 <strong><a href="details/详情-组件库与SDK.html#components-s2">8 个 SDK（含 1 个基础 SDK）</a></strong> —— Logger（文件日志 + 崩溃捕获 + 上传策略）、AntiCapture（敏感页面防截屏/录屏）、QRCode（二维码识别，支持多码同时识别、二维码物件识别、GBK 内容解码）、Agreement（PDF 协议预览 + 滚动到底校验 + JS 桥接）、手写签名（手写笔迹采集 + 签名图片生成）、Networking / Certificate、基础 SDK（公共底座）—— 按需集成、按版本发布，支撑港中银全系 App 统一接入与并行迭代。</li>
+<li><strong>从 0 到 1</strong>：设计并交付 <strong><a href="details/详情-组件库与SDK.html#components-s2">8 个 SDK（含 1 个基础 SDK）</a></strong> —— Logger（文件日志 + 崩溃捕获 + 上传策略）、AntiCapture（敏感页面防截屏/录屏）、QRCode（二维码识别，支持多码同时识别、二维码物件识别、GBK 内容解码）、Agreement（PDF 协议预览 + 滚动到底校验 + JS 桥接）、手写签名（手写笔迹采集 + 签名图片生成）、Networking（统一网络层）、Certificate（证书处理与密钥交换）、基础 SDK（公共底座）—— 按需集成、按版本发布，支撑港中银全系 App 统一接入与并行迭代。</li>
+<li><strong>基础库与稳定性</strong>：8 个 SDK 中，基础 SDK 作为公共底座，只依赖系统框架，需要上层能力时用<a href="details/详情-组件库与SDK.html#components-s5-7">协议注入</a>——底座配置对象暴露日志 / 存储 / 网络 / 多语言等协议注入点，宿主在启动时注入实现，底座只依赖协议不 import 具体类，保证依赖单向不循环、实现可替换。核心是<strong>防崩溃的安全取值</strong>——服务端字段类型不稳定（同一字段数字 / 字符串 / null 混用）时统一归一、类型不符退默认值，把「类型不符崩溃」变成「降级取默认」；另含权限统一入口（只对「未决定」弹窗，相册受限状态单独处理）、图片两步压缩（先降采样修方向、再逐档降质量到目标体积）、文件选择统一 <code>async throws</code> 封装（含安全作用域资源访问）。</li>
 <li><strong>接口与工程化</strong>：制定命名、<a href="details/详情-组件库与SDK.html#components-s1-1">SemVer 与兼容性策略</a>——<a href="details/详情-组件库与SDK.html#components-s1-1">稳定 facade + 协议</a>、<a href="details/详情-组件库与SDK.html#components-s1-1">可选参数扩展、废弃过渡</a>，业务侧升级不改调用代码；配套接入文档与示例；配置 <a href="details/详情-工程化与AI工作流.html#eng-s5">Git Hooks</a>（pre-commit / commit-msg）门禁与<a href="details/详情-工程化与AI工作流.html#eng-s5">打包发布脚本</a>，SDK 发布从手工操作变为一条命令。</li>
 </ul>
 <h3>海南辣椒红 · iOS 工程师</h3>
@@ -135,7 +135,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <p class="lead">AI 客户端作品集：一套 UI / 解析 / 重试覆盖 iOS、Android、Web，默认 Mock 零配置，也可接 OpenAI 兼容流式接口。</p>
 <ul>
 <li><strong>流式与可靠性</strong>：<a href="details/详情-项目难点与解法.html#difficulty-s4">手动 SSE 分帧</a> + 条件导入；指数退避按错误类型分流、partial 续传、切后台快照落盘与冷启动恢复。</li>
-<li><strong>数据与质量</strong>：<code>sqflite</code> 会话与草稿、6 类错误分类、上下文预算裁剪；<code>flutter analyze</code> 0 issue、<strong>159 测试通过</strong>、GitHub Pages 发布。</li>
+<li><strong>数据与质量</strong>：<code>sqflite</code> 会话与草稿、6 类错误分类、上下文预算裁剪；<code>flutter analyze</code> 0 issue、<strong>160+ 测试通过</strong>、GitHub Pages 发布。</li>
 </ul>
 <h3><a href="https://github.com/bearoops/FFmpegKit">FFmpegKit / BearDemo</a> · 独立作者</h3>
 <p class="dates"><em>2026.12 – 至今 ｜ Swift 5.9 / FFmpeg 9.0.3 / AVFoundation / VideoToolbox ｜ MIT</em></p>
