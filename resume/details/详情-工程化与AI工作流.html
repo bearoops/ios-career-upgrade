@@ -49,7 +49,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html" style="color:var(--accent);font-weight:600">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-eng">工程化与 AI 工作流</a></summary><div class="toc-group"><a class="" href="#eng-s1">1. SDD / spec → plan → code 工作流</a><a class="" href="#eng-s2">2. OpenSpec 与规范驱动</a><a class="" href="#eng-s3">3. 自动化测试</a><a class="sub" href="#eng-s3-1">3.1 端到端执行链路</a><a class="" href="#eng-s4">4. 变异测试：验证断言是否真的有效</a><a class="" href="#eng-s5">5. 提交门禁、CI 与规范检查</a><a class="" href="#eng-s7">相关</a></div></details>
+<details open><summary><a href="#doc-eng">工程化与 AI 工作流</a></summary><div class="toc-group"><a class="" href="#eng-s1">1. SDD / spec → plan → code 工作流</a><a class="" href="#eng-s2">2. OpenSpec 与规范驱动</a><a class="" href="#eng-s3">3. 自动化测试</a><a class="sub" href="#eng-s3-1">3.1 端到端执行链路</a><a class="" href="#eng-s4">4. 变异测试：验证断言是否真的有效</a><a class="" href="#eng-s5">5. 提交门禁、CI 与规范检查</a><a class="" href="#eng-s6">6. CI 常识：是什么、有哪些部分、有什么作用</a><a class="" href="#eng-s7">相关</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-eng"><h1>工程化与 AI 工作流</h1><blockquote><p>说明：本文件从过往工作经历中提炼<strong>面试可讲的技术要点</strong>，已脱敏——不含客户名称、内部仓库名、内部文档路径与内部工具代号。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用。</p></blockquote>
@@ -200,7 +200,7 @@ a:hover{color:var(--accent)}
 <h2 id="eng-s5">5. 提交门禁、CI 与规范检查</h2>
 <ul>
 <li><code>pre-commit</code> / <code>commit-msg</code> 钩子做提交门禁——格式 / lint、敏感信息与大文件拦截、提交信息规范；</li>
-<li>CI：push / PR 触发，PR 全绿才合并；本地命令和 CI 命令保持同源；</li>
+<li>CI：push / PR 触发，PR 全绿才合并；本地命令和 CI 命令保持同源；除 lint / 单测外还跑架构扫描测试，把「接口加密 100% 覆盖」等约定变成硬门禁；</li>
 <li>SwiftLint：静态代码规范检查，<code>lint --strict</code> 让 warning 也失败；本地 pre-commit 增量、CI 全量；</li>
 <li>打包发布脚本把手工步骤收敛成一条命令，与 SemVer 配合，SDK 发布可追溯、可回滚。</li>
 </ul>
@@ -211,11 +211,34 @@ a:hover{color:var(--accent)}
 <li><strong>为什么本地 + CI 双份</strong>：Hooks 可以用 <code>--no-verify</code> 绕过，也可以被删掉，所以 CI 才是<strong>最终门禁</strong>；本地 Hooks 只是把反馈提前，减少无效提交。</li>
 <li><strong>CI 跑什么</strong>：checkout → 选 Xcode 版本 → 依赖缓存 → Lint → 单测 → 构建 framework / xcframework → 上传制品与 dSYM → 打 tag。开源项目用 GitHub Actions 同时跑 <code>swift test</code>（Swift Testing，<code>@Test</code> + <code>#expect</code>，92 个用例）与 <code>xcodebuild</code> 构建 framework；任一失败不允许合并。</li>
 <li><strong>simulator destination 跑测试</strong>：PR 阶段用 simulator 目标跑 <code>xcodebuild test</code>，不需要代码签名；签名相关检查放到发布 job。</li>
+<li><strong>CI 里的测试分层</strong>：单测挂在每个 commit / PR 上秒级反馈、当场修；Appium E2E 跑在合入前或每日构建做集成回归守门——设备 udid / bundleId / WDA 端口走 CI 环境变量、不在用例里硬编码，失败归档截图 / page source / 日志便于复现（见 §3、§3.1）。</li>
+<li><strong>CI 不只跑测试，还守架构约束</strong>：写扫描测试遍历所有 API 定义，断言每个接口都经过统一加密入口、没有裸调 URLSession，新增接口漏接就直接构建失败——把「接口加密 100% 覆盖」这类架构约定变成 CI 硬门禁，而不是靠人自觉（见 <a href="详情-组件库与SDK.html#components-s3-5">组件库与SDK.md</a> §3.5）。</li>
 <li><strong>SwiftLint 怎么收敛</strong>：<code>.swiftlint.yml</code> 写 <code>included</code> / <code>excluded</code> 和规则阈值；<code>format</code> 本地自动改、<code>lint</code> 只报告不改代码；规则少而明确，优先禁 force unwrap、隐式解包、超长文件，历史债用基线逐步清零。</li>
 <li><strong>一键发布脚本做什么</strong>：校验工作区干净 → 跑测试 → 按 SemVer bump 版本 → 构建 framework/xcframework → 打 tag → 推送制品 / Spec；任一步失败中止，避免发布半成品。</li>
 <li><strong>怎么可追溯可回滚</strong>：每次发布对应一个版本 tag 和 commit，Spec 版本号与 tag 对齐；出问题按 tag 回退版本、切回上一个制品即可，不用重新构建历史版本。</li>
 </ul>
 <p><strong>面试一句话</strong>：「流程治理是三层：本地 Hooks 提前挡、CI 做不可绕过的门禁、发布脚本把版本与制品串成一条可追溯的链；SwiftLint 让 review 聚焦逻辑，变异测试验证断言不是摆设。组件怎么分发是另一条线，放在架构专题讲。」</p>
+<hr>
+<h2 id="eng-s6">6. CI 常识：是什么、有哪些部分、有什么作用</h2>
+<p><strong>CI 是什么</strong>：CI = Continuous Integration（持续集成）——代码每次提交或发起 PR 时，由服务器自动拉取代码、跑一套固定的检查与构建，全部通过才允许合并。它和「本地手动跑一遍测试」的本质区别是：<strong>跑在公共服务器上、不可绕过、结果对全团队可见</strong>，因此成为代码入库的<strong>最终门禁</strong>。本地 Hooks 只是把反馈提前，能用 <code>--no-verify</code> 绕过，不能替代 CI（见 §5）。</p>
+<p><strong>有哪些部分</strong>：</p>
+<table><thead><tr><th>部分</th><th>做什么</th><th>对应实践</th></tr></thead><tbody>
+<tr><td>触发</td><td>push / PR 自动触发，选 Xcode 版本、依赖缓存</td><td>push / PR 触发，PR 全绿才合并</td></tr>
+<tr><td>规范检查</td><td>静态代码规范，让 warning 也失败</td><td>SwiftLint <code>lint --strict</code>，本地增量、CI 全量</td></tr>
+<tr><td>单元测试</td><td>跑逻辑与边界用例，秒级反馈</td><td><code>swift test</code>（Swift Testing，92 用例）</td></tr>
+<tr><td>架构扫描</td><td>用测试遍历代码，断言架构约束没被破坏</td><td>扫描所有 API 定义，断言都走统一加密入口、守住「接口加密 100% 覆盖」（见 <a href="详情-组件库与SDK.html#components-s3-5">组件库与SDK.md</a> §3.5）</td></tr>
+<tr><td>构建</td><td>编译产物，确认能打包</td><td><code>xcodebuild</code> 构建 framework / xcframework；PR 用 simulator 目标免签名</td></tr>
+<tr><td>测试分层</td><td>重的 E2E 不在每次提交跑</td><td>Appium E2E 放合入前 / 每日构建，设备参数走 CI 环境变量（见 §3、§3.1）</td></tr>
+<tr><td>发布 job</td><td>签名、上传制品与 dSYM、打 tag</td><td>一键发布脚本串起 SemVer bump → 构建 → 打 tag → 推送制品 / Spec</td></tr>
+</tbody></table>
+<p><strong>有什么作用</strong>：</p>
+<ul>
+<li><strong>守住集成质量</strong>：多人并行开发时，任何一次提交破坏编译、测试或规范都立刻被拦下，不污染主干、不拖到发布才暴露「合不进去」；</li>
+<li><strong>把规范变成硬约束</strong>：「接口必须全链路加密」「不许裸调 URLSession」这类约定靠人自觉会漏，写成扫描测试进 CI 后，漏接就直接构建失败——从口头规范变成架构强制；</li>
+<li><strong>统一反馈、降低排障成本</strong>：本地命令与 CI 命令同源、失败可复现；失败归档截图 / page source / 日志，定位不用猜；</li>
+<li><strong>可追溯、可回滚</strong>：每次发布对应一个版本 tag 和 commit，Spec 版本号与 tag 对齐，出问题按 tag 切回上一个制品即可。</li>
+</ul>
+<p><strong>面试一句话</strong>：「CI 是把『代码能不能进主干、能不能发布』交给自动化流水线裁决——push / PR 触发后跑规范、单测、架构扫描、构建，全绿才合并；它不可绕过、结果对全团队可见，既守住集成质量，又把加密覆盖这类架构约定变成硬门禁，再用 tag 与制品对齐保证可追溯可回滚。」</p>
 <hr>
 <h2 id="eng-s7">相关</h2>
 <ul>
