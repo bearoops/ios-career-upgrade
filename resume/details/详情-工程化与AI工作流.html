@@ -87,6 +87,34 @@ a:hover{color:var(--accent)}
 </ul>
 <hr>
 <h2 id="eng-s3">3. 自动化测试</h2>
+<p><strong>自动化测试常识</strong>：</p>
+<ul>
+<li><strong>测试分层（金字塔）</strong>：底层单元测试多、快、稳、定位准，中层接口 / 集成测试验证模块协作，顶层端到端 UI 测试少而精、守跨端核心链路。越往上越慢、越贵、越容易 flaky，所以不用 E2E 替代单测，三者互补。</li>
+<li><strong>单测与 E2E 怎么配合</strong>：单元测试管「每个零件对不对」，E2E 管「装起来能不能跑通」，按成本与反馈速度分层互补——
+<ul>
+<li><strong>能下沉就下沉</strong>：单测能验的逻辑不推给 E2E，E2E 只留必须真机 / 真 WebView / 真跨端串起来才验得了的核心流程，既快又不易 flaky；</li>
+<li><strong>反馈分节奏</strong>：单测挂在每个 commit / PR 上秒级给结果、当场修；E2E 跑在合入前或每日构建，做集成回归守门；</li>
+<li><strong>定位收敛</strong>：E2E 报的是「症状」（如登录跳转后页面空），转成一条最小单测复现根因，修复后由单测长期守住，不必反复重跑 E2E 去猜；</li>
+<li><strong>覆盖互补</strong>：单测看行 / 分支覆盖，E2E 看端到端路径覆盖，合并统计才能发现「单元都测过、但串起来没走通」的高风险路径；</li>
+<li>一句话：单测保零件正确、快速反馈，E2E 保链路跑通、守住核心流程，再由变异测试保证两层断言都不是摆设（见 §4）。</li>
+</ul>
+</li>
+<pre class="mermaid">flowchart TB
+    E2E["端到端自动化（Appium）&lt;br/&gt;少而慢 · 守跨端核心链路"]
+    IT["接口 / 集成测试&lt;br/&gt;模块协作 · 中速"]
+    UT["单元测试&lt;br/&gt;逻辑与边界 · 多、快、稳"]
+    E2E --&gt;|"能下沉就下沉"| IT
+    IT --&gt;|"能下沉就下沉"| UT
+    UT -.-&gt;|"秒级反馈 · 零件正确"| E2E
+    MT["变异测试 · 注入 bug 验证两层断言（见 §4）"]
+    MT -.-&gt; E2E
+    MT -.-&gt; UT</pre>
+<li><strong>什么适合自动化</strong>：流程稳定、需要反复回归的核心路径；一次性验证、强视觉判断、频繁改版的新功能不适合，维护成本常高于收益。</li>
+<li><strong>稳定性比数量重要</strong>：E2E 的价值是「可信」，flaky 用例比没有用例更伤信任。用显式等待（等元素 / 状态就绪）替代固定 <code>sleep</code>，用稳定定位锚点（<code>accessibilityIdentifier</code> / <code>data-testid</code>）替代文案和层级 XPath，设备参数挪出用例，失败先留现场再清理会话。</li>
+<li><strong>用例组织</strong>：Page Object / BaseTest 把「点什么、验什么」和「怎么定位、怎么切上下文」分开，页面改版只改封装；启动、登录、清理这类横切逻辑收敛到基类，用例不重复写。</li>
+<li><strong>覆盖率的正确理解</strong>：行覆盖 / 分支覆盖只说明「代码被执行到」，不代表「断言查到了问题」——断言可能永远为真。变异测试（故意注入 bug 看测试能否失败）才是验证断言有效性的手段，见 §4。</li>
+<li><strong>与 CI 的结合</strong>：push / PR 触发，按改动范围挑用例，失败归档截图、page source、日志便于复现；E2E 一般跑在稳定环境，与单测、静态分析一起构成门禁，但不靠单一数字定质量。</li>
+</ul>
 <h3 id="eng-s3-1">3.1 端到端执行链路：Mac 脚本 → iPhone 页面</h3>
 <pre><code>Mac / TestNG + Maven
   → 启动 Appium Server（Node.js，监听 4723，暴露 W3C WebDriver HTTP 接口）

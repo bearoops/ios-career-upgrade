@@ -32,3 +32,8 @@
 - 只有用户**明确要求**「导出 PDF」「更新 PDF」时，才用 headless Chrome 重新生成 PDF；导出后检查页数与排版。
 - 导出命令要点：headless Chrome 在本机必须加 `--no-sandbox`（否则沙盒初始化失败、不产出文件），并加 `--no-pdf-header-footer`；用 `--print-to-pdf`。
 - **PDF 不得带本地 `file://` 链接**：简历 HTML 里的「详情」跳转（`href="details/..."`）会被 Chrome 写成指向本机的 file 链接注解。生成前先复制一份临时 HTML，把所有 `href="details/..."` 属性**整段删除**再用它导出；不要改正式 HTML。不要事后用 PDFKit 重写 PDF 删注解——会破坏中文嵌入字体编码、导致文本提取失败。验证：链接注解应只剩公开的 http(s) 链接。
+
+## 英文简历更新规则
+
+- **英文简历需要手动更新，不要自动同步**。修改中文简历（`resume/简历-李招雄-iOS工程师.md` / `.html`）后，只改中文版，不要顺手同步改 `resume/Resume-Zhaoxiong-Li-iOS-Engineer.md` / `.html`。
+- 只有用户**明确要求**更新英文简历时，才改英文版。

@@ -6,7 +6,7 @@
 
 📱 15014134223 ｜ ✉️ 164508906@qq.com ｜ 📍 深圳 ｜ 本科 ｜ 12 年经验
 
-关键词：AI 客户端流式可靠性（SSE / 断流重试 / 断点续传）· 金融安全合规（全链路加密 / 证书 / 防截屏）· 客户端架构与从 0 到 1 · spec → plan → code 与变异测试 · Flutter / Swift / SwiftUI · 开源作品集
+关键词：AI 客户端流式可靠性（SSE / 断流重试 / 断点续传）· 金融安全合规（全链路加密 / 证书 / 防截屏）· 客户端架构与从 0 到 1 · Appium 自动化测试搭建与测试脚本 · spec → plan → code 与变异测试 · Flutter / Swift / SwiftUI · 开源作品集
 
 > 12 年移动端从业经历，近 3 年主导香港中银 Hybrid 前端架构与金融级 iOS SDK 组件库建设：从 0 到 1 交付 8 个 SDK（含基础 SDK），覆盖全行系统 App；独立负责中银人寿 SwiftUI App 的登录认证、设计系统与网络层；熟悉金融合规（防截屏/录屏、全链路接口加解密、证书与密钥交换）。业余独立开发并开源 BearHttpServer、流式 AI 对话 Demo、FFmpegKit 音视频桥接库与 OpenGLKit 双后端渲染示例集。
 
@@ -18,7 +18,7 @@
 - **安全与合规（金融刚需）**：请求**全链路加密 100% 覆盖**、证书校验与密钥交换、防截屏/录屏、生物识别与 SSO。
 - **架构与判断层**：从 0 到 1 的 Hybrid 容器与 8 个 SDK 设计；MVVM / Repo-Request-Response 分层、**协议化 TDD**（协议 + 测试替身注入）、Swift Concurrency（actor / async-await）并发状态治理；**模块化与二进制交付**（Framework / XCFramework、静态/动态选型、符号剥离与签名、SemVer 兼容策略）、性能取舍（列表懒加载 / 预加载；原生首屏快照见早期行情项目）。
 - **稳定性与基础库**：以基础 SDK 为公共底座，支撑另外 7 个业务 SDK——**防崩溃的安全取值**（服务端字段类型不稳时统一归一、类型不符退默认值，把崩溃变成降级）、权限统一入口（只对「未决定」弹窗）、图片降采样 + 逐档降质量到目标体积、相册 / 相机 / 文件 App 的 `async throws` 统一封装。
-- **AI 协作质量门禁**：`spec → plan → code` 工作流——AI 产出逐条回改到「能当面讲清每处取舍」才保留；**变异测试验证断言有效性**、P0/P1/P2 上线就绪审查；Git Hooks + CI + 自动化测试框架（覆盖率 60%）。
+- **AI 协作质量门禁**：`spec → plan → code` 工作流——AI 产出逐条回改到「能当面讲清每处取舍」才保留；**变异测试验证断言有效性**、P0/P1/P2 上线就绪审查；Git Hooks + CI + 从 0 搭建的 Appium 端到端自动化框架与测试脚本。
 - **跨端与基础**：Flutter 3.50 / Dart 3.14、SwiftUI / UIKit、Hybrid 容器与 JSAPI 桥接（25+ 能力）、离线包多版本与秒级回滚；Objective-C / JS / TS / Python 协作；SQLite / CoreData、URLSession / Network.framework。
 - **网页打开速度（离线包 + 预加载）**：[离线包](details/详情-Hybrid与网络层.html#hybrid-s2)把 H5 资源本地化，Native 按域名 + 路径命中本地文件，不走 HTTP；[预加载](details/详情-Hybrid与网络层.html#hybrid-s3)在后台预热 WebView 并加载 `common.js`，预热成功后替换 hash，由 Vue 路由按需加载 `business.js`；收益在**后续页面打开**，与首屏无关。
 - **多媒体**：PDFKit、AVFoundation；二维码识别 SDK（多码同屏 / 物件识别）；**扫码乱码排查**：系统仅返回纠错后数据，自行按 bit 从比特流还原内容（补齐 Numeric / Alphanumeric / Byte 三种模式解码），再按 GBK / GB18030 探测解码、否则 UTF-8，失败走回调兜底。[详情](details/详情-组件库与SDK.html#components-s8)
@@ -37,7 +37,7 @@
 - **离线包技术方案**：与 Android / 前端 / 后端共同设计离线包多版本管理方案，重点解决同 group 各 module 版本配套与**整套回滚**——旧包已在本地，按整套切回 old，无需重新下载，也不做单个 module 回滚。
 - **大文件流式传输**：自定义 scheme 拦截 WebView 资源请求，未命中缓存时 URLSession 边下边回传并写盘，命中后按 1MB 分块回传；用 sidecar 还原响应头、单写者防缓存竞态、taskSet 防取消后回调。
 - **转场动画与手势**：容器支持自定义 push/pop 转场（全局开关 + 单页动画名 + 宿主自定义代理）与进度驱动的交互返回；边缘手势先让 H5 返回，再判方向 / 边缘 / 栈深，并与系统侧滑互斥。
-- **质量门禁而非堆测试数量**：核心接口单测 + Appium 端到端覆盖核心流程，覆盖率 60%；**用变异测试验证断言确实能抓到回归**，而不是只追求数字。
+- **Appium 自动化测试搭建与测试脚本**：从 0 搭建端到端自动化框架——TestNG + Maven 组织用例，Appium Server（W3C WebDriver / XCUITest）经 WebDriverAgent 打通 Mac 脚本到 iPhone 页面操作链路；编写测试脚本覆盖核心业务流程，Native 用 `accessibilityIdentifier`、WebView 用 `data-testid` 稳定定位，BaseTest / WebViewHelper 封装多 WebView 上下文切换，设备 udid / bundleId / WDA 端口写入 CI 环境不硬编码；失败保留截图与 page source 便于复现，配合核心接口单测与**变异测试验证断言确实能抓到回归**。
 - **AI 协作的验收责任**：使用行内 AI 模型按 SDD（`spec → plan → code`）推进多端逻辑统一；AI 产出逐条回改并确认能讲清取舍，上线前统一过代码评审与质量门禁；用领域模型与概念完整性约束 AI 产出，定期反讲确保人仍掌控代码。
 
 ### 中银人寿 App · SwiftUI 核心开发者
