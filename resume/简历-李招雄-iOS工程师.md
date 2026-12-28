@@ -8,7 +8,7 @@
 
 关键词：AI 客户端流式可靠性（SSE / 断流重试 / 断点续传）· 金融安全合规（全链路加密 / 证书 / 防截屏）· 客户端架构与从 0 到 1 · Appium 自动化测试搭建与测试脚本 · spec → plan → code 与变异测试 · Flutter / Swift / SwiftUI · 开源作品集
 
-> 12 年移动端从业经历，近 3 年主导香港中银 Hybrid 前端架构与金融级 iOS SDK 组件库建设：从 0 到 1 交付 8 个 SDK（含基础 SDK），覆盖全行系统 App；独立负责中银人寿 SwiftUI App 的登录认证、设计系统与网络层；熟悉金融合规（防截屏/录屏、全链路接口加解密、证书与密钥交换）。业余独立开发并开源 BearHttpServer、流式 AI 对话 Demo、FFmpegKit 音视频桥接库与 OpenGLKit 双后端渲染示例集。
+> 12 年移动端从业经历，近 3 年主导香港中银 Hybrid 前端架构与金融级 iOS SDK 组件库建设：从 0 到 1 交付 8 个 SDK（含基础 SDK），覆盖全行系统 App；独立负责中银人寿 SwiftUI App 的登录认证、设计系统与网络层；熟悉金融合规（防截屏/录屏、全链路接口加解密、证书与密钥交换）。业余独立开发并开源 BearTools 基础工具库、BearHttpServer、流式 AI 对话 Demo、FFmpegKit 音视频桥接库与 OpenGLKit 双后端渲染示例集。
 
 ---
 
@@ -91,6 +91,14 @@
 ---
 
 ## 开源项目
+
+### [BearTools](https://github.com/bearoops/bear-tools) · 独立作者
+*2026.03 – 至今 ｜ Swift 5.9 / Objective-C / SwiftUI ｜ Apache 2.0 ｜ v0.1.0*
+
+> 面向 Apple 平台的 Swift / Objective-C 基础工具库，SwiftPM 与 Xcode 双集成，把多端项目沉淀的通用能力做成可复用底座。
+
+- **命名空间与基础能力**：Swift 扩展统一挂在 `.bear` 命名空间避免污染系统类；环境配置与机型映射、[mmap 固定上限日志写入器](details/详情-组件库与SDK.html#components-s4-1)（按页 `MS_ASYNC` 批量回写、上传前 `MS_SYNC` 落盘）、MIME 解析与 `UTType` 互转、相册 / 相机 / 文件 App 的 `async` 选择入口。
+- **解码与运行时**：从 `CIQRCodeDescriptor.errorCorrectedPayload` 按 ISO/IEC 18004 比特流还原二维码内容，保留原始字节兼容 GBK / GB18030（见 [扫码组件 §6](details/详情-组件库与SDK.html#components-s6)）；敏感页面防截屏 / 防录屏、手写签名采集、内存与主线程卡顿监控；Swift Testing **43 用例**（MIME / MmapFile / QRCodeParser）。
 
 ### [BearHttpServer](https://github.com/bearoops/BearHttpServer) · 独立作者
 *2026.11 – 至今 ｜ Swift 5.9 / Network.framework ｜ MIT ｜ v0.5.0*

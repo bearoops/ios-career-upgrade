@@ -51,7 +51,7 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <p class="subtitle">iOS 工程师 / 移动端架构（金融综合）</p>
 <p class="contact">📱 15014134223 ｜ ✉️ 164508906@qq.com ｜ 📍 深圳 ｜ 本科 ｜ 12 年经验</p>
 <p class="keywords">关键词：AI 客户端流式可靠性（SSE / 断流重试 / 断点续传）· 金融安全合规（全链路加密 / 证书 / 防截屏）· 客户端架构与从 0 到 1 · Appium 自动化测试搭建与测试脚本 · spec → plan → code 与变异测试 · Flutter / Swift / SwiftUI · 开源作品集</p>
-<p class="lead">12 年移动端从业经历，近 3 年主导香港中银 Hybrid 前端架构与金融级 iOS SDK 组件库建设：从 0 到 1 交付 8 个 SDK（含基础 SDK），覆盖全行系统 App；独立负责中银人寿 SwiftUI App 的登录认证、设计系统与网络层；熟悉金融合规（防截屏/录屏、全链路接口加解密、证书与密钥交换）。业余独立开发并开源 BearHttpServer、流式 AI 对话 Demo、FFmpegKit 音视频桥接库与 OpenGLKit 双后端渲染示例集。</p>
+<p class="lead">12 年移动端从业经历，近 3 年主导香港中银 Hybrid 前端架构与金融级 iOS SDK 组件库建设：从 0 到 1 交付 8 个 SDK（含基础 SDK），覆盖全行系统 App；独立负责中银人寿 SwiftUI App 的登录认证、设计系统与网络层；熟悉金融合规（防截屏/录屏、全链路接口加解密、证书与密钥交换）。业余独立开发并开源 BearTools 基础工具库、BearHttpServer、流式 AI 对话 Demo、FFmpegKit 音视频桥接库与 OpenGLKit 双后端渲染示例集。</p>
 <h2>核心能力与技能</h2>
 <ul>
 <li><strong>AI 客户端与可靠性</strong>：<a href="details/详情-项目难点与解法.html#difficulty-s4">SSE 流式解析</a>（<code>dart:io</code> / <code>package:http</code> 条件导入）、逐字渲染；<strong>按错误类型分流的重试</strong>（网络/429/5xx 重试、401/400/审核直接失败）+ 指数退避 jitter；<strong>断点续传</strong>（partial 作为 assistant 历史回传）、切后台快照落盘与冷启动恢复；6 类错误分类、Token 用量、多轮上下文预算裁剪。</li>
@@ -123,6 +123,13 @@ a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9;}
 <li><strong>小程序</strong>：独立交付商家售后平台与工具类小程序（自定义蓝牙协议、社区与个人中心）。</li>
 </ul>
 <h2>开源项目</h2>
+<h3><a href="https://github.com/bearoops/bear-tools">BearTools</a> · 独立作者</h3>
+<p class="dates"><em>2026.03 – 至今 ｜ Swift 5.9 / Objective-C / SwiftUI ｜ Apache 2.0 ｜ v0.1.0</em></p>
+<p class="lead">面向 Apple 平台的 Swift / Objective-C 基础工具库，SwiftPM 与 Xcode 双集成，把多端项目沉淀的通用能力做成可复用底座。</p>
+<ul>
+<li><strong>命名空间与基础能力</strong>：Swift 扩展统一挂在 <code>.bear</code> 命名空间避免污染系统类；环境配置与机型映射、<a href="details/详情-组件库与SDK.html#components-s4-1">mmap 固定上限日志写入器</a>（按页 <code>MS_ASYNC</code> 批量回写、上传前 <code>MS_SYNC</code> 落盘）、MIME 解析与 <code>UTType</code> 互转、相册 / 相机 / 文件 App 的 <code>async</code> 选择入口。</li>
+<li><strong>解码与运行时</strong>：从 <code>CIQRCodeDescriptor.errorCorrectedPayload</code> 按 ISO/IEC 18004 比特流还原二维码内容，保留原始字节兼容 GBK / GB18030（见 <a href="details/详情-组件库与SDK.html#components-s6">扫码组件 §6</a>）；敏感页面防截屏 / 防录屏、手写签名采集、内存与主线程卡顿监控；Swift Testing <strong>43 用例</strong>（MIME / MmapFile / QRCodeParser）。</li>
+</ul>
 <h3><a href="https://github.com/bearoops/BearHttpServer">BearHttpServer</a> · 独立作者</h3>
 <p class="dates"><em>2026.11 – 至今 ｜ Swift 5.9 / Network.framework ｜ MIT ｜ v0.5.0</em></p>
 <p class="lead">面向 Apple 平台的零依赖 HTTP/1.1 服务器，可嵌入 iOS/macOS 提供本地或局域网服务。</p>
