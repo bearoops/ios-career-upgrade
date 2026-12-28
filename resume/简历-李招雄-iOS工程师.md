@@ -35,7 +35,7 @@
 - **架构搭建与契约决策**：从 0 到 1 搭建 Hybrid SDK；主导迭代，与三端共同制定**通用 JSAPI 契约**——核心判断是接口要通用、易用、易扩展，避免各端各写一套导致长期维护成本失控。
 - **离线包技术方案**：与 Android / 前端 / 后端共同设计离线包多版本管理方案，重点解决同 group 各 module 版本配套与**整套回滚**——旧包已在本地，按整套切回 old，无需重新下载，也不做单个 module 回滚。
 - **大文件流式传输**：自定义 scheme 拦截 WebView 资源请求，未命中缓存时 URLSession 边下边回传并写盘，命中后按 1MB 分块回传；用 sidecar 还原响应头、单写者防缓存竞态、taskSet 防取消后回调。
-- **Web Token 管理 SDK**：主 / 子两级 Token 缓存与换取；同 clientId 并发请求合并；401 触发 SSO 刷新并重放被阻断的 Ajax 请求；自定义 scheme 只拦截 Ajax，静态资源透传，注入 Authorization / access_token Cookie。
+- **Web Token 管理 SDK**：主 / 子两级 Token 缓存与换取；同 clientId 并发请求合并；401 触发 SSO 刷新并重放被阻断的 Ajax 请求；自定义 scheme 只拦截 Ajax，静态资源透传，注入 Authorization 头与登录态 Cookie。
 - **转场动画与手势**：容器支持自定义 push/pop 转场（全局开关 + 单页动画名 + 宿主自定义代理）与进度驱动的交互返回；边缘手势先让 H5 返回，再判方向 / 边缘 / 栈深，并与系统侧滑互斥。
 - **Appium 自动化测试搭建与测试脚本**：从 0 搭建端到端自动化框架——TestNG + Maven 组织用例，Appium Server（W3C WebDriver / XCUITest）经 WebDriverAgent 打通 Mac 脚本到 iPhone 页面操作链路；编写测试脚本覆盖核心业务流程，Native 用 `accessibilityIdentifier`、WebView 用 `data-testid` 稳定定位，BaseTest / WebViewHelper 封装多 WebView 上下文切换，设备 udid / bundleId / WDA 端口写入 CI 环境不硬编码；失败保留截图与 page source 便于复现，配合核心接口单测与**变异测试验证断言确实能抓到回归**。
 - **AI 协作的验收责任**：使用行内 AI 模型按 SDD（`spec → plan → code`）推进多端逻辑统一；AI 产出逐条回改并确认能讲清取舍，上线前统一过代码评审与质量门禁；用领域模型与概念完整性约束 AI 产出，定期反讲确保人仍掌控代码。

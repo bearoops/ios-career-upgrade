@@ -49,7 +49,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html" style="color:var(--accent);font-weight:600">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a></div></details>
-<details open><summary><a href="#doc-eng">工程化与 AI 工作流</a></summary><div class="toc-group"><a class="" href="#eng-s1">1. SDD / spec → plan → code 工作流</a><a class="" href="#eng-s2">2. OpenSpec 与规范驱动</a><a class="" href="#eng-s3">3. 自动化测试</a><a class="sub" href="#eng-s3-1">3.1 端到端执行链路</a><a class="" href="#eng-s4">4. 变异测试：验证断言是否真的有效</a><a class="" href="#eng-s5">5. 提交门禁、CI 与规范检查</a><a class="" href="#eng-s6">6. CI 常识：是什么、有哪些部分、有什么作用</a><a class="" href="#eng-s7">相关</a></div></details>
+<details open><summary><a href="#doc-eng">工程化与 AI 工作流</a></summary><div class="toc-group"><a class="" href="#eng-s1">1. SDD / spec → plan → code 工作流</a><a class="" href="#eng-s2">2. OpenSpec 与规范驱动</a><a class="" href="#eng-s3">3. 自动化测试</a><a class="sub" href="#eng-s3-1">3.1 端到端执行链路</a><a class="" href="#eng-s4">4. 变异测试：验证断言是否真的有效</a><a class="" href="#eng-s5">5. 提交门禁、CI 与规范检查</a><a class="" href="#eng-s6">6. CI 常识：是什么、有哪些部分、有什么作用</a><a class="" href="#eng-s7">7. AI 工程化与质量管理</a><a class="" href="#eng-s8">相关</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-eng"><h1>工程化与 AI 工作流</h1><blockquote><p>说明：本文件从过往工作经历中提炼<strong>面试可讲的技术要点</strong>，已脱敏——不含客户名称、内部仓库名、内部文档路径与内部工具代号。 配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用。</p></blockquote>
@@ -240,7 +240,45 @@ a:hover{color:var(--accent)}
 </ul>
 <p><strong>面试一句话</strong>：「CI 是把『代码能不能进主干、能不能发布』交给自动化流水线裁决——push / PR 触发后跑规范、单测、架构扫描、构建，全绿才合并；它不可绕过、结果对全团队可见，既守住集成质量，又把加密覆盖这类架构约定变成硬门禁，再用 tag 与制品对齐保证可追溯可回滚。」</p>
 <hr>
-<h2 id="eng-s7">相关</h2>
+<h2 id="eng-s7">7. AI 工程化与质量管理</h2>
+<p><strong>核心判断</strong>：AI 能批量产出代码和测试，瓶颈就从「写得快不快」转移到「<strong>验收标准定得准不准、产出能不能被验证</strong>」。会用 AI 的人多，能验收 AI 产出的人少——这才是「驾驭 AI」和「被 AI 替代」的分界线。价值不在提效数字，而在边界判断：流式断流怎么恢复、重试怎么不重复、加解密怎么做到 100% 覆盖、并发状态怎么不出竞态，这些 AI 给的代码往往「能跑但不对」，把判断做对并验证可靠才是人的工作。</p>
+<p><strong>AI 工程化的四个环节</strong>：</p>
+<table><thead><tr><th>环节</th><th>人做什么</th><th>AI 做什么</th><th>质量闸门</th></tr></thead><tbody>
+<tr><td>定标准</td><td>写 spec：需求背景、边界、验收标准（WHAT）</td><td>辅助整理、查漏</td><td>spec 评审：验收标准可验证</td></tr>
+<tr><td>出方案</td><td>审 plan：理解对不对、边界漏没漏、改动越没越界</td><td>基于 spec 拆任务、列改动点、标测试点（HOW）</td><td>人审过才进编码</td></tr>
+<tr><td>写代码</td><td>逐行读 diff、回改到能讲清每处取舍，讲不清就拆开重写或自己写</td><td>起草实现</td><td>单测 + 架构扫描 + Review</td></tr>
+<tr><td>验产出</td><td>审断言是否符合业务语义、会否永远为真；按 P0/P1/P2 做上线就绪审查</td><td>生成用例草稿、机械检查</td><td>变异测试验证断言有效性（§4）、CI 全绿才合并（§5）</td></tr>
+</tbody></table>
+<p><strong>质量管理的关键做法</strong>：</p>
+<ul>
+<li><strong>AI 产出与人工产出过同一套门禁</strong>：不因为「AI 写的」就放宽标准或免检——单测、SwiftLint、架构扫描、变异测试、P0 不修完不发布，一视同仁（见 §1、§5）。</li>
+<li><strong>重点防「永远为真的断言」</strong>：AI 生成测试最容易写出「只断言不崩溃」「只断言非空」「只调用不校验」这类注水用例，覆盖率照样好看但对回归零保护。用变异测试故意注入 bug，抓不住的断言直接暴露，比人眼逐条审更快（见 §4）。</li>
+<li><strong>Review 分工</strong>：AI 负责机械检查——格式、明显逻辑漏洞、重复代码、测试遗漏；人负责架构取舍、边界条件、业务语义和「这段代码我能不能讲清楚」。AI 结果不直接合并，人工逐条确认（见 §2）。</li>
+<li><strong>用概念完整性约束 AI 产出</strong>：先有清晰的领域模型（场景、概念、状态机、不变量、接口契约），再让 AI 在边界内产出，避免每次对话各写一套、概念漂移；用领域模型与概念完整性约束 AI，定期反讲确保人仍掌控代码。详见 <a href="AI时代的人月神话与领域建模.md">AI时代的人月神话与领域建模.md</a> §3、§7。</li>
+<li><strong>注意力月与没有银弹</strong>：AI 降低了「实现」成本，但本质复杂度没消失，人的注意力反而成了稀缺资源——所以把注意力放在 spec 质量、边界判断和验收上，而不是逐行跟着 AI 敲代码。</li>
+</ul>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul>
+<li><strong>怎么判断 AI 产出能不能合入</strong>：三条硬标准——能逐行讲清为什么这么写、能口头讲 2 分钟讲清取舍、改坏了测试能失败。三条任一不满足就退回重写，不进主干。</li>
+<li><strong>为什么变异测试特别适合验 AI 产出</strong>：AI 写测试有「凑通过率」的倾向（断言弱、只覆盖 happy path），人眼审容易漏；变异测试给的是客观信号——注入小 bug 后测试不失败，就说明那条断言没检查到点子上，直接补强，比争论「够不够」有效率。</li>
+<li><strong>AI 提效后质量怎么不降级</strong>：提效来自起草和机械劳动，不是省掉验收；把省下的时间投到 spec 与验收标准、边界组合和高风险模块的变异测试上，质量门禁反而更严，不是更松。</li>
+</ul>
+<p><strong>怎么讲不显得「只是会用工具」</strong>：不谈「用了什么 AI」，谈「AI 产出能跑但不对的地方，我怎么判断、怎么验证」——</p>
+<ul>
+<li><strong>先分清两件事</strong>：「判断」是拿<strong>验收标准与失效清单</strong>逐项对照产出，看它漏了哪个边界；「验证」是构造<strong>可复现的故障或扫描</strong>去证伪，而不是看 happy path 跑通。跑通只证明「这条路没崩」，不证明「边界正确」。</li>
+<li><strong>三类 AI 产出分别怎么判断、怎么验证</strong>：</li>
+</ul>
+<table><thead><tr><th>AI 产出</th><th>容易「能跑但不对」在哪</th><th>怎么判断（对照什么）</th><th>怎么验证（怎么证伪）</th></tr></thead><tbody>
+<tr><td>AI 出的 plan</td><td>拆任务时理解错需求、漏边界条件、改动范围越界</td><td>对照 spec 的验收标准与系统边界，重点审三件事：需求理解对不对、边界条件漏没漏、改动越没越界（见 §1）</td><td>人审过才进编码；审完后用对应用例覆盖这些边界，确认 plan 里标的测试点真的落地</td></tr>
+<tr><td>AI 起草的代码</td><td>能编译能跑，但隐藏分支没处理、取舍讲不清</td><td>逐行读 diff，能逐行讲清为什么这么写、能口头讲 2 分钟讲清取舍；讲不清就拆开重写或自己写（见 §1）</td><td>单测 + 架构扫描 + CI 全绿；再用变异测试确认「改坏了测试能失败」（见 §4、§5）</td></tr>
+<tr><td>AI 生成的测试用例</td><td>最容易写「只断言不崩溃 / 只断言非空 / 只调用不校验」的永远为真断言，覆盖率好看但抓不到回归；只覆盖 happy path（见 §3.1、§4）</td><td>逐条审断言是否符合真实业务语义、会不会永远为真，而非只看用例数量和覆盖率</td><td>变异测试故意注入小 bug，测试不失败就说明那条断言没检查到点子上，补强后再跑（见 §4）</td></tr>
+</tbody></table>
+<ul>
+<li><strong>面试讲法</strong>：给一个具体例子讲完整条链——「AI 按接口契约生成了一批用例草稿，跑起来全绿、覆盖率也好看，但审断言时发现不少只判非空、不校验业务值；我用变异测试把比较符和关键调用改坏，这批用例没拦住，就把断言补强到能抓回归再合入」。这样讲的是判断力和验证手段，不是工具使用。</li>
+</ul>
+<p><strong>面试一句话</strong>：「AI 工程化的难点不在生成，在验收——spec 定清验收标准、plan 人审、代码逐条回改到能讲清，AI 产出和人工产出过同一套门禁；AI 最容易写永远为真的断言，所以用变异测试筛掉注水用例，再用领域模型与概念完整性约束产出，把人的注意力留在边界判断和质量裁决上。」</p>
+<hr>
+<h2 id="eng-s8">相关</h2>
 <ul>
 <li>简历条目速查：<a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a></li>
 </ul></section>

@@ -283,7 +283,7 @@ final class CustomTarget: NSObject {
 
 ### 4.1 Web Token 管理 SDK：两级 Token、并发合并与失效重放
 
-**定位**：独立的 WebView Token 注入 SDK，作为 Hybrid 容器的 Token 注入实现——自定义 `WKURLSchemeHandler` 拦截 http/https 请求，注入 `Authorization` 头 / `access_token` Cookie；Token 失效时触发 SSO 刷新并重放被阻断的请求。
+**定位**：独立的 WebView Token 注入 SDK，作为 Hybrid 容器的 Token 注入实现——自定义 `WKURLSchemeHandler` 拦截 http/https 请求，注入 `Authorization` 头 / 登录态 Cookie；Token 失效时触发 SSO 刷新并重放被阻断的请求。
 
 **两级 Token**：
 
@@ -301,9 +301,9 @@ final class CustomTarget: NSObject {
 **请求注入**：
 
 - 按扩展名分流：js / css / svg / gif / jpg / png 等静态资源直接透传，只拦截 Ajax；
-- 从 `WKHTTPCookieStore` 取全部 Cookie，按 name 去重，替换旧的 `access_token`；
+- 从 `WKHTTPCookieStore` 取全部 Cookie，按 name 去重，替换旧的登录态 Cookie；
 - 需要登录的请求：`needBearer` 为真时写 `Authorization: Bearer <token>`，否则写裸 Token；Cookie 与 Authorization 同时合并；
-- Token 模型从 `accessTokenCookieOptions` 解析 domain / path / secure / expires 生成 Cookie；主 / 子 Token 的 domain / path 来源不同。
+- Token 模型按配置的 domain / path / secure / expires 生成 Cookie；主 / 子 Token 的 domain / path 来源不同。
 
 **失效判定与 SSO 闭环**：
 
