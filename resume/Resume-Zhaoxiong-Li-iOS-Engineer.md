@@ -6,7 +6,7 @@
 
 +86 150 1413 4223 ｜ 164508906@qq.com ｜ Shenzhen, China ｜ [GitHub](https://github.com/bearoops)
 
-> 12 years in mobile development; over the last three, led the Hybrid front-end architecture and a financial-grade iOS SDK library at Bank of China (Hong Kong) — delivered eight SDKs from scratch (including a shared base SDK) covering the bank's app portfolio, and independently built the Bank of China Life SwiftUI app (authentication, design system, network layer). Well-versed in financial compliance (anti-screenshot / anti-recording, end-to-end API encryption and decryption, certificate validation and key exchange). Independently developed and open-sourced BearTools (foundation utility library), BearHttpServer, a streaming AI chat demo, FFmpegKit (audio/video bridge), and OpenGLKit (dual-backend rendering samples).
+> 12 years in mobile development; over the last three, led the Hybrid front-end architecture and a financial-grade iOS SDK library at Bank of China (Hong Kong) — delivered eight SDKs from scratch (including a shared base SDK) covering the bank's app portfolio, and independently built the Bank of China Life SwiftUI app (authentication, network layer). Well-versed in financial compliance (anti-screenshot / anti-recording, end-to-end API encryption and decryption, certificate validation and key exchange). Independently developed and open-sourced BearTools (foundation utility library), BearHttpServer, a streaming AI chat demo, FFmpegKit (audio/video bridge), and OpenGLKit (dual-backend rendering samples).
 
 ## Technical Skills
 
@@ -44,7 +44,6 @@
 - Implemented **25+ JSBridge capabilities** (app info, logout, font scaling, localization, permissions, contacts, offline-package metadata, PDF opening, native navigation, sharing, dialogs, MFA, file upload, logging) with whitelist-based authorization and parameter validation; passed the security review.
 - Contributed to a financial-app security audit, breaking issues down by binary, resources, configuration, network and permissions; removed debug frameworks and test endpoints from Release, built a certificate-pinning inventory with expiry monitoring, tightened entitlements / Keychain groups to least privilege, evaluated anti-debugging / hardening options, and added pre-release residue scanning gates.
 - Secured offline-bundle downloads in a native-only path: RSA-OAEP key exchange, double AES-CTR decryption and RSA signature verification before extraction. This path does not go through JSBridge.
-- Established the SwiftUI design system and shared components — unified dialogs and global loading — reused by subsequent business pages.
 - Integrated push registration and badge sync (`setBadgeCount` on iOS 17+, `applicationIconBadgeNumber` below); notification taps routed to the matching H5 notice-center page by payload, queued until login when needed, and forwarded to the page through the bridge.
 - Added Universal Links with per-environment Associated Domains and AASA verification; SwiftUI `.onOpenURL` routes into a single handler that queues cold-start URLs until the main screen is ready, parses params from JSON or query, and dispatches to SSO, registration or home refresh.
 

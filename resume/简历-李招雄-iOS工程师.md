@@ -8,7 +8,7 @@
 
 关键词：AI 客户端流式可靠性（SSE / 断流重试 / 断点续传）· 金融安全合规（全链路加密 / 证书 / 防截屏）· 客户端架构与从 0 到 1 · Appium 自动化测试搭建与测试脚本 · spec → plan → code 与变异测试 · Flutter / Swift / SwiftUI · 开源作品集
 
-> 12 年移动端从业经历，近 3 年主导香港中银 Hybrid 前端架构与金融级 iOS SDK 组件库建设：从 0 到 1 交付 8 个 SDK（含基础 SDK），覆盖全行系统 App；独立负责中银人寿 SwiftUI App 的登录认证、设计系统与网络层；熟悉金融合规（防截屏/录屏、全链路接口加解密、证书与密钥交换）。业余独立开发并开源 BearTools 基础工具库、BearHttpServer、流式 AI 对话 Demo、FFmpegKit 音视频桥接库与 OpenGLKit 双后端渲染示例集。
+> 12 年移动端从业经历，近 3 年主导香港中银 Hybrid 前端架构与金融级 iOS SDK 组件库建设：从 0 到 1 交付 8 个 SDK（含基础 SDK），覆盖全行系统 App；独立负责中银人寿 SwiftUI App 的登录认证与网络层；熟悉金融合规（防截屏/录屏、全链路接口加解密、证书与密钥交换）。业余独立开发并开源 BearTools 基础工具库、BearHttpServer、流式 AI 对话 Demo、FFmpegKit 音视频桥接库与 OpenGLKit 双后端渲染示例集。
 
 ---
 
@@ -51,7 +51,6 @@
 - **Hybrid 与安全评审**：实现 **25+ JSBridge 能力**，关键不是数量而是**安全边界**——白名单限制可调用接口、参数校验转义、敏感能力单独授权，通过安全评审。
 - **安全审计整改**：参与金融 App 安全审计，按「二进制 / 资源 / 配置 / 网络 / 权限」拆解问题；Release 剥离调试框架与测试端点，证书钉扎建立清单与到期监控，entitlements / Keychain 收敛到最小权限，并评估反调试 / 加固方案，补发布前残留扫描门禁。
 - **离线包下载安全**：由 Native 侧加密管理器保障——RSA-OAEP 交换密钥、zip 双层解密 + 签名验签后才解压；这是离线包链路，不经过 JS 桥。
-- **设计系统与组件**：建立 SwiftUI 设计系统，统一弹窗与全局 Loading 被后续业务页复用。
 - **推送与角标**：接入推送注册与 `badge` 同步（iOS 17 `setBadgeCount` / 低版本 `applicationIconBadgeNumber`）；点击通知按 payload 打开 H5 通知中心，未登录时暂存、登录后补处理，并通过桥接事件通知页面刷新。
 - **通用链接**：配置多环境 Associated Domains 与 AASA 校验，SwiftUI `.onOpenURL` 统一接链接；冷启动暂存 URL、首页就绪后消费，按 `params` JSON / query 解析业务返回码，驱动 SSO 登录、注册引导或首页刷新。
 
