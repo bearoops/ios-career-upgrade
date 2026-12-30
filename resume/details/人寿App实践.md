@@ -307,24 +307,6 @@ func redactedID(_ id: String, head: Int, tail: Int) -> String {
 
 ---
 
-## 4. SwiftUI 设计系统
-
-（这是人寿 App 的 UI 架构与组件体系，与 Hybrid 桥接无关。）
-
-- 抽象 UI 与视觉规范，建立可复用组件体系；
-- 统一弹窗、全局 Loading，被后续业务页直接复用；
-- 颜色 / 字号 / 尺寸抽成 Design Token，业务视图不写魔法数字；
-- 统一多语言与全局字体缩放，Native 与 H5 的文案、字号跟随同一份配置。
-
-**详情（面试官追问时这样展开）**：
-
-- **组件怎么被业务复用**：把颜色、字号、间距、圆角抽成统一的 Design Token，组件只读 Token 不写魔法数字；统一弹窗和全局 Loading 做成单例入口（如 `Toast.show(...)`），业务页一行调用即接入，视觉改一处全量生效。
-- **SwiftUI 与 UIKit 混用怎么讲**：需要精细手势/列表控制的场景仍用 UIKit，新业务页用 SwiftUI；双向桥接用 `UIHostingController` 承载 SwiftUI 页面、`UIViewRepresentable` 包装 UIKit 组件，视觉统一靠同一套 Design Token。按「按场景选型 + 统一视觉规范」讲，不把混编说成技术债。
-- **导航怎么在 SwiftUI / UIKit 间统一**：封装一个导航工具，遍历前台场景的 window（keyWindow 优先）并递归查找可见 `UINavigationController`，包含 presented 链；早期启动时拿不到就按固定间隔重试（10 次 × 60ms）。SwiftUI 页面用 `UIHostingController` 包一层再 push，业务侧不用各自写遍历逻辑。
-
-- **Design Token 怎么分层**：语义色按用途命名而不是按色值命名；字体分别给 SwiftUI 与 UIKit 一套入口，业务只用 `.dynamicFont(...)` 这样的修饰器；尺寸常量集中管理。新增页面先选 Token，不允许直接写字面量，视觉改一处全量生效。
-- **多语言与字体缩放怎么贯通**：项目里由设计系统统一配置，Native 与 H5 共用语言 / 字号设置；文案 key、App 内切换、语言包兜底和动态字体适配见 [UI适配与性能实践.md](UI适配与性能实践.md) §1.1。
-
 ## 5. 推送、角标与点击通知到 H5
 
 ### 5.1 推送常识

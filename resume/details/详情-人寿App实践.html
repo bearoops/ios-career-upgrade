@@ -49,7 +49,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
 <details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-模块化与组件分发.html">模块化与组件分发</a><a href="详情-数据存储与弱网通信.html">数据存储与弱网通信</a><a href="详情-UI适配与性能实践.html">UI 适配与性能实践</a><a href="详情-人寿App实践.html" style="color:var(--accent);font-weight:600">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a><a href="详情-软件开发通识.html">软件开发通识</a><a href="详情-登录模块设计.html">登录模块设计</a></div></details>
-<details open><summary><a href="#doc-life">人寿 App 实践</a></summary><div class="toc-group"><a href="#life-s1">1. 人寿 App 网络层</a><a href="#life-s2">2. 登录认证与 SSO</a><a class="sub" href="#life-s2-1">2.1 表单校验方案：轻量 schema</a><a class="sub" href="#life-s2-2">2.2 生物识别：本地授权与 FIDO 闭环</a><a class="sub" href="#life-s2-3">2.3 MFA：多因素认证与风险联动</a><a href="#life-s3">3. 掩码输入控件与脱敏标识符</a><a href="#life-s4">4. SwiftUI 设计系统</a><a href="#life-s5">5. 推送、角标与点击通知到 H5</a><a href="#life-s6">6. 通用链接</a><a class="sub" href="#life-s6-1">6.1 通用链接常识</a><a class="sub" href="#life-s6-2">6.2 项目里的实现</a></div></details>
+<details open><summary><a href="#doc-life">人寿 App 实践</a></summary><div class="toc-group"><a href="#life-s1">1. 人寿 App 网络层</a><a href="#life-s2">2. 登录认证与 SSO</a><a class="sub" href="#life-s2-1">2.1 表单校验方案：轻量 schema</a><a class="sub" href="#life-s2-2">2.2 生物识别：本地授权与 FIDO 闭环</a><a class="sub" href="#life-s2-3">2.3 MFA：多因素认证与风险联动</a><a href="#life-s3">3. 掩码输入控件与脱敏标识符</a><a href="#life-s5">5. 推送、角标与点击通知到 H5</a><a href="#life-s6">6. 通用链接</a><a class="sub" href="#life-s6-1">6.1 通用链接常识</a><a class="sub" href="#life-s6-2">6.2 项目里的实现</a></div></details>
 </aside>
 <main>
 <section class="doc" id="doc-life"><h1>人寿 App 实践</h1><blockquote><p>本页从「iOS 架构与工程实践」中拆出人寿 App 相关实现，按网络层 → 登录 → UI → 推送 → 通用链接组织。内容已脱敏；通用架构主题见 <a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a>。</p></blockquote>
@@ -307,25 +307,6 @@ func redactedID(_ id: String, head: Int, tail: Int) -&gt; String {
 </ol>
 <p><strong>面试怎么答</strong>：「掩码输入控件用输入掩码把格式约束前移到输入时，典型写法是给掩码属性设 <code>000-00-0000</code> 或 <code>XXX-XX-XXXX</code>；脱敏 ID 是 API 侧的展示数据，可能是令牌串，也可能是保留头尾的星号串。前者解决格式合规，后者解决暴露面——一个是输入侧，一个是输出侧，不能混着讲。」</p>
 <hr>
-<h2 id="life-s4">4. SwiftUI 设计系统</h2>
-<p>（这是人寿 App 的 UI 架构与组件体系，与 Hybrid 桥接无关。）</p>
-<ul>
-<li>抽象 UI 与视觉规范，建立可复用组件体系；</li>
-<li>统一弹窗、全局 Loading，被后续业务页直接复用；</li>
-<li>颜色 / 字号 / 尺寸抽成 Design Token，业务视图不写魔法数字；</li>
-<li>统一多语言与全局字体缩放，Native 与 H5 的文案、字号跟随同一份配置。</li>
-</ul>
-<p><strong>详情（面试官追问时这样展开）</strong>：</p>
-<ul>
-<li><strong>组件怎么被业务复用</strong>：把颜色、字号、间距、圆角抽成统一的 Design Token，组件只读 Token 不写魔法数字；统一弹窗和全局 Loading 做成单例入口（如 <code>Toast.show(...)</code>），业务页一行调用即接入，视觉改一处全量生效。</li>
-<li><strong>SwiftUI 与 UIKit 混用怎么讲</strong>：需要精细手势/列表控制的场景仍用 UIKit，新业务页用 SwiftUI；双向桥接用 <code>UIHostingController</code> 承载 SwiftUI 页面、<code>UIViewRepresentable</code> 包装 UIKit 组件，视觉统一靠同一套 Design Token。按「按场景选型 + 统一视觉规范」讲，不把混编说成技术债。</li>
-<li><strong>导航怎么在 SwiftUI / UIKit 间统一</strong>：封装一个导航工具，遍历前台场景的 window（keyWindow 优先）并递归查找可见 <code>UINavigationController</code>，包含 presented 链；早期启动时拿不到就按固定间隔重试（10 次 × 60ms）。SwiftUI 页面用 <code>UIHostingController</code> 包一层再 push，业务侧不用各自写遍历逻辑。</li>
-</ul>
-<hr>
-<ul>
-<li><strong>Design Token 怎么分层</strong>：语义色按用途命名而不是按色值命名；字体分别给 SwiftUI 与 UIKit 一套入口，业务只用 <code>.dynamicFont(...)</code> 这样的修饰器；尺寸常量集中管理。新增页面先选 Token，不允许直接写字面量，视觉改一处全量生效。</li>
-<li><strong>多语言与字体缩放怎么贯通</strong>：项目里由设计系统统一配置，Native 与 H5 共用语言 / 字号设置；文案 key、App 内切换、语言包兜底和动态字体适配见 <a href="详情-UI适配与性能实践.html#ui-s1-1">UI适配与性能实践.md</a> §1.1。</li>
-</ul>
 <h2 id="life-s5">5. 推送、角标与点击通知到 H5</h2>
 <h3 id="life-s5-1">5.1 推送常识</h3>
 <p><strong>是什么</strong>：远程推送走苹果的 APNs（Apple Push Notification service）。App 不直接连 APNs，系统替设备维持一条长连接；业务服务端把请求发给 APNs，APNs 按 device token 下发到设备。所以推送依赖「服务端 → APNs → 设备」这条链路，不是 App 自己轮询。</p>
