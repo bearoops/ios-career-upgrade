@@ -227,7 +227,7 @@ print("caller after Task")   // 通常先打印
 
 ---
 
-## 4. 网络与数据：URLSession / NWListener / HTTP/1.1 / CoreData
+## 4. 网络层设计
 - **URLSession**：系统网络栈，适合常规 HTTPS 请求，复用代理与证书策略；
 - **Network.framework / NWListener**：更细的连接控制与 TLS 配置，适合自己实现协议的服务端场景；
 - **HTTP/1.1 实现**：[BearHttpServer](../../../BearHttpServer/) 从零实现——keep-alive、Content-Length、chunked 编解码、`Expect: 100-continue`、HEAD 无 body；
