@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>软件开发通识 · 详情速查</title>
+<style>
+:root{--ink:#1a1a1a;--ink2:#4a4a4a;--line:#e3e3e3;--brand:#0d4a7a;--accent:#0f7a6f;--bg:#fff;--chip:#f4f6f8;--side:#f7f9fb;}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.65;background:#eef1f4}
+.layout{display:flex;max-width:1400px;margin:18px auto;background:var(--bg);border-radius:8px;box-shadow:0 2px 18px rgba(0,0,0,.08);overflow:hidden}
+aside{width:300px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:18px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h2{font-size:14px;margin:0 0 10px;color:var(--brand)}
+aside .back{display:block;margin-bottom:12px;font-size:12px;color:var(--accent)}
+aside input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:12px;margin-bottom:12px}
+details{margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;font-size:12.5px;color:#102f46}
+.toc-group{display:flex;flex-direction:column;margin-top:5px;padding-left:8px;border-left:2px solid #dce7ee}
+aside a{display:block;padding:2px 0;color:#34576d;text-decoration:none;font-size:12px}
+aside a.sub{padding-left:12px;color:#5a7180;font-size:11.5px}
+aside a:hover{color:var(--accent);text-decoration:underline}
+main{padding:28px 36px 60px;min-width:0;flex:1}
+main>section{margin-bottom:52px;border-top:2px solid var(--brand);padding-top:10px}
+main h1{font-size:20px;color:var(--brand);margin:6px 0 16px}
+main h2{font-size:16px;margin:26px 0 8px;padding-left:9px;border-left:4px solid var(--accent);color:#102f46;scroll-margin-top:12px}
+main h3{font-size:14px;margin:20px 0 6px;color:#17435f;scroll-margin-top:12px}
+main h4{font-size:13px;margin:16px 0 5px;color:#17435f}
+p{margin:6px 0}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11.8px;background:var(--chip);padding:1px 4px;border-radius:3px;color:#17435f}
+pre{background:#0f1e2a;color:#dbe7ef;padding:12px 14px;border-radius:8px;overflow:auto;font-size:11.8px;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+pre.mermaid{background:var(--chip);color:#34576d;border:1px dashed #b9c9d6;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:12.3px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--chip);color:#102f46}
+blockquote{margin:10px 0;padding:8px 12px;background:#f5faf9;border-left:3px solid var(--accent);color:#334}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9}
+a:hover{color:var(--accent)}
+@media print{body{background:#fff}.layout{display:block;box-shadow:none;margin:0}aside{display:none}main{padding:0}pre.mermaid{display:none}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+<h2>软件开发通识</h2>
+<a class="back" href="../详情速查.html">← 详情速查总目录</a>
+<a class="back" href="../简历-李招雄-iOS工程师.html">← 返回中文简历</a>
+<a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
+<input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
+<details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a><a href="详情-软件开发通识.html" style="color:var(--accent);font-weight:600">软件开发通识</a></div></details>
+<details open><summary><a href="#doc-general">软件开发通识</a></summary><div class="toc-group"><a class="" href="#general-s1">1. 两个概念先分清：DIP 是原则，DI 是手法</a><a class="sub" href="#general-s1-1">1.1 依赖倒置原则（DIP, Dependency Inversion Principle）</a><a class="sub" href="#general-s1-2">1.2 依赖注入（DI, Dependency Injection）</a><a class="sub" href="#general-s1-3">1.3 与控制反转（IoC）的关系</a><a class="" href="#general-s2">2. 为什么需要：不这么做会痛在哪里</a><a class="" href="#general-s3">3. 依赖注入的四种常见方式</a><a class="" href="#general-s4">4. 依赖倒置怎么落地：三个关键动作</a><a class="" href="#general-s5">5. 常见误区与相邻概念</a><a class="" href="#general-s6">6. 面试怎么讲</a><a class="sub" href="#general-s6-1">高频追问</a><a class="" href="#general-s7">7. 与简历条目的对应（已脱敏）</a><a class="" href="#general-s8">8. 相关</a></div></details>
+</aside>
+<main>
+<section class="doc" id="doc-general"><h1>软件开发通识：依赖注入与依赖倒置</h1>
+<blockquote><p>说明：本文件是<strong>通用软件设计通识</strong>，补齐「依赖注入（DI）」与「依赖倒置原则（DIP）」的定义、关系与落地方式，供面试讲述与追问展开。已脱敏——不含公司 / 客户名称、内部仓库名、内部文档路径与真实业务接口；示例均为通用伪代码，项目佐证仅引用本人公开开源项目与已有脱敏详情。<br>配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用；项目落地见 <a href="详情-组件库与SDK.html#components-s5-7">组件库与 SDK §5.7</a> 协议注入 与 <a href="详情-iOS架构与工程实践.html#arch-s1">iOS 架构与工程实践 §1</a> 协议化 TDD。</p></blockquote>
+<hr>
+<h2 id="general-s1">1. 两个概念先分清：DIP 是原则，DI 是手法</h2>
+<p>面试里这两个词常被混用，但问的不是同一件事：<strong>DIP 决定「该依赖谁」，DI 决定「依赖从哪来」</strong>。</p>
+<h3 id="general-s1-1">1.1 依赖倒置原则（DIP, Dependency Inversion Principle）</h3>
+<p>SOLID 中的 <code>D</code>，有两条表述：</p>
+<ol><li><strong>高层模块不应依赖低层模块，二者都应依赖抽象</strong>；</li><li><strong>抽象不应依赖细节，细节应依赖抽象</strong>。</li></ol>
+<p>「倒置」指的是<strong>依赖方向的反转</strong>：传统分层里高层（业务）直接调用低层（网络 / 存储 / 日志），于是高层编译与测试都被低层绑定；应用 DIP 后，由高层（或共同底座）定义抽象协议，低层实现这个协议，依赖箭头从「具体低层」指向「抽象契约」，高层只认契约。</p>
+<h3 id="general-s1-2">1.2 依赖注入（DI, Dependency Injection）</h3>
+<p><strong>对象不自己创建或查找依赖，而是由外部把依赖实例传给它</strong>。例如 <code>SyncService</code> 不在内部写 <code>NetworkClient()</code>，而是由调用方通过 <code>init(network:)</code> 把实现传进来。</p>
+<p>DI 关心的是<strong>依赖的获得方式</strong>：构造时传入、属性设置、方法参数传入，或由装配层 / 容器统一注入。它本身不强制要求传进来的是抽象——传具体类也是 DI，但没有实现依赖倒置。</p>
+<h3 id="general-s1-3">1.3 与控制反转（IoC）的关系</h3>
+<table><thead><tr><th>概念</th><th>层次</th><th>回答的问题</th><th>例子</th></tr></thead><tbody><tr><td><strong>IoC</strong>（控制反转）</td><td>总称 / 思想</td><td>「谁掌握创建与调用的控制权」</td><td>框架回调、事件驱动、容器装配，都是把控制权从业务代码交出去</td></tr><tr><td><strong>DIP</strong>（依赖倒置原则）</td><td>设计原则</td><td>「依赖方向应该指向谁」</td><td>高层与低层都依赖抽象协议</td></tr><tr><td><strong>DI</strong>（依赖注入）</td><td>实现手法</td><td>「依赖实例怎么送到对象手里」</td><td>构造器注入、属性注入、容器注入</td></tr></tbody></table>
+<p>三者关系：<strong>DI 是 IoC 的一种具体形式，也是落实 DIP 最常用的手段</strong>；但 DI ≠ DIP（注入具体类就没有倒置），DIP 也可以用别的方式落实（如接口适配、插件化）。</p>
+<hr>
+<h2 id="general-s2">2. 为什么需要：不这么做会痛在哪里</h2>
+<table><thead><tr><th>痛点</th><th>没有 DI/DIP 时</th><th>有 DI/DIP 后</th></tr></thead><tbody><tr><td>单元测试</td><td>业务类内部 <code>init</code> 真实网络/数据库，测试要起真实依赖，慢且不稳定</td><td>注入 Fake / Mock 协议实现，确定性构造成功、失败、超时、断流</td></tr><tr><td>实现替换</td><td>换日志、换存储、换网络栈要改所有调用点</td><td>只换注入的实现，业务代码不动</td></tr><tr><td>模块复用</td><td>底座直接 import 上层/宿主实现，依赖成环、无法独立发布</td><td>底座只认协议，依赖单向，多业务线各注入各的实现</td></tr><tr><td>可选能力</td><td>强绑全部实现，缺一个依赖就编译不过</td><td>注入点是可选的，不注入时降级不启用</td></tr><tr><td>职责边界</td><td>业务类既管流程又管依赖创建</td><td>装配集中在启动 / 组合根，业务类只管流程</td></tr></tbody></table>
+<hr>
+<h2 id="general-s3">3. 依赖注入的四种常见方式</h2>
+<table><thead><tr><th>方式</th><th>怎么传</th><th>适用场景</th><th>代价</th></tr></thead><tbody><tr><td><strong>构造器注入</strong></td><td><code>init(dependency:)</code></td><td>必需依赖，构造后不可变，最推荐</td><td>参数多时构造器变长</td></tr><tr><td><strong>属性注入</strong></td><td><code>var dependency: Protocol?</code></td><td>可选能力、启动后统一装配的注入点</td><td>存在「用到时尚未注入」的时序约束</td></tr><tr><td><strong>方法 / 参数注入</strong></td><td><code>func run(using:)</code></td><td>只对某次调用生效、作用域局部</td><td>每个调用点都要传</td></tr><tr><td><strong>容器 / 工厂装配</strong></td><td>由 Composition Root 或 DI 容器解析</td><td>依赖图大、生命周期统一管理</td><td>引入框架或集中配置，隐藏依赖链</td></tr></tbody></table>
+<p>Swift 示例（通用伪代码，构造器注入 + DIP）：</p>
+<pre><code>// 抽象由使用方定义，不依赖任何具体实现
+protocol LogSink { func log(_ message: String) }
+
+// 高层模块只认协议；依赖由外部传入
+final class SyncService {
+    private let logSink: LogSink
+    init(logSink: LogSink) { self.logSink = logSink }
+    func sync() { logSink.log("sync started") }
+}
+
+// 低层实现协议
+final class ConsoleLogSink: LogSink {
+    func log(_ message: String) { print(message) }
+}
+
+// 装配层决定用哪个实现
+let service = SyncService(logSink: ConsoleLogSink())</code></pre>
+<p>属性注入（可选依赖）与测试替身：</p>
+<pre><code>final class BaseConfig {
+    static let shared = BaseConfig()
+    var logSink: LogSink?          // 注入点是协议且可选
+}
+
+// 启动时由宿主注入；单测可换成替身，底座代码不动
+BaseConfig.shared.logSink = ConsoleLogSink()
+BaseConfig.shared.logSink = MockLogSink()</code></pre>
+<hr>
+<h2 id="general-s4">4. 依赖倒置怎么落地：三个关键动作</h2>
+<ol><li><strong>抽象放在哪一侧</strong>：由使用方（高层）或双方共同依赖的底座定义协议，而不是让高层去 import 低层的具体类。这样协议随使用方的需求演进，低层负责适配。</li><li><strong>注入时机怎么定</strong>：启动阶段在组合根（Composition Root）一次性装配，运行期静态生效；若用可选属性注入，要明确「未注入时降级」还是「fail-fast」，避免出现「用到时还是 nil」。</li><li><strong>协议粒度怎么拿捏</strong>：按能力与职责切分，不把无关方法塞进一个大协议（过粗失去解耦意义），也不为每个调用拆一个协议（过细徒增样板与维护成本）。</li></ol>
+<p><strong>好处</strong>：依赖单向不循环、实现可替换、可选依赖不强绑、单测可控。 <strong>代价</strong>：多一层协议分发（读代码 / 断点要多跳一层）、要管理注入时序、协议一旦公开就是需要谨慎维护的契约。</p>
+<hr>
+<h2 id="general-s5">5. 常见误区与相邻概念</h2>
+<ul><li><strong>误区一：DI 就等于 DIP</strong>。把具体类通过构造器传进来是 DI，但高层仍依赖具体类，没有倒置；只有传入抽象协议才同时满足 DIP。</li><li><strong>误区二：Service Locator 就是 DI</strong>。<code>ServiceLocator.shared.resolve(LogSink.self)</code> 是对象<strong>主动去拉取</strong>依赖，依赖关系被藏在方法体里、编译期看不出来；DI 是对象<strong>被动接收</strong>依赖，签名即契约、依赖显式可见。</li><li><strong>误区三：所有依赖都要抽象</strong>。稳定的系统框架类型（如 <code>URLSession</code>、<code>Data</code>）不必为了抽象而抽象；需要替换、需要替身测试、或跨模块解耦时才引入协议。</li><li><strong>误区四：注入容器越重越好</strong>。中小型项目用一个组合根集中装配即可，不必上重型 DI 框架。</li><li><strong>相邻概念</strong>：面向接口编程（编程到抽象，是 DIP 的表达）、协议化 TDD（先定协议再用测试替身注入驱动开发）、装饰器模式（如 <code>RetryingClient(inner: RealClient())</code>，本身就是 DI 的典型用法）。</li></ul>
+<hr>
+<h2 id="general-s6">6. 面试怎么讲</h2>
+<p><strong>一句话答案</strong>：「DIP 是设计原则，讲依赖方向——高层和低层都依赖抽象，细节依赖抽象；DI 是实现手法，讲依赖怎么来——对象自己不创建依赖，由外部注入。两者通常一起用：用协议倒置依赖方向，在启动或构造时把实现注入进来，这样依赖单向、实现可替换、单测可以注入替身；代价是多一层间接和注入时机的约束。」</p>
+<h3 id="general-s6-1">高频追问</h3>
+<ul><li><strong>Q：依赖倒置「倒置」的是什么？</strong> A：依赖方向。原本高层直接依赖低层实现，倒置后高层与低层都指向抽象，实现细节反过来依赖抽象契约。</li><li><strong>Q：DI 和 IoC 什么关系？</strong> A：IoC 是「控制权交出去」的总称，DI 是其中「依赖由外部传入」的一种实现；框架回调也是 IoC，但不是 DI。</li><li><strong>Q：构造器注入和属性注入怎么选？</strong> A：必需依赖、希望不可变用构造器注入；可选能力、启动后统一装配用属性注入，但要明确未注入时的降级或 fail-fast。</li><li><strong>Q：怎么避免注入把初始化顺序搞乱？</strong> A：集中在组合根一次性装配，运行期静态生效；可选注入点约定降级策略，不在使用时临时到处拉取。</li><li><strong>Q：注入会不会让代码更难读？</strong> A：会多一层间接，但换来了可测与可替换；配合清晰的协议命名与集中装配，成本可控。</li></ul>
+<hr>
+<h2 id="general-s7">7. 与简历条目的对应（已脱敏）</h2>
+<table><thead><tr><th>通用概念</th><th>简历里的落地位置</th></tr></thead><tbody><tr><td>DIP + 属性注入 / 可选依赖</td><td><a href="详情-组件库与SDK.html#components-s5-7">组件库与 SDK §5.7</a> 协议注入：底座只定义协议与注入点，宿主启动时一次性注入实现，依赖单向不循环</td></tr><tr><td>DI + 协议化 TDD</td><td><a href="详情-iOS架构与工程实践.html#arch-s1">iOS 架构与工程实践 §1</a> 协议化 TDD：把 SSE 客户端抽象成 <code>SseChatClient</code>，重试装饰器 <code>RetryingSseClient(inner: ...)</code> 注入各种 Mock 客户端做确定性测试</td></tr><tr><td>DI + 装饰器</td><td>开源项目 <a href="../../../demo-flutter">demo-flutter</a>：<code>RetryingSseClient</code> 包装真实或假实现，不联网覆盖重试、限流、认证失败与断流</td></tr></tbody></table>
+<blockquote><p>以上项目佐证只引用公开开源项目与仓库内已脱敏详情，可直接打开代码核对。</p></blockquote>
+<hr>
+<h2 id="general-s8">8. 相关</h2>
+<ul><li><a href="详情-组件库与SDK.html#components-s5-7">组件库与 SDK §5.7</a> 协议注入</li><li><a href="详情-iOS架构与工程实践.html#arch-s1">iOS 架构与工程实践 §1</a> 协议化 TDD</li><li><a href="详情-项目难点与解法.html#difficulty-s3">项目难点与解法 §3</a> 多个 SDK 共用基础库的依赖治理与稳定性</li><li><a href="../详情速查.html">详情速查总目录</a></li></ul></section>
+</main>
+</div>
+</body>
+</html>
