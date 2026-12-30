@@ -227,23 +227,78 @@ print("caller after Task")   // 通常先打印
 
 ---
 
-## 4. 网络层架构
+## 4. 网络层设计
 
-**分层选型**：业务 API 入口（`APIService` + `BaseAPIRepo / Request / Response`，统一错误码与提示映射）→ 传输实现（`URLSession` 系统栈，或 `Network.framework` 精细控制）→ 自研协议栈（[BearHttpServer](../../../BearHttpServer/)，本地 / 局域网服务端场景）。数据持久化与多线程不在本章展开，见 [数据存储与弱网通信.md](数据存储与弱网通信.md) §1。
+> 定位：iOS 客户端网络层的设计与取舍——把「发起请求」到「交给业务」之间的鉴权、安全、重试、缓存与错误归一收敛到一处，业务只认抽象接口。项目落地见 [人寿 App 实践](人寿App实践.md) §1、[组件库与 SDK](组件库与SDK.md) §3。
 
-- **URLSession**：系统网络栈，适合常规 HTTPS 请求，复用代理与证书策略；
-- **Network.framework / NWListener**：更细的连接控制与 TLS 配置，适合自己实现协议的服务端场景；
-- **HTTP/1.1 实现**：[BearHttpServer](../../../BearHttpServer/) 从零实现——keep-alive、Content-Length、chunked 编解码、`Expect: 100-continue`、HEAD 无 body；
+### 4.1 分层与职责
 
-**面试一句话**：见 [人寿App实践.md](人寿App实践.md) §1。
+| 层 | 职责 | 设计要点 |
+| --- | --- | --- |
+| **调用方** | ViewModel / Repo | 只声明「要什么数据」，不拼 URL、不接触 token 与加密细节 |
+| **API 门面** | `APIService` 统一入口 | 组装请求、调度传输、收敛结果；新增接口只增 Request / Response 定义 |
+| **契约层** | Request / Response | 请求参数与返回模型分离；统一错误码与提示映射，避免每个页面散落 `if (code == ...)` |
+| **传输层** | `URLSession` / `Network.framework` | 常规 HTTPS 复用系统网络栈与连接复用；需要精细控制连接、自定义协议或本地服务时用 `NWConnection` / `NWListener` |
+| **横切能力** | 鉴权 / 安全 / 重试 / 缓存 / 日志 | 以拦截器或装饰器挂接在门面与传输之间，业务请求不重复实现 |
 
-**详情（面试官追问时这样展开）**：
+### 4.2 关键抽象（Swift 脱敏伪代码）
 
-- **keep-alive 怎么维持**：HTTP/1.1 默认复用 TCP 连接，响应必须给出确切的 `Content-Length` 或用 chunked 分帧，客户端才能知道一条消息在哪里结束、下一条从哪里开始；空闲超过阈值主动关闭，避免连接表被占满。
-- **chunked 编解码怎么实现**：发送端把 body 切成块，每块是「十六进制长度 + CRLF + 数据 + CRLF」，用 `0\r\n\r\n` 收尾；接收端用状态机解析长度和数据，边读边吐给上层，关掉 chunked 后校验 trailer 是否完整，防止畸形输入导致死等。
-- **`Expect: 100-continue` 解决什么**：大 body 上传前先发一个只带 header 的请求，服务端回 100 再发正文；服务端若因鉴权/容量直接拒绝就不用传大文件，节省带宽。
-- **HTTP/1.0 与 HEAD 怎么处理**：HTTP/1.0 不支持 chunked，流式响应先收集成 `Data` 再用 `Content-Length` 一次发出；HEAD 与 1xx/204/304 按「只给元信息、不给 body」处理，不消费 `bodyStream`、不发任何块。实现见 [BearHttpServer/docs/streaming.md](../../../BearHttpServer/docs/streaming.md)「响应侧：边产边发」。
-- **响应头 CR/LF 注入怎么防**：在头字段写入和序列化两处都过滤换行符，避免通过 header 值注入伪造响应/拆分报文；`Content-Length` 与 `Transfer-Encoding` 并存直接 400，防请求走私。见 [comparison-and-roadmap.md](../../../BearHttpServer/docs/comparison-and-roadmap.md) 第 3 节。
+```swift
+protocol APIRequest {
+    associatedtype Response: Decodable
+    var path: String { get }
+    var method: HTTPMethod { get }
+    var body: Encodable? { get }
+    var retryPolicy: RetryPolicy { get }
+}
+
+protocol Transport {
+    func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse)
+}
+
+protocol AuthProvider {
+    func accessToken() async throws -> String
+    func refresh() async throws -> String      // 并发刷新合并为一次
+}
+
+protocol ErrorMapping {
+    func map(_ error: Error, response: HTTPURLResponse?) -> AppError
+}
+```
+
+`APIService` 只依赖 `Transport`、`AuthProvider`、`ErrorMapping` 协议；单测注入假传输与假鉴权，即可不发真实网络请求覆盖成功、超时、401、5xx 与断流（见 [软件开发通识](软件开发通识.md) §4 依赖倒置与 DI）。
+
+### 4.3 请求生命周期
+
+1. **组装**：Request 定义路径、方法、参数与重试策略，门面统一序列化与公共头；
+2. **鉴权与安全**：从 `AuthProvider` 取令牌注入请求；敏感请求按全链路加密策略处理，明文不进日志与缓存；
+3. **传输**：交给 `Transport` 执行，受超时与取消信号约束（协作式取消，页面销毁即取消在途请求）；
+4. **解码与归一**：响应解码为 Response；失败经 `ErrorMapping` 归一为统一的 `AppError`（网络 / 认证 / 限流 / 服务端 / 业务）；
+5. **恢复或抛出**：按 `RetryPolicy` 决定重试、刷新令牌后重放，还是直接交给上层提示。
+
+### 4.4 可靠性与性能取舍
+
+- **按错误类型分流重试**：网络超时 / 429 / 5xx 可重试并加指数退避 + jitter；401 触发令牌刷新并**重放被阻断请求**；400 / 401（刷新后仍失败）/ 内容审核类直接失败，不盲目重试。
+- **并发刷新合并**：同 clientId 下多个请求同时 401 只触发一次刷新，避免令牌互相失效；Hybrid 场景的 Web Token 管理同理，见 [Hybrid 与网络层](Hybrid与网络层.md) §4.1。
+- **缓存与首屏**：读接口可按策略先返回本地快照，再由网络结果校正，避免冷启动白屏；写接口不做响应缓存，避免脏读。
+- **连接与取消**：复用 `URLSession` 连接池；长连接与流式请求保留取消句柄，配合后台快照与冷启动恢复，不让在途任务在页面销毁后继续回调。
+
+### 4.5 安全边界与可观测性
+
+- **全链路与证书**：敏感接口覆盖请求 / 响应加解密、证书校验与密钥交换；证书钉扎需建清单与到期监控（详见 [组件库与 SDK](组件库与SDK.md) §3）。
+- **头与参数卫生**：头字段写入前过滤 CR/LF，避免头注入与请求走私；令牌、密码、验证码等敏感值不进可回放日志，日志按字段脱敏。
+- **可观测性**：统一记录请求耗时、错误分类与重试次数，用于定位弱网与服务端波动；不把原始业务数据带上报。
+
+### 4.6 面试怎么讲
+
+**面试一句话**：「网络层设计的核心是把鉴权、加密、重试、缓存和错误映射收敛到统一入口，业务只依赖 Request / Response 契约与抽象传输层；可靠性上按错误类型分流重试、并发 401 合并刷新一次并重放被阻断请求；安全上证书校验与敏感字段脱敏由横切层统一守住，传输层协议可替换，单测注入假实现就能确定性覆盖异常路径。」
+
+### 高频追问
+
+- **Q：URLSession 和 Network.framework 怎么选？** A：常规 HTTPS 业务优先 `URLSession`，连接池、缓存与系统策略开箱即用；需要精细控制连接状态、自定义协议或做本地服务端时才用 `Network.framework`。
+- **Q：多个请求同时 401 怎么处理？** A：按 clientId 合并成一次令牌刷新，成功后统一重放；避免并发刷新让旧令牌与新令牌互相失效。
+- **Q：哪些错误不能重试？** A：参数错误、鉴权失败（刷新后仍失败）、内容审核拒绝等确定性失败；重试只给网络超时、限流与 5xx，且要带退避与上限。
+- **Q：网络层怎么测？** A：把传输、鉴权与错误映射都做成协议，单测注入假传输构造成功 / 超时 / 401 / 5xx，不联网也能确定性验证重试与重放逻辑。
 
 
 
