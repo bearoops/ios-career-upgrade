@@ -227,11 +227,13 @@ print("caller after Task")   // 通常先打印
 
 ---
 
-## 4. 网络层设计
+## 4. 网络层架构
+
+**分层选型**：业务 API 入口（`APIService` + `BaseAPIRepo / Request / Response`，统一错误码与提示映射）→ 传输实现（`URLSession` 系统栈，或 `Network.framework` 精细控制）→ 自研协议栈（[BearHttpServer](../../../BearHttpServer/)，本地 / 局域网服务端场景）。数据持久化与多线程不在本章展开，见 [数据存储与弱网通信.md](数据存储与弱网通信.md) §1。
+
 - **URLSession**：系统网络栈，适合常规 HTTPS 请求，复用代理与证书策略；
 - **Network.framework / NWListener**：更细的连接控制与 TLS 配置，适合自己实现协议的服务端场景；
 - **HTTP/1.1 实现**：[BearHttpServer](../../../BearHttpServer/) 从零实现——keep-alive、Content-Length、chunked 编解码、`Expect: 100-continue`、HEAD 无 body；
-- **SQLite / CoreData 多线程与迁移**：读写队列分离 / WAL 模式，CoreData 用 `viewContext` 主线程读 + `performBackgroundTask` 后台写，通过 `objectID` 跨上下文；轻量迁移处理加字段，复杂变更用 MappingModel。
 
 **面试一句话**：见 [人寿App实践.md](人寿App实践.md) §1。
 
