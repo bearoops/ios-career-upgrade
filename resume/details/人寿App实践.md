@@ -323,7 +323,7 @@ func redactedID(_ id: String, head: Int, tail: Int) -> String {
 - **导航怎么在 SwiftUI / UIKit 间统一**：封装一个导航工具，遍历前台场景的 window（keyWindow 优先）并递归查找可见 `UINavigationController`，包含 presented 链；早期启动时拿不到就按固定间隔重试（10 次 × 60ms）。SwiftUI 页面用 `UIHostingController` 包一层再 push，业务侧不用各自写遍历逻辑。
 
 - **Design Token 怎么分层**：语义色按用途命名而不是按色值命名；字体分别给 SwiftUI 与 UIKit 一套入口，业务只用 `.dynamicFont(...)` 这样的修饰器；尺寸常量集中管理。新增页面先选 Token，不允许直接写字面量，视觉改一处全量生效。
-- **多语言与字体缩放怎么贯通**：项目里由设计系统统一配置，Native 与 H5 共用语言 / 字号设置；文案 key、App 内切换、语言包兜底和动态字体适配见 [iOS架构与工程实践.md](iOS架构与工程实践.md) §5.1。
+- **多语言与字体缩放怎么贯通**：项目里由设计系统统一配置，Native 与 H5 共用语言 / 字号设置；文案 key、App 内切换、语言包兜底和动态字体适配见 [UI适配与性能实践.md](UI适配与性能实践.md) §1.1。
 
 ## 5. 推送、角标与点击通知到 H5
 
@@ -393,7 +393,7 @@ func redactedID(_ id: String, head: Int, tail: Int) -> String {
 - 注册失败系统不抛异常，要走 `didFailToRegisterForRemoteNotificationsWithError` 单独处理；
 - 沙盒 token 只能在开发环境用，环境搞混是「收不到推送」的高频原因。
 
-**送达语义（面试常追问）**：APNs 是尽力而为——不保证送达、不保证顺序，设备离线时同一 App 的多条通知还可能被合并。所以推送只当「提醒 + 唤醒」用，真正的业务内容不能只塞在 payload 里，客户端联网后要按 ID / 序号从服务端拉全量或增量补齐，见 [iOS架构与工程实践.md](iOS架构与工程实践.md) §9「离线与推送」。
+**送达语义（面试常追问）**：APNs 是尽力而为——不保证送达、不保证顺序，设备离线时同一 App 的多条通知还可能被合并。所以推送只当「提醒 + 唤醒」用，真正的业务内容不能只塞在 payload 里，客户端联网后要按 ID / 序号从服务端拉全量或增量补齐，见 [数据存储与弱网通信.md](数据存储与弱网通信.md) §2.2「行情 / 数据推送」。
 
 **常见坑**：
 - 角标以服务端为准，本地不做加减，避免和服务端不一致；

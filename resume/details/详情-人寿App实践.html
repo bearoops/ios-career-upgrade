@@ -48,7 +48,7 @@ a:hover{color:var(--accent)}
 <a class="back" href="../简历-李招雄-iOS工程师.html">← 返回中文简历</a>
 <a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
 <input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
-<details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html" style="color:var(--accent);font-weight:600">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a><a href="详情-软件开发通识.html">软件开发通识</a><a href="详情-登录模块设计.html">登录模块设计</a></div></details>
+<details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-模块化与组件分发.html">模块化与组件分发</a><a href="详情-数据存储与弱网通信.html">数据存储与弱网通信</a><a href="详情-UI适配与性能实践.html">UI 适配与性能实践</a><a href="详情-人寿App实践.html" style="color:var(--accent);font-weight:600">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a><a href="详情-软件开发通识.html">软件开发通识</a><a href="详情-登录模块设计.html">登录模块设计</a></div></details>
 <details open><summary><a href="#doc-life">人寿 App 实践</a></summary><div class="toc-group"><a href="#life-s1">1. 人寿 App 网络层</a><a href="#life-s2">2. 登录认证与 SSO</a><a class="sub" href="#life-s2-1">2.1 表单校验方案：轻量 schema</a><a class="sub" href="#life-s2-2">2.2 生物识别：本地授权与 FIDO 闭环</a><a class="sub" href="#life-s2-3">2.3 MFA：多因素认证与风险联动</a><a href="#life-s3">3. 掩码输入控件与脱敏标识符</a><a href="#life-s4">4. SwiftUI 设计系统</a><a href="#life-s5">5. 推送、角标与点击通知到 H5</a><a href="#life-s6">6. 通用链接</a><a class="sub" href="#life-s6-1">6.1 通用链接常识</a><a class="sub" href="#life-s6-2">6.2 项目里的实现</a></div></details>
 </aside>
 <main>
@@ -324,7 +324,7 @@ func redactedID(_ id: String, head: Int, tail: Int) -&gt; String {
 <hr>
 <ul>
 <li><strong>Design Token 怎么分层</strong>：语义色按用途命名而不是按色值命名；字体分别给 SwiftUI 与 UIKit 一套入口，业务只用 <code>.dynamicFont(...)</code> 这样的修饰器；尺寸常量集中管理。新增页面先选 Token，不允许直接写字面量，视觉改一处全量生效。</li>
-<li><strong>多语言与字体缩放怎么贯通</strong>：项目里由设计系统统一配置，Native 与 H5 共用语言 / 字号设置；文案 key、App 内切换、语言包兜底和动态字体适配见 <a href="详情-iOS架构与工程实践.html#arch-s5-1">iOS架构与工程实践.md</a> §5.1。</li>
+<li><strong>多语言与字体缩放怎么贯通</strong>：项目里由设计系统统一配置，Native 与 H5 共用语言 / 字号设置；文案 key、App 内切换、语言包兜底和动态字体适配见 <a href="详情-UI适配与性能实践.html#ui-s1-1">UI适配与性能实践.md</a> §1.1。</li>
 </ul>
 <h2 id="life-s5">5. 推送、角标与点击通知到 H5</h2>
 <h3 id="life-s5-1">5.1 推送常识</h3>
@@ -382,7 +382,7 @@ func redactedID(_ id: String, head: Int, tail: Int) -&gt; String {
 <li>注册失败系统不抛异常，要走 <code>didFailToRegisterForRemoteNotificationsWithError</code> 单独处理；</li>
 <li>沙盒 token 只能在开发环境用，环境搞混是「收不到推送」的高频原因。</li>
 </ul>
-<p><strong>送达语义（面试常追问）</strong>：APNs 是尽力而为——不保证送达、不保证顺序，设备离线时同一 App 的多条通知还可能被合并。所以推送只当「提醒 + 唤醒」用，真正的业务内容不能只塞在 payload 里，客户端联网后要按 ID / 序号从服务端拉全量或增量补齐，见 <a href="详情-iOS架构与工程实践.html#arch-s9">iOS架构与工程实践.md</a> §10「离线与推送」。</p>
+<p><strong>送达语义（面试常追问）</strong>：APNs 是尽力而为——不保证送达、不保证顺序，设备离线时同一 App 的多条通知还可能被合并。所以推送只当「提醒 + 唤醒」用，真正的业务内容不能只塞在 payload 里，客户端联网后要按 ID / 序号从服务端拉全量或增量补齐，见 <a href="详情-数据存储与弱网通信.html#data-s2-2">数据存储与弱网通信.md</a> §2.2「行情 / 数据推送」。</p>
 <p><strong>常见坑</strong>：</p>
 <ul>
 <li>角标以服务端为准，本地不做加减，避免和服务端不一致；</li>

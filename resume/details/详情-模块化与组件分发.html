@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模块化与组件分发 · 详情速查</title>
+<style>
+:root{--ink:#1a1a1a;--ink2:#4a4a4a;--line:#e3e3e3;--brand:#0d4a7a;--accent:#0f7a6f;--bg:#fff;--chip:#f4f6f8;--side:#f7f9fb;}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.65;background:#eef1f4}
+.layout{display:flex;max-width:1400px;margin:18px auto;background:var(--bg);border-radius:8px;box-shadow:0 2px 18px rgba(0,0,0,.08);overflow:hidden}
+aside{width:300px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:18px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h2{font-size:14px;margin:0 0 10px;color:var(--brand)}
+aside .back{display:block;margin-bottom:12px;font-size:12px;color:var(--accent)}
+aside input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:12px;margin-bottom:12px}
+details{margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;font-size:12.5px;color:#102f46}
+.toc-group{display:flex;flex-direction:column;margin-top:5px;padding-left:8px;border-left:2px solid #dce7ee}
+aside a{display:block;padding:2px 0;color:#34576d;text-decoration:none;font-size:12px}
+aside a.sub{padding-left:12px;color:#5a7180;font-size:11.5px}
+aside a:hover{color:var(--accent);text-decoration:underline}
+main{padding:28px 36px 60px;min-width:0;flex:1}
+main>section{margin-bottom:52px;border-top:2px solid var(--brand);padding-top:10px}
+main h1{font-size:20px;color:var(--brand);margin:6px 0 16px}
+main h2{font-size:16px;margin:26px 0 8px;padding-left:9px;border-left:4px solid var(--accent);color:#102f46;scroll-margin-top:12px}
+main h3{font-size:14px;margin:20px 0 6px;color:#17435f;scroll-margin-top:12px}
+main h4{font-size:13px;margin:16px 0 5px;color:#17435f}
+p{margin:6px 0}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11.8px;background:var(--chip);padding:1px 4px;border-radius:3px;color:#17435f}
+pre{background:#0f1e2a;color:#dbe7ef;padding:12px 14px;border-radius:8px;overflow:auto;font-size:11.8px;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+pre.mermaid{background:var(--chip);color:#34576d;border:1px dashed #b9c9d6;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:12.3px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--chip);color:#102f46}
+blockquote{margin:10px 0;padding:8px 12px;background:#f5faf9;border-left:3px solid var(--accent);color:#334}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9}
+a:hover{color:var(--accent)}
+@media print{body{background:#fff}.layout{display:block;box-shadow:none;margin:0}aside{display:none}main{padding:0}pre.mermaid{display:none}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+<h2>模块化与组件分发</h2>
+<a class="back" href="../详情速查.html">← 详情速查总目录</a>
+<a class="back" href="../简历-李招雄-iOS工程师.html">← 返回中文简历</a>
+<a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
+<input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
+<details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-模块化与组件分发.html" style="color:var(--accent);font-weight:600">模块化与组件分发</a><a href="详情-数据存储与弱网通信.html">数据存储与弱网通信</a><a href="详情-UI适配与性能实践.html">UI 适配与性能实践</a><a href="详情-人寿App实践.html">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a><a href="详情-软件开发通识.html">软件开发通识</a><a href="详情-登录模块设计.html">登录模块设计</a></div></details>
+<details open><summary><a href="#doc-mod">模块化与组件分发</a></summary><div class="toc-group"><a class="" href="#mod-s1">1. 模块化：Framework / XCFramework 打包</a><a class="sub" href="#mod-s1-1">1.1 静态库与动态库：`.a` / static framework / dynamic framework</a><a class="sub" href="#mod-s1-2">1.2 发布包防逆向：剥离局部符号</a><a class="sub" href="#mod-s1-3">1.3 二进制交付：API 稳定、打包、签名与兼容</a><a class="" href="#mod-s2">2. 依赖管理与组件分发</a><a class="sub" href="#mod-s2-1">2.1 Objective-C 库怎么用 SwiftPM 集成</a><a class="sub" href="#mod-s2-2">2.2 私有 Pod</a><a class="sub" href="#mod-s2-3">2.3 生产环境排除 Debug 专用 SDK（以 FLEX 为例）</a><a class="" href="#mod-s3">3. 相关</a></div></details>
+</aside>
+<main>
+<section class="doc" id="doc-mod"><h1>模块化与组件分发（脱敏版）</h1>
+<blockquote><p>说明：本文件从原「iOS 架构与工程实践」按主题拆出，内容已脱敏——不含公司 / 客户名称、内部仓库名、内部文档路径与真实业务接口。<br>配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 与 <a href="../详情速查.html">详情速查总目录</a> 使用。</p></blockquote>
+<hr>
+<h2 id="mod-s1">1. 模块化：Framework / XCFramework 打包</h2>
+<ul><li><strong>Framework</strong>：把代码、资源、头文件打包成可复用二进制库；</li><li><strong>XCFramework</strong>：Apple 推出的多平台/多架构统一分发格式，一个包同时支持 iOS 设备、模拟器、macOS 等，避免分别维护 <code>.framework</code>；</li><li><strong>SWIFTPM</strong>：Swift Package Manager，声明式依赖与构建，比 CocoaPods 更轻、与 Swift 生态原生集成。</li></ul>
+<p><strong>真实佐证</strong>：<a href="../../../BearHttpServer/">BearHttpServer</a> 同时提供 SwiftPM 集成与 Xcode framework 构建（CI 里两条 job：SwiftPM build/test + xcodebuild framework build），可选模块 <code>BearHttpServerRouting</code> 按需集成。</p>
+<p><strong>面试一句话</strong>：「Framework 是复用单元，XCFramework 解决多架构分发，SwiftPM 管依赖；我开源项目里同时提供 SwiftPM 与 framework 两种接入方式，可选路由模块按需引入。」</p>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul><li><strong>为什么需要 XCFramework</strong>：传统 <code>.framework</code> 要把设备版和模拟器版合并成 fat binary，苹果芯片模拟器架构加入后容易冲突、且无法同时分发 macOS；XCFramework 把多个平台的二进制打在一个包里，Xcode 按目标自动选切片，不再手动合并。</li><li><strong>SwiftPM 接入怎么用</strong>：<code>Package.swift</code> 声明 target、product 和依赖版本，业务在 <code>Package.resolved</code> 锁定版本；CI 直接 <code>swift build</code> / <code>swift test</code>，不依赖本地 CocoaPods 环境。</li><li><strong>可选模块怎么隔离</strong>：核心库保持零依赖，<code>BearHttpServerRouting</code> 作为独立 product / target，业务按需声明依赖；不使用路由的项目不会把这部分代码链进来。</li></ul>
+<h3 id="mod-s1-1">1.1 静态库与动态库：<code>.a</code> / static framework / dynamic framework</h3>
+<p><strong>先分清两个维度</strong>：Framework 是「打包形式」，静态 / 动态是「链接方式」。<code>.framework</code> 既可以是静态库也可以是动态库；<code>.xcframework</code> 只是多平台分发容器，里面装的是静态还是动态，取决于构建时的 <code>MACH_O_TYPE</code>。</p>
+<table><thead><tr><th>维度</th><th>静态库（static）</th><th>动态库（dynamic）</th></tr></thead><tbody><tr><td>常见形态</td><td><code>.a</code>、static <code>.framework</code></td><td><code>.dylib</code>、dynamic <code>.framework</code></td></tr><tr><td>链接时机</td><td>编译链接期把代码复制进可执行文件</td><td>运行时由 dyld 加载并绑定符号</td></tr><tr><td>包体积</td><td>每个引用它的 target 各存一份，App + Extension 会重复</td><td>合理配置嵌入位置时，多个 target 可共享同一份</td></tr><tr><td>启动开销</td><td>不增加 dyld 加载项，启动略快</td><td>增加 dyld 加载与符号绑定，启动略慢</td></tr><tr><td>资源</td><td>需要单独的资源 bundle</td><td>framework 内可自带资源</td></tr><tr><td>上架 / 运行</td><td>不参与 Embed &amp; Sign</td><td>必须 Embed &amp; Sign，否则真机启动报 dyld 错误</td></tr><tr><td>符号冲突</td><td>多个静态库带同一符号会 duplicate symbol</td><td>符号在运行时解析，冲突表现不同</td></tr></tbody></table>
+<p>#### 内容结构</p>
+<p><strong><code>.a</code>：只是一个 object 归档</strong></p>
+<pre><code>libMySDK.a
+└── (ar archive)
+    ├── MySDK.o
+    ├── Network.o
+    └── ...</code></pre>
+<p>没有头文件、没有 <code>Info.plist</code>、没有签名；头文件要单独提供，链接时靠 <code>-I</code> / <code>-L</code> / <code>-l</code> 指定。</p>
+<p><strong>static <code>.framework</code>：归档 + 头文件 + modulemap</strong></p>
+<pre><code>MySDK.framework/
+├── MySDK                  # Mach-O static archive（MACH_O_TYPE=staticlib）
+├── Headers/               # 公开头文件（ObjC）
+│   └── MySDK.h
+├── Modules/
+│   └── MySDK.modulemap
+├── Info.plist
+└── Resources/             # 可选；静态库资源通常要额外 bundle 或 copy 脚本</code></pre>
+<p>Swift 还会带 <code>Modules/MySDK.swiftmodule/</code>（<code>arm64.swiftmodule</code>、<code>.swiftinterface</code>、<code>.swiftdoc</code>），所以业务侧能直接 <code>import MySDK</code>。</p>
+<p><strong>dynamic <code>.framework</code>：动态库 + 头文件 + 签名</strong></p>
+<pre><code>MySDK.framework/
+├── MySDK                  # Mach-O dynamic library（MH_DYLIB）
+├── Headers/
+├── Modules/
+├── Info.plist
+├── Resources/             # Assets.car、bundle 等随 framework 一起走
+├── _CodeSignature/        # 签名
+└── PkgInfo</code></pre>
+<p>动态库的 install name 通常是 <code>@rpath/MySDK.framework/MySDK</code>，App 要把它放进 <code>Frameworks/</code> 并 Embed &amp; Sign。</p>
+<p><strong><code>.xcframework</code>：只是切片容器</strong></p>
+<pre><code>MySDK.xcframework/
+├── Info.plist             # AvailableLibraries：平台、架构、切片路径
+├── ios-arm64/MySDK.framework
+├── ios-arm64_x86_64-simulator/MySDK.framework
+└── macos-arm64_x86_64/MySDK.framework</code></pre>
+<p>每个切片自己是静态还是动态，取决于构建参数；XCFramework 只负责让 Xcode 按目标选对切片，不改变链接方式。</p>
+<p><strong>这两个 <code>MySDK</code> 内部到底是什么</strong>：</p>
+<table><thead><tr><th></th><th>static <code>MySDK</code></th><th>dynamic <code>MySDK</code></th></tr></thead><tbody><tr><td>文件类型</td><td>Unix <strong>ar 归档</strong>（magic <code>!&lt;arch&gt;</code>），不是 Mach-O 镜像</td><td>单个 <strong>Mach-O 动态库</strong>（<code>MH_DYLIB</code>）</td></tr><tr><td>里面装什么</td><td>多个 <code>.o</code> 目标文件，每个是 <code>MH_OBJECT</code></td><td>一个完整的可加载镜像：代码段、数据段、符号、签名</td></tr><tr><td>链接方式</td><td>链接器按归档的符号索引，只抽出被引用到的 <code>.o</code>，合并进 App 可执行文件</td><td>dyld 在启动时映射进进程，按 <code>LC_LOAD_DYLIB</code> 解析依赖</td></tr><tr><td>关键结构</td><td>ar header + 符号索引（ranlib）+ 各 <code>.o</code> 的 section / relocation / symtab</td><td>load commands + sections + export trie + code signature</td></tr><tr><td>签名</td><td>没有独立签名，最终随 App 一起签</td><td>独立签名（<code>LC_CODE_SIGNATURE</code> + <code>_CodeSignature/</code>）</td></tr></tbody></table>
+<p><strong>静态 <code>MySDK</code> 展开看</strong>：<code>ar -t</code> 列出的每一项都是一个 <code>.o</code>；每个 <code>.o</code> 是 <code>MH_OBJECT</code>，包含 <code>__TEXT,__text</code> 代码、<code>__DATA,__data</code> 数据、重定位表和符号表。归档本身还带一份符号索引，链接器靠它判断「哪个符号在哪个 <code>.o</code> 里」，只把用到的成员抽出来——所以静态库不是「整个塞进 App」，而是按需抽取。<code>-all_load</code> / <code>-force_load</code> 会改变这个抽取行为。</p>
+<p><strong>动态 <code>MySDK</code> 展开看</strong>：它是一个 <code>MH_DYLIB</code>，load commands 里关键有：</p>
+<ul><li><code>LC_ID_DYLIB</code>：install name（如 <code>@rpath/MySDK.framework/MySDK</code>）与版本；</li><li><code>LC_LOAD_DYLIB</code>：依赖的其他动态库；</li><li><code>LC_RPATH</code>：运行时搜索路径；</li><li><code>LC_CODE_SIGNATURE</code>：签名数据的位置。</li></ul>
+<p><code>__TEXT,__text</code> 是<strong>主要的机器码段</strong>——C 函数、ObjC 方法实现、Swift 函数体通常都在这里，但它不是「全部代码」：</p>
+<ul><li>外部调用桩在 <code>__TEXT,__stubs</code>，惰性绑定跳板在 <code>__TEXT,__stub_helper</code>；</li><li>unwind 信息在 <code>__TEXT,__unwind_info</code> / <code>__eh_frame</code>；</li><li>字符串、常量、Swift 元数据分别在 <code>__TEXT,__cstring</code>、<code>__TEXT,__const</code>、<code>__TEXT,__swift5_*</code>；</li><li>数据侧还有 <code>__DATA,__got</code> / <code>__DATA_CONST,__got</code> 的符号指针、<code>__DATA,__la_symbol_ptr</code> 的惰性指针，以及 ObjC / Swift 元数据；</li><li>导出符号在 export trie 里。</li></ul>
+<p>dyld 启动时映射整个镜像、绑定符号、跑初始化，再交给 App 使用。</p>
+<p><strong>怎么快速判断</strong>：</p>
+<ul><li><code>file MySDK.framework/MySDK</code>：<code>current ar archive</code> 是静态，<code>Mach-O ... dynamically linked shared library</code> 是动态；</li><li><code>ar -t libMySDK.a</code>：列出归档里的 <code>.o</code>；</li><li><code>otool -hv</code>：看 Mach-O header（<code>MH_DYLIB</code> 表示动态库）；</li><li><code>nm -gU</code>：看导出符号。</li></ul>
+<p><strong>选型判断</strong>：</p>
+<ul><li>只被主 App 使用、追求启动速度和集成简单 → <strong>静态</strong>；</li><li>被 App + Extension / 多个 target 共用 → <strong>动态</strong>，避免每个二进制各拷一份；</li><li>SDK 对外分发 → 静态 framework 接入成本低（业务方不用 Embed &amp; Sign），但要注意 category 的链接参数；动态 framework 要处理签名、嵌入位置和版本兼容；</li><li>SwiftPM 用 <code>library(type: .static/.dynamic)</code>；CocoaPods 用 <code>use_frameworks! :linkage =&gt; :static</code>；Xcode 直接看 <code>MACH_O_TYPE</code>（<code>staticlib</code> / <code>dynamiclib</code>）。</li></ul>
+<p><strong>常见坑</strong>：</p>
+<ul><li>静态库里的 Objective-C category 默认可能被链接器裁掉，需要 <code>-ObjC</code>，必要时 <code>-all_load</code> 或 <code>-force_load</code>；</li><li>动态 framework 忘了 Embed &amp; Sign，真机启动直接崩；</li><li>多个动态 framework 各自带同一份第三方静态库，会出现重复符号或体积膨胀；</li><li><code>XCFramework</code> 不解决静态 / 动态选择，只解决多架构、多平台分发。</li></ul>
+<p><strong>面试一句话</strong>：「Framework 是打包形式，静态 / 动态是链接方式。静态库链接进可执行文件、启动快但多 target 会重复；动态库运行时加载、可共享但增加 dyld 开销且必须 Embed &amp; Sign。选型看使用范围和分发方式，XCFramework 只是多平台容器，不改变链接方式。」</p>
+<p>#### 静态库依赖传递：A 依赖 base 时 App 需要什么</p>
+<p><strong>先纠正一个常见误解</strong>：打包静态 <code>A.framework</code> 时，<strong>不会把 <code>base</code> 的内容复制进 A</strong>。静态库产物是 ar 归档，Xcode 只把 A 自己的 <code>.o</code> 打进去，对 <code>base</code> 的引用会留成<strong>未定义符号</strong>；<code>base</code> 仍然是一个独立的链接依赖。</p>
+<p>只有两种情况会把 <code>base</code> 的代码并进 A：</p>
+<ul><li>A 是<strong>动态库</strong>，且内部静态链接了 <code>base</code>；</li><li>手工用 <code>libtool -static</code> 合并归档，或最终链接时用 <code>-force_load</code> 强制装入。</li></ul>
+<p>普通静态 framework 不属于这两种。</p>
+<p><strong>只加 <code>base.h</code> 会发生什么</strong>：</p>
+<table><thead><tr><th>阶段</th><th>结果</th></tr></thead><tbody><tr><td>编译</td><td>可能过——只要 A 的公开头文件没有暴露 <code>base</code> 类型</td></tr><tr><td>链接</td><td><strong>失败</strong>：<code>Undefined symbols for architecture arm64</code>，缺的是 <code>base</code> 里的实现</td></tr><tr><td>运行</td><td>即使侥幸链接过，App 调用 base API 也会缺实现</td></tr></tbody></table>
+<p><strong>App 到底需要什么</strong>：</p>
+<table><thead><tr><th>场景</th><th>需要 base 头文件</th><th>需要 base 二进制</th></tr></thead><tbody><tr><td>A 的公开 API 不暴露 base 类型，A 未合并 base</td><td>不需要</td><td><strong>需要</strong>（链接）</td></tr><tr><td>A 的公开 API 暴露了 base 类型（如 <code>BaseView *</code>）</td><td><strong>需要</strong></td><td><strong>需要</strong></td></tr><tr><td>A 是动态库，内部静态链接了 base</td><td>视 API 是否暴露</td><td>不需要（base 已在 A 内）</td></tr><tr><td>A 静态库用 <code>libtool</code> 合并了 base</td><td>视 API 是否暴露</td><td>不需要，但<strong>不能再链 base</strong>，否则 duplicate symbol</td></tr></tbody></table>
+<p><strong>正确做法</strong>：</p>
+<ol><li>App 同时链接 <code>A.framework</code> 和 <code>base.framework</code>；</li><li>只有 App 直接调用 base API，或 A 的公开头文件里出现 base 类型时，才需要把 base 的头文件 / module 暴露给 App；</li><li>想让 App 不感知 base：把 A 做成动态库并在内部静态链接 base，或用 <code>libtool</code> 合并归档——后者要确保 App 不再单独链接 base。</li></ol>
+<pre><code># 合并两个静态库（谨慎：合并后 App 不能再单独链接 base）
+libtool -static -o AWithBase.a A.a base.a</code></pre>
+<p><strong>一句话</strong>：静态库之间不会自动合并依赖。<code>base.h</code> 只解决「编译时认识类型」，链接时仍然需要 <code>base</code> 的二进制；要么让 App 链接 base，要么把 base 真正并进 A，二者不能混。</p>
+<p>#### 四种组合：base 与 A 的动静态组合</p>
+<p>先看总表（假设 A 的公开 API 不暴露 base 类型；如果暴露，四种组合都要额外给 App 提供 base 头文件）：</p>
+<table><thead><tr><th>A</th><th>base</th><th>base 代码最终在哪</th><th>App 链接 base？</th><th>App 嵌入 base？</th><th>运行时</th></tr></thead><tbody><tr><td>静态</td><td>静态</td><td>App 可执行文件（链接器从 base 归档抽取）</td><td><strong>是</strong></td><td>否</td><td>无 dyld，随 App 启动</td></tr><tr><td>动态</td><td>静态</td><td><strong>A 的 dylib 内部</strong>（构建 A 时链进去）</td><td>否</td><td>否（只嵌 A）</td><td>dyld 只加载 A</td></tr><tr><td>静态</td><td>动态</td><td>base 的 dylib</td><td><strong>是</strong></td><td><strong>是</strong></td><td>dyld 加载 base</td></tr><tr><td>动态</td><td>动态</td><td>各自的 dylib</td><td><strong>是</strong></td><td><strong>是（A 和 base 都嵌）</strong></td><td>dyld 加载 A 和 base</td></tr></tbody></table>
+<p><strong>组合 1：A 静态 + base 静态</strong></p>
+<ul><li>A 的归档里只有 A 的 <code>.o</code>，对 base 的引用是未定义符号；</li><li>App 链接时同时给 <code>A.framework</code> 和 <code>base.framework</code>，链接器按需从 base 归档抽 <code>.o</code>；</li><li>如果 App 自己也用 base，链接的是同一份归档，不会重复；</li><li>如果 A 事先用 <code>libtool</code> 合并了 base，App <strong>不能再链 base</strong>，否则 duplicate symbol。</li></ul>
+<p><strong>组合 2：A 动态 + base 静态</strong></p>
+<ul><li>构建 A 时，base 的 <code>.o</code> 被链接进 A 的 Mach-O，base 代码成为 A 的一部分；</li><li>App 只需要嵌入并签名 A，<strong>不需要 base 的二进制</strong>；</li><li>但 base 的符号在 A 里是否可见，取决于导出设置；如果 App 也要直接调 base API，要么 A 通过 umbrella header / modulemap 把 base 重新导出，要么 App 再链一份 base——后者会出现两份 base 代码，ObjC 类会报 <code>Class ... is implemented in both ...</code>；</li><li>头文件仍然按「A 的公开 API 是否暴露 base 类型」决定。</li></ul>
+<p><strong>组合 3：A 静态 + base 动态</strong></p>
+<ul><li>A 的归档对 base 的引用是未定义符号，最终由 App 链接时解析；</li><li>App 必须同时链接并<strong>嵌入 base.framework</strong>，否则启动时 dyld 找不到镜像；</li><li>base 需要独立签名；A 的代码则进 App 可执行文件，不单独签；</li><li>如果 App 不直接用 base，只是 A 内部依赖，也仍然要嵌 base——因为 A 是静态的，没有自己的 dylib 去带依赖。</li></ul>
+<p><strong>组合 4：A 动态 + base 动态</strong></p>
+<ul><li>A 的 dylib 里有 <code>LC_LOAD_DYLIB</code> 指向 base，运行时由 dyld 解析；</li><li>App 必须同时嵌入并签名 A 和 base，且两者的 <code>@rpath</code> 要能对上；</li><li>base 的版本要满足 A 的兼容要求，升级 base 时要做回归；</li><li>如果 App 又静态链了一份 base，同样会出现两份实现，不要混。</li></ul>
+<p><strong>最容易踩的坑</strong>：</p>
+<ul><li>A 动态 + base 静态，App 又链 base 静态 → 两份 base，重复类/重复符号；</li><li>A 静态合并了 base，App 又链 base → duplicate symbol；</li><li>A 静态 + base 动态，App 忘了嵌 base → <code>dyld: Library not loaded</code>；</li><li>A 动态 + base 动态，只嵌 A 没嵌 base → 同样 dyld 找不到；</li><li>把「头文件能编译」当成「二进制已满足」，链接/运行才暴露问题。</li></ul>
+<p><strong>选型建议</strong>：</p>
+<ul><li>想让业务方只感知 A：A 动态 + base 静态，base 不导出；</li><li>App 也要用 base：base 动态，A/base 都嵌；或 base 静态但由 App 统一链接，A 不合并；</li><li>无论哪种，<strong>同一份 base 只保留一份实现</strong>。</li></ul>
+<h3 id="mod-s1-2">1.2 发布包防逆向：剥离局部符号</h3>
+<p><strong>先分清剥什么</strong>：</p>
+<table><thead><tr><th>符号类型</th><th>例子</th><th>发布包怎么处理</th></tr></thead><tbody><tr><td>局部符号（local）</td><td>内部函数名、静态变量、源文件名</td><td><strong>剥掉</strong>，这是逆向时最好用的线索</td></tr><tr><td>导出符号（global / external）</td><td>业务方要链接的公开 API</td><td><strong>保留</strong>，剥了业务方链接失败</td></tr><tr><td>调试符号（DWARF）</td><td>行号、变量类型、源码路径</td><td>先产出 dSYM 归档，再从二进制里剥掉</td></tr></tbody></table>
+<p><strong>Xcode 设置</strong>：</p>
+<table><thead><tr><th>设置</th><th>建议值</th><th>作用</th></tr></thead><tbody><tr><td><code>Strip Linked Product</code>（<code>COPY_PHASE_STRIP</code>）</td><td><code>YES</code></td><td>链接后执行 strip</td></tr><tr><td><code>Deployment Postprocessing</code>（<code>DEPLOYMENT_POSTPROCESSING</code>）</td><td><code>YES</code></td><td>允许对安装产物做后处理</td></tr><tr><td><code>Strip Style</code>（<code>STRIP_STYLE</code>）</td><td>framework 用 <code>Non-Global Symbols</code>；App 可用 <code>All Symbols</code></td><td>只剥局部，保留导出</td></tr><tr><td><code>Debug Information Format</code></td><td><code>DWARF with dSYM File</code></td><td><strong>先产 dSYM，再剥</strong></td></tr><tr><td><code>Symbols Hidden by Default</code>（<code>GCC_SYMBOLS_PRIVATE_EXTERN</code>）</td><td><code>YES</code></td><td>默认 hidden，减少导出面</td></tr><tr><td><code>Optimization Level</code></td><td><code>-O</code> / <code>-Osize</code></td><td>配合内联，减少可读结构</td></tr></tbody></table>
+<p><strong>命令行等价</strong>：</p>
+<pre><code># 动态 framework：剥局部符号 + 调试符号，保留导出
+strip -x -S MySDK.framework/MySDK
+
+# 静态库：不要手工对 .a 做 -x（可能影响归档符号索引）；
+# 真正生效的剥离在最终 App 链接阶段，用 Strip Linked Product + Strip Style 统一处理。
+# 只想减体积，可以只去调试段：
+strip -S libMySDK.a</code></pre>
+<p><code>-x</code> 去 local symbols，<code>-S</code> 去 debug symbols；不要用会把导出符号一起干掉的方式，否则业务方链接时报 undefined symbol。</p>
+<p><strong>静态 / 动态的差别</strong>：</p>
+<ul><li><strong>动态 framework</strong>：在 framework 自身构建时剥，产物直接分发；剥完仍保留 <code>LC_ID_DYLIB</code> 的导出符号；</li><li><strong>静态 framework / <code>.a</code></strong>：符号最终进入 App 可执行文件，真正生效的剥离在 <strong>App 链接阶段</strong>（<code>Strip Linked Product</code> + <code>Strip Style</code>），framework 内预先剥调试段只能减小中间产物体积。</li></ul>
+<p><strong>边界（很重要）</strong>：</p>
+<ul><li><strong>剥符号不等于防逆向</strong>：ObjC 类名 / 方法名在 <code>__objc_*</code> 元数据里、Swift 类型名在 <code>__swift5_*</code> 里、字符串常量仍在；<code>nm</code> 看不到，不代表 <code>class-dump</code>、<code>strings</code> 看不到。它的价值是提高门槛，不是绝对防护。</li><li><strong>dSYM 必须归档</strong>：先 <code>DWARF with dSYM File</code> 产出 dSYM，再剥二进制；dSYM 不要随包分发，但要上传崩溃平台，否则线上崩溃无法符号化。</li><li><strong>导出面最小化</strong>：能用 <code>@_spi</code>、hidden visibility、<code>GCC_SYMBOLS_PRIVATE_EXTERN</code> 收窄的就不导出；导出符号越少，可读的 API 面越小。</li><li><strong>动态库能不能不签名</strong>：模拟器 / 本地调试可以 <code>CODE_SIGNING_ALLOWED=NO</code>；真机和分发不行——嵌入的 dynamic framework 必须签名。最稳的做法是 Embed 阶段用宿主 App 的 identity 重签（Code Sign On Copy），或分发前用同一证书预签；静态库不单独签名，随 App 一起签。</li></ul>
+<p><strong>面试一句话</strong>：「发布包剥的是局部符号和调试符号，导出符号必须留着。顺序是先产 dSYM 再 strip，动态 framework 在自身构建时剥，静态库在最终 App 链接时剥。要清楚它只是提高逆向门槛——ObjC/Swift 元数据和字符串还在，不能当成绝对防护。」</p>
+<h3 id="mod-s1-3">1.3 二进制交付：API 稳定、打包、签名与兼容</h3>
+<p><strong>一句话</strong>：framework 交付的不是「一个能编译的库」，而是「业务方敢升级的契约」。</p>
+<table><thead><tr><th>问题</th><th>判断</th><th>做法</th></tr></thead><tbody><tr><td><strong>API 怎么保持稳定</strong></td><td>扩展不破坏旧调用</td><td>对外只暴露 facade + protocol；新增能力用可选参数 / extension，不改旧签名；旧接口先标 deprecated、保留至少一个版本周期；内部实现可替换</td></tr><tr><td><strong>静态还是动态</strong></td><td>看使用范围与分发方式</td><td>只主 App 用 → 静态；App + Extension / 多 target 共用 → 动态；对外 SDK 静态接入成本低，动态要处理 Embed &amp; Sign（详见 §1.1）</td></tr><tr><td><strong>多平台怎么打包</strong></td><td>一个 XCFramework 多切片，CI 出包</td><td>按平台 / 架构分别构建 slice，<code>xcodebuild -create-xcframework</code> 合并；CI 校验切片架构、dSYM、导出符号；产物带 checksum</td></tr><tr><td><strong>符号和签名怎么处理</strong></td><td>剥局部、留导出、先 dSYM 再 strip</td><td><code>Strip Style = Non-Global Symbols</code>；<code>strip -x -S</code>；动态库 Embed &amp; Sign；<code>codesign --verify --deep --strict</code> 校验（详见 §1.2）</td></tr><tr><td><strong>业务方升级要不要改代码</strong></td><td>目标是不改；破坏性变更走主版本</td><td>SemVer；兼容层 / 适配层；<code>BUILD_LIBRARY_FOR_DISTRIBUTION = YES</code> 产出 <code>.swiftinterface</code>；废弃期给迁移说明</td></tr><tr><td><strong>依赖治理</strong></td><td>依赖单向、尽量零依赖</td><td>基础库只依赖系统框架；需要宿主能力时定义 protocol 注入；三方库不暴露到公开 API；注意静态重复符号与动态版本冲突</td></tr><tr><td><strong>签名与分发</strong></td><td>产物可追溯、可回滚</td><td>制品库按版本存 xcframework + dSYM + checksum；release notes；接入文档 / 示例；出问题能回退到上一版</td></tr></tbody></table>
+<blockquote><p>证书与描述文件配对、发布检查清单与审核常识见 <a href="详情-发布与审核.html">发布与审核.md</a>，本文不展开。</p></blockquote>
+<p><strong>兼容策略分三层</strong>：</p>
+<ul><li><strong>源码兼容</strong>：业务不改调用代码就能编译通过；</li><li><strong>二进制兼容</strong>：已编译的 App 替换动态 framework 不用重编；静态库做不到，必须重新链接；</li><li><strong>行为兼容</strong>：默认值、错误码、回调时机不变；要变就加开关，或走主版本 + 迁移说明。</li></ul>
+<p><strong>依赖治理的三条底线</strong>：</p>
+<ul><li>基础库只依赖系统框架，不把三方库类型出现在公开头文件 / 公开 API 里；</li><li>需要多语言、存储等上层能力时，只定义 protocol 由宿主注入，保持依赖单向；</li><li>多个 SDK 共用基础库时，静态链接注意重复符号，动态链接注意版本冲突与加载顺序。</li></ul>
+<p><strong>面试一句话</strong>：「二进制交付的核心是契约：API 用 facade + protocol 保持稳定，扩展只加不改；静态 / 动态按使用范围选，多平台用 XCFramework 切片；发布前先产 dSYM 再剥局部符号、动态库签名嵌入；兼容分源码、二进制、行为三层，破坏性变更走主版本；依赖保持单向、产物可追溯可回滚。」</p>
+<hr>
+<h2 id="mod-s2">2. 依赖管理与组件分发</h2>
+<ul><li><strong>CocoaPods / 私有 Pod</strong>：组件通过私有 Spec 仓库分发，业务侧声明依赖版本即可接入；</li><li><strong>SwiftPM</strong>：声明式依赖与构建，<a href="../../../BearHttpServer/">BearHttpServer</a> 同时提供 SwiftPM 接入；OC 库接入见 §2.1；</li><li><strong>XCFramework</strong>：多平台 / 多架构统一分发，选型与打包细节见 §1、§1.1–1.3。</li></ul>
+<blockquote><p>提交门禁、CI、SwiftLint、一键发布与 AI 产出的验收口径统一收敛到 <a href="详情-工程化与AI工作流.html">工程化与 AI 工作流.md</a> §5，这里不重复正文。</p></blockquote>
+<p><strong>面试一句话</strong>：「组件分发的核心是版本契约和接入成本：私有 Pod 让业务只声明版本，SwiftPM 管依赖与构建，XCFramework 解决多平台切片；门禁和 CI 属于流程治理，放在工程化专题讲。」</p>
+<p><strong>详情（面试官追问时这样展开）</strong>：</p>
+<ul><li><strong>私有 Pod 怎么分发</strong>：组件发布到私有 Spec 仓库，业务在 Podfile 加私有 source 并声明版本；Spec 里写明依赖、版本和 source，升级只改版本号。</li><li><strong>SwiftPM 和私有 Pod 怎么选</strong>：SwiftPM 更适合 Swift 生态与声明式依赖；私有 Pod 更适合已有 CocoaPods 体系的业务线渐进接入；两者都靠语义化版本控制升级范围。</li></ul>
+<h3 id="mod-s2-1">2.1 Objective-C 库怎么用 SwiftPM 集成</h3>
+<p><strong>先分两条路</strong>：</p>
+<table><thead><tr><th>形态</th><th>适用</th><th>做法</th></tr></thead><tbody><tr><td>源码集成</td><td>自己维护的 OC 库、开源库</td><td><code>.target</code> + <code>include/</code> 公开头 + SwiftPM 自动生成 module map</td></tr><tr><td>二进制集成</td><td>闭源 / 预编译 <code>.xcframework</code></td><td><code>.binaryTarget(path:)</code> 或 <code>url + checksum</code></td></tr></tbody></table>
+<p><strong>源码集成的目录结构</strong>：</p>
+<pre><code>MyOCLib/
+├── Package.swift
+└── Sources/MyOCLib/
+    ├── include/
+    │   ├── MyOCLib.h          # umbrella header：只 import 公开头
+    │   └── MyPublicClass.h
+    ├── Internal/
+    │   └── MyPrivate.h        # 私有头，不放在 include
+    └── MyPublicClass.m</code></pre>
+<p><strong><code>Package.swift</code></strong>：</p>
+<pre><code>// swift-tools-version: 5.9
+import PackageDescription
+
+let package = Package(
+    name: "MyOCLib",
+    platforms: [.iOS(.v13)],
+    products: [
+        .library(name: "MyOCLib", targets: ["MyOCLib"])
+    ],
+    targets: [
+        .target(
+            name: "MyOCLib",
+            path: "Sources/MyOCLib",
+            publicHeadersPath: "include",
+            cSettings: [
+                .headerSearchPath("Internal"),
+                .define("MYOCLIB_EXPORTS")
+            ],
+            linkerSettings: [
+                .linkedFramework("UIKit"),
+                .linkedLibrary("z")
+            ]
+        )
+    ]
+)</code></pre>
+<p><strong>umbrella header</strong>：</p>
+<pre><code>// include/MyOCLib.h
+#import &lt;Foundation/Foundation.h&gt;
+#import "MyPublicClass.h"</code></pre>
+<p>SwiftPM 会为 Clang target 自动生成 module map，module 名就是 target 名，业务侧直接 <code>import MyOCLib</code>。</p>
+<p><strong>二进制集成</strong>：</p>
+<pre><code>.binaryTarget(name: "MyOCLib", path: "Vendor/MyOCLib.xcframework")</code></pre>
+<p>远程包则用 <code>url</code> + <code>checksum</code>，校验和用 <code>swift package compute-checksum MyOCLib.zip</code> 生成。二进制 target 必须是 <code>.xcframework</code>（或 zip 包），不能直接塞一个 <code>.framework</code>。</p>
+<p><strong>OC + Swift 混合</strong>：SwiftPM 的一个 target 不能同时混 <code>.m</code> 和 <code>.swift</code>，要拆成两个 target，Swift target 依赖 OC target：</p>
+<pre><code>.target(name: "MyOCLib"),
+.target(name: "MyOCLibSwift", dependencies: ["MyOCLib"])</code></pre>
+<p><strong>几个容易踩的坑</strong>：</p>
+<ul><li>公开头必须放在 <code>include/</code>，私有头放外面；否则 Swift 侧 <code>No such module</code> 或看不到类型；</li><li>umbrella header 要 import 全部公开头，漏一个 Swift 就少一个类型；</li><li>target 名不要和类名 / 其他 module 重名，<code>import</code> 会歧义；</li><li>OC category 在静态库里有被裁掉的风险，需要 <code>-ObjC</code>；SwiftPM 里可用 <code>.unsafeFlags(["-ObjC"])</code>，但作为远程依赖时优先在宿主 target 配，避免 unsafe flags 限制；</li><li><code>platforms</code> 要声明 iOS，否则命令行 <code>swift build</code> 会按 macOS 编，UIKit 直接失败；</li><li>带资源用 <code>resources: [.process("Resources")]</code>，代码里用 <code>Bundle.module</code>；</li><li>给 Swift 用的 OC API 加 <code>NS_ASSUME_NONNULL_BEGIN</code> / <code>NS_SWIFT_NAME</code>，减少隐式可选和难读的方法名。</li></ul>
+<p><strong>面试一句话</strong>：「OC 库接 SwiftPM 分源码和二进制两条路。源码集成把公开头放 <code>include/</code>、umbrella header 汇总、<code>publicHeadersPath</code> 指过去，SwiftPM 自动生成 module map；预编译库用 <code>.binaryTarget</code> 接 xcframework。OC 和 Swift 不能混在同一个 target，要拆两个 target 做依赖。」</p>
+<h3 id="mod-s2-2">2.2 私有 Pod</h3>
+<p><strong>场景</strong>：内部 SDK / 组件不公开到公网，通过私有 Spec 仓库分发，业务侧只声明版本。</p>
+<p><strong>发布侧</strong>：</p>
+<ul><li>组件仓库里写 <code>.podspec</code>：<code>name</code> / <code>version</code> / <code>source</code>（tag）/ <code>dependency</code> / <code>vendored_frameworks</code> 或 <code>source_files</code>；</li><li>校验：<code>pod lib lint</code>（本地）、<code>pod spec lint</code>（远程 tag 可访问）；</li><li>推送：<code>pod repo push &lt;私有Spec仓库&gt; MySDK.podspec</code>，失败则不入库。</li></ul>
+<p><strong>接入侧</strong>：</p>
+<pre><code>source 'https://github.com/CocoaPods/Specs.git'
+source 'https://your-domain/specs.git'   # 私有 Spec 仓库
+
+target 'App' do
+  use_frameworks! :linkage =&gt; :static   # 静态链接，避免绕开网络层加密入口
+  pod 'MySDK', '~&gt; 2.3'
+end</code></pre>
+<p><strong>关键点</strong>：<code>~&gt;</code> 控制升级范围；业务不直接依赖组件内部实现；传递依赖在 spec 里声明清楚；静态/动态链接要按 SDK 形态选择。</p>
+<p><strong>常见坑</strong>：Spec 仓库没同步导致找不到版本；<code>source</code> 指向不可达 tag；私有仓库权限没配；多个组件传递依赖同一库时版本冲突。</p>
+<p><strong>面试一句话</strong>：「私有 Pod 的价值是把组件分发变成版本声明：发布侧 lint + push 进私有 Spec，接入侧声明版本号；用 <code>~&gt;</code> 控制升级范围，依赖和链接方式在 spec 里说清。」</p>
+<hr>
+<h3 id="mod-s2-3">2.3 生产环境排除 Debug 专用 SDK（以 FLEX 为例）</h3>
+<p>FLEX 这类调试工具不能进 Release 包。目标不是「运行时不用」，而是<strong>编译、链接、打包三个阶段都不进生产产物</strong>。</p>
+<p><strong>做法</strong>：</p>
+<ol><li>把 <code>FLEX.xcframework</code> 拖进项目，但<strong>不要勾选 "Add to targets" 的主 App 目标</strong>——先让它只作为文件存在于工程里；</li><li><strong>Framework Search Paths</strong>：只在 <code>Debug</code> 配置下添加 FLEX 所在的本地路径，<code>Release</code> 不配；</li><li><strong>Other Linker Flags</strong>：只在 <code>Debug</code> 配置下添加 <code>-framework FLEX</code>，<code>Release</code> 不配。</li></ol>
+<p>这样 Debug 能链接到 FLEX，Release 既找不到、也不会链接它。</p>
+<p><strong>为什么不用 <code>#if DEBUG</code> 就够了</strong>：<code>#if DEBUG</code> 只能控制代码分支，控制不了「库被链接进二进制」。如果 Release 仍然配了 Search Paths 和 <code>-framework FLEX</code>，即使代码不调用，链接器仍可能把库带进去；配置隔离才是真正的边界。</p>
+<p><strong>怎么验证</strong>：</p>
+<ul><li>对 Release 产物执行 <code>otool -L</code>，确认依赖列表里没有 FLEX；</li><li>检查 Archive 的 <code>Frameworks/</code> 目录，确认没有 FLEX 的 framework；</li><li>在 Xcode Build Settings 里分别切到 Debug / Release，确认 <code>Framework Search Paths</code> 和 <code>Other Linker Flags</code> 只在 Debug 有值；</li><li>如果配置写在 <code>.xcconfig</code> 里，确认 Release 的 xcconfig 没有继承 Debug 的 <code>-framework FLEX</code>。</li></ul>
+<p><strong>CocoaPods 配置</strong>：</p>
+<pre><code>target 'App' do
+  pod 'FLEX', '~&gt; 5.0', :configurations =&gt; ['Debug']
+end</code></pre>
+<p><code>:configurations =&gt; ['Debug']</code> 让 FLEX 只出现在 Debug 的 <code>Pods-App.debug.xcconfig</code>，Release 不会链接；本地 pod 用 <code>:path</code> 时同样加这个参数。</p>
+<p><strong>SPM 配置</strong>：</p>
+<p>如果依赖声明在 <code>Package.swift</code> 里（本地 wrapper 包或包目标），用 <code>condition</code> 限定配置：</p>
+<pre><code>.target(
+    name: "App",
+    dependencies: [
+        .product(name: "FLEX", package: "FLEX", condition: .when(configuration: .debug))
+    ]
+)</code></pre>
+<p>如果是在 Xcode target 里直接 “Add Package Dependency”，UI 没有 per-configuration 开关；这种场景不要用 SPM 直接链主 App，改用「xcframework + Debug-only Search Paths / Other Linker Flags」，或用 CocoaPods 的 <code>:configurations</code>。</p>
+<p><strong>常见坑</strong>：</p>
+<ul><li>拖库时顺手勾了主 App target，或开了 <code>Embed &amp; Sign</code>，Release 会直接带进去；</li><li>只在代码里包 <code>#if DEBUG</code>，但链接配置是全局的；</li><li>用 CocoaPods / SPM 引入时，忘了把依赖限定到 Debug configuration；</li><li>多个 xcconfig 叠加时，Release 继承了 Debug 的 <code>OTHER_LDFLAGS</code>。</li></ul>
+<p><strong>面试一句话</strong>：「Debug 专用 SDK 的边界要落在构建配置上：文件不进 target，Search Paths 和 <code>-framework</code> 只在 Debug 配；Release 不链接、不嵌入，再用 <code>otool -L</code> 和 <code>Frameworks/</code> 目录验证。只靠 <code>#if DEBUG</code> 挡不住链接器。」</p>
+<h2 id="mod-s3">3. 相关</h2>
+<ul><li><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a>：协议化 TDD、MVVM、Swift Concurrency、多 App 共享架构</li><li><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a>：CI 门禁、Git Hooks 与质量审查</li><li><a href="详情-发布与审核.html">发布与审核</a>：证书与描述文件、上架流程、发布前检查</li><li><a href="../简历条目-详细内容速查.md">简历条目-详细内容速查</a></li></ul></section>
+</main>
+</div>
+</body>
+</html>

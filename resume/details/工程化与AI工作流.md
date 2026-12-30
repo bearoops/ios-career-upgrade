@@ -183,7 +183,7 @@ flowchart TB
 - SwiftLint：静态代码规范检查，`lint --strict` 让 warning 也失败；本地 pre-commit 增量、CI 全量；
 - 打包发布脚本把手工步骤收敛成一条命令，与 SemVer 配合，SDK 发布可追溯、可回滚。
 
-> 组件分发与接入方式（私有 Pod / SwiftPM / XCFramework）见 [iOS架构与工程实践.md](iOS架构与工程实践.md) §3、§7，这里只讲流程与门禁。
+> 组件分发与接入方式（私有 Pod / SwiftPM / XCFramework）见 [模块化与组件分发.md](模块化与组件分发.md) §1、§2，这里只讲流程与门禁。
 
 **详情（面试官追问时这样展开）**：
 
