@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>登录模块设计 · 详情速查</title>
+<style>
+:root{--ink:#1a1a1a;--ink2:#4a4a4a;--line:#e3e3e3;--brand:#0d4a7a;--accent:#0f7a6f;--bg:#fff;--chip:#f4f6f8;--side:#f7f9fb;}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.65;background:#eef1f4}
+.layout{display:flex;max-width:1400px;margin:18px auto;background:var(--bg);border-radius:8px;box-shadow:0 2px 18px rgba(0,0,0,.08);overflow:hidden}
+aside{width:300px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:18px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h2{font-size:14px;margin:0 0 10px;color:var(--brand)}
+aside .back{display:block;margin-bottom:12px;font-size:12px;color:var(--accent)}
+aside input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:12px;margin-bottom:12px}
+details{margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;font-size:12.5px;color:#102f46}
+.toc-group{display:flex;flex-direction:column;margin-top:5px;padding-left:8px;border-left:2px solid #dce7ee}
+aside a{display:block;padding:2px 0;color:#34576d;text-decoration:none;font-size:12px}
+aside a.sub{padding-left:12px;color:#5a7180;font-size:11.5px}
+aside a:hover{color:var(--accent);text-decoration:underline}
+main{padding:28px 36px 60px;min-width:0;flex:1}
+main>section{margin-bottom:52px;border-top:2px solid var(--brand);padding-top:10px}
+main h1{font-size:20px;color:var(--brand);margin:6px 0 16px}
+main h2{font-size:16px;margin:26px 0 8px;padding-left:9px;border-left:4px solid var(--accent);color:#102f46;scroll-margin-top:12px}
+main h3{font-size:14px;margin:20px 0 6px;color:#17435f;scroll-margin-top:12px}
+main h4{font-size:13px;margin:16px 0 5px;color:#17435f}
+p{margin:6px 0}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11.8px;background:var(--chip);padding:1px 4px;border-radius:3px;color:#17435f}
+pre{background:#0f1e2a;color:#dbe7ef;padding:12px 14px;border-radius:8px;overflow:auto;font-size:11.8px;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+pre.mermaid{background:var(--chip);color:#34576d;border:1px dashed #b9c9d6;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:12.3px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--chip);color:#102f46}
+blockquote{margin:10px 0;padding:8px 12px;background:#f5faf9;border-left:3px solid var(--accent);color:#334}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+a{color:var(--brand);text-decoration:none;border-bottom:1px dotted #9db6c9}
+a:hover{color:var(--accent)}
+@media print{body{background:#fff}.layout{display:block;box-shadow:none;margin:0}aside{display:none}main{padding:0}pre.mermaid{display:none}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+<h2>登录模块设计</h2>
+<a class="back" href="../详情速查.html">← 详情速查总目录</a>
+<a class="back" href="../简历-李招雄-iOS工程师.html">← 返回中文简历</a>
+<a class="back" href="../Resume-Zhaoxiong-Li-iOS-Engineer.html">← 返回英文简历</a>
+<input id="q" placeholder="输入关键词，回车查找" onkeydown="if(event.key==='Enter'){var t=document.getElementById('q').value.trim();if(t){window.find(t);}}">
+<details open><summary>专题导航</summary><div class="toc-group"><a href="详情-项目难点与解法.html">项目难点与解法</a><a href="详情-Hybrid与网络层.html">Hybrid 与网络层</a><a href="详情-组件库与SDK.html">组件库与 SDK</a><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a><a href="详情-人寿App实践.html">人寿 App 实践</a><a href="详情-发布与审核.html">发布与审核</a><a href="详情-正常渲染与离屏渲染.html">正常渲染与离屏渲染</a><a href="详情-工程化与AI工作流.html">工程化与 AI 工作流</a><a href="详情-早期项目经历.html">早期项目经历</a><a href="详情-软件开发通识.html">软件开发通识</a><a href="详情-登录模块设计.html" style="color:var(--accent);font-weight:600">登录模块设计</a></div></details>
+<details open><summary><a href="#doc-login">登录模块设计</a></summary><div class="toc-group"><a class="" href="#login-s1">1. 设计目标与原则</a><a class="" href="#login-s2">2. 总体结构与关键抽象</a><a class="sub" href="#login-s2-1">2.1 分层结构</a><a class="sub" href="#login-s2-2">2.2 核心协议（Swift 脱敏伪代码）</a><a class="" href="#login-s3">3. 状态机与会话治理</a><a class="sub" href="#login-s3-1">3.1 状态转移</a><a class="sub" href="#login-s3-2">3.2 主 / 子 Token 与并发刷新</a><a class="" href="#login-s4">4. 各登录方式的安全边界</a><a class="" href="#login-s5">5. 错误分类、表单校验与 UI 契约</a><a class="" href="#login-s6">6. 可测试性</a><a class="" href="#login-s7">7. 分期落地与不做清单</a><a class="" href="#login-s8">8. 面试怎么讲</a><a class="sub" href="#login-s8-1">高频追问</a><a class="" href="#login-s9">9. 相关</a></div></details>
+</aside>
+<main>
+<section class="doc" id="doc-login"><h1>登录模块设计（脱敏版）</h1>
+<blockquote><p>说明：面向「支持多种登录方式」的模块设计方案，给出分层、状态机、各方式的安全边界与落地顺序，供面试讲述与方案讨论。已脱敏——不含公司 / 客户名称、内部仓库名、内部文档路径与真实业务接口；示例均为通用伪代码。<br>配合 <a href="../简历条目-详细内容速查.md">简历条目-详细内容速查.md</a> 使用；项目落地佐证见 <a href="详情-人寿App实践.html">人寿 App 实践</a> §2 系列、<a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a> §1 与 §10、<a href="详情-软件开发通识.html">软件开发通识</a> §4。</p></blockquote>
+<hr>
+<h2 id="login-s1">1. 设计目标与原则</h2>
+<p><strong>目标</strong>：一套登录骨架支持账密、短信 / OTP、SSO / OIDC、FIDO / 生物识别、第三方 OAuth 等多种方式，同时满足多 App 复用、金融级安全合规与可测试性。</p>
+<p><strong>三条原则</strong>：</p>
+<ol><li><strong>骨架共享、步骤可插拔</strong>：登录状态机、错误映射、会话管理只写一份；每种登录方式是协议背后的一个独立实现，新增方式不改登录页与协调器（与 <a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a> §10 的四层结构一致）。</li><li><strong>客户端不裁决认证结果</strong>：生物识别、本地校验、OTP 输入都只是采集与体验层，是否签发登录态始终由服务端决定。</li><li><strong>差异靠注入，不靠分支</strong>：加密器、验证码、设备能力、页面路由等宿主差异通过适配层在启动时注入，通用组件内部不写 <code>if (appType == ...)</code>（依赖倒置与 DI 见 <a href="详情-软件开发通识.html">软件开发通识</a> §4）。</li></ol>
+<hr>
+<h2 id="login-s2">2. 总体结构与关键抽象</h2>
+<h3 id="login-s2-1">2.1 分层结构</h3>
+<table><thead><tr><th>层</th><th>职责</th><th>包含</th></tr></thead><tbody><tr><td><strong>入口层</strong></td><td>触发登录与承接回调</td><td>登录页、SSO / Universal Link 统一入口、冷启动静默恢复</td></tr><tr><td><strong>协调层</strong></td><td>状态机与策略</td><td><code>LoginCoordinator</code>：方式发现、互斥防重、错误分类、MFA 分流</td></tr><tr><td><strong>认证抽象层</strong></td><td>定义可插拔契约</td><td><code>AuthMethod</code> 协议 + 账密 / OTP / SSO / FIDO / OAuth 各实现</td></tr><tr><td><strong>适配层</strong></td><td>隔离宿主实现</td><td>启动时注册加密器、验证码、生物识别、路由与存储实现</td></tr><tr><td><strong>会话层</strong></td><td>统一登录态</td><td><code>SessionStore</code>：主 / 子 Token、刷新合并、超时与登出清理</td></tr></tbody></table>
+<h3 id="login-s2-2">2.2 核心协议（Swift 脱敏伪代码）</h3>
+<pre><code>protocol AuthMethod {
+    var id: AuthMethodID { get }
+    var isAvailable: Bool { get }                 // 受功能开关、设备能力约束
+    func authenticate(_ context: AuthContext) async throws -&gt; AuthOutcome
+}
+
+enum AuthOutcome {
+    case authenticated(Session)
+    case mfaRequired(challengeID: String)
+    case cancelled
+}
+
+protocol SessionStore {
+    var current: Session? { get async }
+    func save(_ session: Session) async throws
+    func refresh() async throws -&gt; Session         // 并发 401 合并为一次刷新
+    func clear() async
+}
+
+final class AuthRegistry {
+    func register(_ method: any AuthMethod)        // 适配层启动时注册
+    func availableMethods() -&gt; [any AuthMethod]
+}</code></pre>
+<p><strong>扩展方式</strong>：新增一种登录方式 = 新增一个 <code>AuthMethod</code> 实现 + 在 <code>AuthRegistry</code> 注册；<code>LoginCoordinator</code>、状态机、错误映射、会话层均不改。</p>
+<hr>
+<h2 id="login-s3">3. 状态机与会话治理</h2>
+<h3 id="login-s3-1">3.1 状态转移</h3>
+<table><thead><tr><th>状态</th><th>动作</th><th>出口</th></tr></thead><tbody><tr><td><code>idle</code></td><td>读会话，判断是否需静默刷新</td><td><code>authenticated</code> / <code>selecting</code></td></tr><tr><td><code>selecting</code></td><td>按功能开关与设备状态列出可用方式</td><td><code>authenticating</code></td></tr><tr><td><code>authenticating</code></td><td>互斥锁防重复提交，调用当前 <code>AuthMethod</code></td><td><code>mfaRequired</code> / <code>authenticated</code> / <code>failed</code> / <code>cancelled</code></td></tr><tr><td><code>mfaRequired</code></td><td>服务端 challenge，走 step-up 验证</td><td><code>authenticated</code> / <code>failed</code></td></tr><tr><td><code>authenticated</code></td><td>写 <code>SessionStore</code>、清表单与验证码、进主页</td><td><code>idle</code>（登出 / 超时）</td></tr></tbody></table>
+<h3 id="login-s3-2">3.2 主 / 子 Token 与并发刷新</h3>
+<ul><li><strong>主 / 子两级</strong>：主 Token 用于换取子 Token 与刷新；子 Token 用于业务请求，按 clientId 绑定。</li><li><strong>并发 401 合并</strong>：同一 clientId 下多个请求同时 401 时合并为<strong>一次刷新</strong>，成功后重放被阻断的请求；刷新失败则清空会话并回登录页，避免多次刷新互相失效。</li><li><strong>活跃超时</strong>：活跃时按秒累计，进后台记时间戳、回前台补算后台秒数，超过阈值登出；登出时同时清空缓存容器与 WebView 页面，避免残留登录态。</li></ul>
+<hr>
+<h2 id="login-s4">4. 各登录方式的安全边界</h2>
+<table><thead><tr><th>方式</th><th>客户端职责</th><th>服务端裁决与关键防护</th></tr></thead><tbody><tr><td><strong>账密</strong></td><td>先取一次性公钥、随机数与会话标识，本地 RSA-OAEP / SHA-256 加密密码；明文不进请求体、日志与缓存</td><td>验签验密，一次性挑战防重放</td></tr><tr><td><strong>短信 / OTP</strong></td><td>验证码拉取、后台解码；刷新或失败时先清旧图、旧 key 与错误再重拉；4–6 位、支持无障碍语音播报，不回显到日志</td><td>服务端校验 + 限频 + 有效期</td></tr><tr><td><strong>SSO / OIDC</strong></td><td>统一 URL 入口解析回调，校验 <code>state</code> / <code>nonce</code>，以握手 token / 授权码换登录态；入口受功能开关控制</td><td>防 CSRF 与回调伪造，签发会话</td></tr><tr><td><strong>FIDO / 生物识别</strong></td><td><code>LocalAuthentication</code> <strong>仅本地解锁</strong> Keychain / Secure Enclave 私钥；检查 <code>canEvaluatePolicy</code>、<code>biometryType</code>、<code>evaluatedPolicyDomainState</code>、<code>biometryLockout</code></td><td>挑战—签名—验签；按设备绑定状态分流「未绑定 / 异账号重绑 / 认证」，最终裁决在服务端</td></tr><tr><td><strong>第三方 OAuth</strong></td><td>PKCE + 最小 scope + 账号绑定确认</td><td>校验授权码与身份，决定新建账号或绑定已有账号</td></tr></tbody></table>
+<p><strong>不可逾越的底线</strong>：不把「Face ID 通过」或「本地校验成功」直接当登录态；生物特征不上传；验证码、明文密码、会话 Token 不落可回放日志。详见 <a href="详情-人寿App实践.html">人寿 App 实践</a> §2.2 生物识别与 §2.3 MFA。</p>
+<hr>
+<h2 id="login-s5">5. 错误分类、表单校验与 UI 契约</h2>
+<ul><li><strong>统一 <code>AuthError</code></strong>：可重试（网络 / 429 / 5xx，指数退避 + jitter）、直接失败（400 / 401 / 风控审核）、需 MFA、用户取消、设备未绑定。协调器按类别决定「重试 / 回退 / 换方式 / 提示」，各登录实现只抛出统一错误，不让页面散落 <code>if (code == ...)</code>。</li><li><strong>表单轻量 schema</strong>：提交前一次性解析必填与格式（如邮箱），产出「字段 → 错误」并在输入框下方 inline 展示；有错不发请求，失败统一刷新验证码并清空输入。</li><li><strong>验证码生命周期</strong>：进入页面且无图时拉取；图片后台解码不阻塞主线程；刷新或登录失败先清旧图与旧 key 再强制重拉，避免用旧验证码重试；服务端做最终校验。</li><li><strong>敏感输入</strong>：证件号 / 密码输入框默认遮蔽、受控切换显示；规范化只在实际值变化时赋值，避免光标跳动。</li></ul>
+<hr>
+<h2 id="login-s6">6. 可测试性</h2>
+<p>通过协议注入测试替身（假挑战服务、假 OTP、假生物识别、假 <code>SessionStore</code>、假网络），确定性覆盖：</p>
+<table><thead><tr><th>场景</th><th>替身怎么构造</th><th>断言什么</th></tr></thead><tbody><tr><td>成功 / 失败</td><td>按脚本返回成功、401、429、5xx</td><td>状态转移与错误分类正确</td></tr><tr><td>并发刷新</td><td>多请求同时抛 401</td><td>刷新只调用一次，被阻断请求全部重放</td></tr><tr><td>用户取消 / 锁屏</td><td>生物识别返回 <code>userCancel</code> / <code>biometryLockout</code></td><td>不反复弹窗，引导系统解锁或回退密码</td></tr><tr><td>超时与登出</td><td>注入时钟与前后台时间戳</td><td>后台补算后正确登出，缓存与 WebView 清空</td></tr><tr><td>多方式切换</td><td>注册两个以上 <code>AuthMethod</code></td><td>可用性判断、互斥与回退路径正确</td></tr></tbody></table>
+<p>这套做法与 <a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a> §1 协议化 TDD 同源：不发真实请求、不靠 sleep，边界条件稳定守住。</p>
+<hr>
+<h2 id="login-s7">7. 分期落地与不做清单</h2>
+<table><thead><tr><th>阶段</th><th>范围</th><th>验收</th></tr></thead><tbody><tr><td><strong>P0</strong></td><td>协调器 + <code>AuthMethod</code> + <code>SessionStore</code> + 账密 + OTP</td><td>跑通状态机、端到端加密、错误分类与单测</td></tr><tr><td><strong>P1</strong></td><td>SSO / OIDC + FIDO / 生物识别</td><td>回调校验、设备绑定分流、MFA step-up 闭环</td></tr><tr><td><strong>P2</strong></td><td>第三方 OAuth、多 App 适配层与 CI 契约校验</td><td>新增方式不改骨架；契约变更被 CI 拦住</td></tr></tbody></table>
+<p><strong>多 App 复用的会话边界</strong>：优先「各 App 独立会话 + SSO 换票」；若确需用 Keychain Access Group 共享登录态，须限同开发者团队与明确隔离范围，避免 Token 暴露给不可信 App。</p>
+<p><strong>明确不做</strong>：客户端裁决认证成功、自研加密算法、通用登录组件内写 <code>if (appType == ...)</code>、把所有登录方式塞进一个大协议、一次性抽出全部方式。</p>
+<hr>
+<h2 id="login-s8">8. 面试怎么讲</h2>
+<p><strong>一句话答案</strong>：「登录模块的关键是把流程骨架和认证方式拆开——协调器管状态机、互斥、错误分类与会话，具体登录方式实现统一的 <code>AuthMethod</code> 协议并在适配层注册，新增方式不改骨架；安全上客户端只负责采集与本地解锁，密码做端到端加密、生物识别走挑战—签名—验签，是否签发登录态始终由服务端裁决；主 / 子 Token 的并发刷新合并成一次并支持 401 重放，所有依赖可注入替身做确定性测试。」</p>
+<h3 id="login-s8-1">高频追问</h3>
+<ul><li><strong>Q：为什么不用一个登录类把几种方式都写上？</strong> A：那会让账号密码、SSO 回调、生物识别的状态和错误混在一起，新增方式必然改老代码；协议 + 注册表让每种方式独立演进，也方便单测逐个注入替身。</li><li><strong>Q：Face ID 通过就算登录成功吗？</strong> A：不算。<code>LocalAuthentication</code> 只做本地授权解锁私钥，服务端用挑战—签名—验签裁决；越狱 / Hook 可绕过本地结果，所以最终判定必须在服务端。</li><li><strong>Q：多个请求同时 401 怎么办？</strong> A：按 clientId 合并为一次刷新，成功后统一重放；避免多次刷新让旧子 Token 或刷新令牌互相失效。</li><li><strong>Q：多 App 怎么复用登录模块？</strong> A：共享骨架与抽象协议，各 App 在适配层注册自己的加密、验证码、生物识别与路由实现；登录态优先独立、用 SSO 换票互通，不为复用牺牲隔离。</li><li><strong>Q：怎么测 SSO 回调和生物识别这种依赖系统的路径？</strong> A：把回调解析、设备能力判断都放在协议后面，用假回调与假生物识别替身确定性覆盖成功、取消、锁定、伪造 state 等分支。</li></ul>
+<hr>
+<h2 id="login-s9">9. 相关</h2>
+<ul><li><a href="详情-人寿App实践.html">人寿 App 实践</a> §2 登录认证与 SSO、§2.1 表单校验、§2.2 生物识别、§2.3 MFA</li><li><a href="详情-iOS架构与工程实践.html">iOS 架构与工程实践</a> §1 协议化 TDD、§10 多 App 共享架构准备方案</li><li><a href="详情-软件开发通识.html">软件开发通识</a> §4 依赖倒置与依赖注入</li><li><a href="详情-组件库与SDK.html">组件库与 SDK</a> §5.7 协议注入</li><li><a href="../详情速查.html">详情速查总目录</a></li></ul></section>
+</main>
+</div>
+</body>
+</html>
